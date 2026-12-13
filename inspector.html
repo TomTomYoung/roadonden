@@ -296,7 +296,10 @@
     }
     strings(c2.resources, "resources");
     strings(c2.services, "services");
-    unique(allResources(c2), "resources");
+    const resources = allResources(c2);
+    unique(resources, "resources");
+    const resourceIds = new Set(resources);
+    const actions = new Map(c2.actions.map((action2) => [action2.id, action2]));
     requireThat(c2.actors.filter((a) => a.kind === "player" && a.id === "player").length === 1, "player\u304C\u4E00\u4EBA\u5FC5\u8981\u3067\u3059");
     for (const p of c2.places) {
       str(p.name, "place.name");
@@ -342,8 +345,10 @@
         int(r.priority, "priority");
         int(r.retryTicks, "retryTicks", 1);
         requireThat(r.mode === void 0 || ["problem", "ordinary", "always"].includes(r.mode), "\u898F\u5247\u306E\u751F\u6D3B\u30E2\u30FC\u30C9\u304C\u4E0D\u6B63\u3067\u3059");
-        ref(r.actionId, c2.actions, "rule.action");
-        requireThat(c2.actions.find((x) => x.id === r.actionId).actorIds.includes(a.id), "\u4ED6\u4EBA\u3060\u3051\u306E\u884C\u70BA\u3092\u898F\u5247\u3067\u9078\u629E\u3067\u304D\u307E\u305B\u3093");
+        str(r.actionId, "rule.action");
+        const action2 = actions.get(r.actionId);
+        requireThat(action2, `rule.action: \u672A\u5B9A\u7FA9\u306E\u53C2\u7167 ${r.actionId}`);
+        requireThat(action2.actorIds.includes(a.id), "\u4ED6\u4EBA\u3060\u3051\u306E\u884C\u70BA\u3092\u898F\u5247\u3067\u9078\u629E\u3067\u304D\u307E\u305B\u3093");
         guard(r.choiceGuard, c2, true);
       });
       strings(a.goalEvidence, "goalEvidence");
@@ -399,7 +404,7 @@
       a.actorIds.forEach((id) => ref(id, c2.actors, "action.actor"));
       int(a.durationTicks, "durationTicks", 1);
       strings(a.resources, "action.resources");
-      a.resources.forEach((r) => requireThat(allResources(c2).includes(r), `\u672A\u5B9A\u7FA9\u306E\u8CC7\u6E90 ${r}`));
+      a.resources.forEach((r) => requireThat(resourceIds.has(r), `\u672A\u5B9A\u7FA9\u306E\u8CC7\u6E90 ${r}`));
       [a.startGuard, a.maintainGuard, a.finishGuard].forEach((g) => guard(g, c2));
       for (const effects of [a.onSuccess, a.onAbort]) {
         array(effects, "effects");
@@ -490,6 +495,7 @@
       const d = c2.loans.find((x) => x.id === id);
       if (l.status === "returned") requireThat(sameCustody(s.objects[d.objectId].custody, { kind: "place", id: d.returnLocationId }) || sameCustody(s.objects[d.objectId].custody, { kind: "actor", id: d.lenderId }), "\u8FD4\u5374\u5148\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
     }
+    const earlierEvents = /* @__PURE__ */ new Set();
     let previousId = 0;
     let previousTick = 0;
     for (const e of s.events) {
@@ -507,7 +513,8 @@
       record(e.payload, "payload");
       Object.values(e.payload).forEach((v) => val(v, "payload"));
       array(e.causalEventIds, "event.causes");
-      e.causalEventIds.forEach((id) => requireThat(s.events.some((p) => p.id === id && p.id < e.id), "\u56E0\u679C\u5143\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093"));
+      e.causalEventIds.forEach((id) => requireThat(earlierEvents.has(id), "\u56E0\u679C\u5143\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093"));
+      earlierEvents.add(e.id);
     }
     requireThat(s.nextEventId > previousId, "\u6B21\u306E\u30A4\u30D9\u30F3\u30C8\u756A\u53F7\u304C\u91CD\u8907\u3057\u307E\u3059");
     const startedInstances = s.events.filter((e) => e.type === "engine.action.started");
@@ -732,6 +739,32 @@
     }
     return value;
   }
+  function checkpoint(s) {
+    const { events, commandLog, ...live } = s;
+    return { ...clone(live), events: events.slice(), commandLog: commandLog.slice() };
+  }
+  function byLocation(rules) {
+    const common = [];
+    const local = /* @__PURE__ */ new Map();
+    const compare = (a, b) => b.priority - a.priority || a.id.localeCompare(b.id, "en");
+    for (const rule of rules) {
+      const guard2 = rule.choiceGuard;
+      const here = guard2.op === "here" ? guard2 : guard2.op === "all" ? guard2.conditions.find((c2) => c2.op === "here") : void 0;
+      if (!here) {
+        common.push(rule);
+        continue;
+      }
+      const group = local.get(here.locationId) ?? [];
+      group.push(rule);
+      local.set(here.locationId, group);
+    }
+    common.sort(compare);
+    for (const group of local.values()) {
+      group.push(...common);
+      group.sort(compare);
+    }
+    return (location) => local.get(location) ?? common;
+  }
   var Simulation = class {
     content;
     state;
@@ -743,7 +776,7 @@
       this.content = freeze(clone(input));
       this.definitions = new Map(this.content.actions.map((a) => [a.id, a]));
       this.orderedActors = [...this.content.actors].sort((a, b) => a.id.localeCompare(b.id, "en"));
-      this.orderedRules = new Map(this.content.actors.map((a) => [a.id, [...a.rules].sort((a2, b) => b.priority - a2.priority || a2.id.localeCompare(b.id, "en"))]));
+      this.orderedRules = new Map(this.content.actors.map((a) => [a.id, byLocation(a.rules)]));
       requireThat(Number.isSafeInteger(seed) && seed >= 0, "\u4E71\u6570\u30B7\u30FC\u30C9\u304C\u4E0D\u6B63\u3067\u3059");
       this.state = {
         tick: 0,
@@ -1019,7 +1052,7 @@
       }
     }
     apply(effects, a) {
-      const candidate = clone(this.state);
+      const candidate = checkpoint(this.state);
       this.physical(candidate, effects);
       this.state.actors = candidate.actors;
       this.state.objects = candidate.objects;
@@ -1087,7 +1120,7 @@
       while (remaining.length > 0) {
         let removed = false;
         for (const a of [...this.state.actions]) {
-          const projected = clone(this.state);
+          const projected = checkpoint(this.state);
           try {
             for (const other of remaining) if (other.id !== a.id) {
               const d = this.definition(other.definitionId);
@@ -1146,8 +1179,8 @@
       for (const r of resources) this.state.reservations[r] = id;
       this.state.actions.push(a);
     }
-    completeGoals(firstEventId) {
-      for (const evidence of [...this.state.events].filter((e) => e.id >= firstEventId)) {
+    completeGoals(firstEventIndex) {
+      for (const evidence of this.state.events.slice(firstEventIndex)) {
         for (const id of evidence.actorIds) {
           const d = this.content.actors.find((a) => a.id === id);
           if (this.state.completions[id] || !d.goalEvidence.includes(evidence.type)) continue;
@@ -1160,10 +1193,10 @@
       }
     }
     update() {
-      const before = clone(this.state);
+      const before = checkpoint(this.state);
       try {
         this.state.tick++;
-        const firstEventId = this.state.nextEventId;
+        const firstEventIndex = this.state.events.length;
         this.refreshDerived();
         this.deliver();
         this.perceive();
@@ -1178,17 +1211,17 @@
             this.event("engine.command.rejected", [entry.command.actorId], this.state.actors[entry.command.actorId].locationId, { commandId: entry.id, reason: error instanceof Error ? error.message : String(error) });
           }
         }
-        const startSnapshot = clone(this.state);
+        const startSnapshot = checkpoint(this.state);
         let order = this.state.nextCommandId;
         for (const d of this.orderedActors) {
           const self = startSnapshot.actors[d.id];
           const busy = startSnapshot.actions.some((a) => !this.definition(a.definitionId).concurrent && this.definition(a.definitionId).actorIds.includes(d.id));
-          const r = this.orderedRules.get(d.id).find((r2) => ((r2.mode ?? "problem") === self.routineMode || r2.mode === "always") && (!busy || this.definition(r2.actionId).concurrent) && !startSnapshot.actions.some((a) => a.definitionId === r2.actionId) && (self.retryAt[r2.id] ?? 0) <= this.state.tick && choose(r2.choiceGuard, self));
+          const r = this.orderedRules.get(d.id)(self.locationId).find((r2) => ((r2.mode ?? "problem") === self.routineMode || r2.mode === "always") && (!busy || this.definition(r2.actionId).concurrent) && !startSnapshot.actions.some((a) => a.definitionId === r2.actionId) && (self.retryAt[r2.id] ?? 0) <= this.state.tick && choose(r2.choiceGuard, self));
           if (r) proposals.push({ actorId: d.id, actionId: r.actionId, order: order++, ruleId: r.id, retryTicks: r.retryTicks });
         }
         this.advance(cancellations);
         for (const p of proposals.sort((a, b) => a.order - b.order)) this.start(p, startSnapshot);
-        this.completeGoals(firstEventId);
+        this.completeGoals(firstEventIndex);
         this.refreshDerived();
       } catch (error) {
         this.state = before;
