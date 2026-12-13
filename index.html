@@ -6,9 +6,54 @@
 :root{--paper:#f4f0e6;--ink:#304647;--muted:#6c7975;--green:#597b75;--line:#d0d7ce;--accent:#a96043}h1{letter-spacing:.08em}.seal{border-radius:3px}.world{background:#e9e8db;border-color:#c6cec5}.world-caption{position:static;padding:13px 18px;background:#e5e8dd;border-bottom:1px solid #c6cec5}.world-caption p{margin:0;font-family:inherit;font-size:11px}.world-caption span{background:#f4f0e6}.map-key{background:#e5e8dd;gap:12px}.map-key .zoom{display:flex;gap:3px;margin-left:auto}.map-key .zoom button{margin:0;min-width:28px}canvas{min-height:0;max-height:none;aspect-ratio:13 / 9}.place-panel h2{font-size:22px;line-height:1.5}.wait{background:var(--green);border-color:var(--green)}.primary{background:var(--green)}.welcome-note{background:#e4e9dc}a{color:#426e69}.exits button:disabled{opacity:.45}@media(max-width:720px){.world-caption{padding:10px;gap:8px}.world-caption p{font-size:10px}canvas{max-height:none}.map-key{gap:8px;padding:8px 10px}.map-key .zoom{margin-left:auto}.place-panel{padding-top:20px}.world-caption span{white-space:nowrap}}
 
 #town{touch-action:none;image-rendering:pixelated;cursor:grab}#town:active{cursor:grabbing}#districts{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;background:#d8dfcc}#districts button{font-size:10px;padding:5px 8px;border-radius:2px;background:#f1ecd9}.map-key{flex-wrap:wrap}.mini-wrap{background:#d8dfcc;border-top:1px solid #b9c5ac;padding:9px 16px;display:flex;align-items:center;gap:14px}.mini-wrap canvas{width:52%;height:auto;aspect-ratio:750/240;min-height:0;max-height:none;cursor:crosshair;border:1px solid #95a58c;image-rendering:pixelated}.mini-wrap span{font-size:10px;line-height:1.8;color:#52685b}input[type=search]{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fffcf1} @media(max-width:720px){#districts button{flex:1;min-width:30%}.map-key .zoom{margin:0}.mini-wrap{padding:8px}.mini-wrap canvas{width:65%}.mini-wrap span{font-size:9px}.map-key>span:nth-child(2){display:none}}
+
+/* The welcome and optional first errand share the town's existing sprites. */
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper);color:var(--green);z-index:20}
+.scene{display:flex;align-items:center;gap:16px;margin:14px 0 22px;padding:16px;background:#e5e8dd;border-radius:8px}
+#modal-body .scene p{margin:0;font-size:14px;line-height:1.85}
+.portrait{flex:none;width:64px;height:80px;object-fit:none;object-position:left;image-rendering:pixelated}
+.start{display:block;width:100%;min-height:46px;margin-top:10px;font-size:15px}
+.primary{background:#385e58;border-color:#385e58;color:#fffdf6}
+.primary:hover{background:#294b46}
+.resume{font-size:13px;color:#405d56;margin:6px 0;text-decoration:underline;text-underline-offset:4px;min-height:42px}
+#modal-body .welcome-hint{font-size:12px;color:#526860;border-top:1px solid var(--line);padding-top:12px;margin:0}
+#guide{max-width:1458px;margin:16px auto 0;width:calc(100% - 72px);display:flex;gap:18px;align-items:center;padding:14px 18px;background:#fffaf0;border:1px solid #d6cbb6;border-left:4px solid var(--accent);border-radius:8px}
+.guide-text{flex:1}
+#guide-title{font-size:12px;letter-spacing:.06em;color:#914b32}
+#guide-tip{font-size:14px;line-height:1.65;margin:4px 0 0}
+#guide-action{min-height:44px;min-width:180px}
+#guide-action:disabled{opacity:1;background:#e5e8dd;color:#405d56;border-color:#d0d7ce}
+#guide-stop{background:none;font-size:21px;border:0;padding:4px 10px}
+#modal-body [data-suggested]{font-size:14px;min-height:46px}
+#toast{width:max-content}
+@media(max-width:1000px){#guide{width:calc(100% - 40px)}}
+@media(max-width:720px){
+ header{padding:12px;gap:9px}.brand p{display:none}h1{font-size:21px;margin:0}
+ .clock strong{font-size:21px}nav button{padding:9px 3px;white-space:nowrap}
+ #guide{display:block;position:relative;margin:10px 12px 0;width:auto;padding:12px}
+ #guide-title{display:block;margin-right:23px;font-size:11px}#guide-tip{font-size:13px;margin:8px 0 10px}
+ #guide-action{width:100%}#guide-stop{position:absolute;right:0;top:0}
+ #districts{flex-wrap:nowrap;overflow-x:auto}#districts button{min-width:max-content;padding:8px 10px}
+ .world-caption{padding:6px 9px}.world-caption button{min-width:34px;min-height:34px}
+ .map-key{gap:4px;justify-content:space-between}.map-key button{margin:0;padding:8px 6px}
+ .scene{gap:8px;padding:10px;margin-bottom:16px}#modal-body .scene p{font-size:13px;line-height:1.75}
+ dialog{max-height:92dvh;padding:25px 18px 18px}#close-modal{top:6px;right:7px}
+ #toast{bottom:14px;padding:10px 14px}.stack button,.exits button{min-height:42px;font-size:13px}
+ .eyebrow{letter-spacing:.08em;padding-right:18px}.map-key .zoom button{padding:7px 4px}
+}
+.conversations{margin:12px 0;padding:10px 14px;background:#e5e8dd;border-radius:6px}
+.conversations summary{cursor:pointer;padding:4px 0;font-size:13px}
+.conversations small{color:#435c54;line-height:1.65}
+#guide-action{transition:none}
 </style></head>
 <body>
+<div id="loading" role="status">ロードンデン　街を準備しています…</div>
 <header><div class="brand"><span class="seal" aria-hidden="true">R</span><div><h1>ロードンデン</h1><p>商店街から脇道へ。窓の向こうに、誰かの暮らし。</p></div></div><div class="clock"><span id="day">第一日</span><strong id="time">16:00</strong><small id="running">街は動いています</small></div><nav aria-label="手元の道具"><button id="map">地図 <kbd>M</kbd></button><button id="inventory">持ち物 <kbd>I</kbd></button><button id="notebook">手帳 <kbd>J</kbd></button><button id="save-menu">保存・設定</button></nav></header>
+<section id="guide" aria-label="最初のおつかい" hidden>
+  <div class="guide-text" aria-live="polite"><strong id="guide-title"></strong><p id="guide-tip"></p></div>
+  <button id="guide-action" class="primary"></button>
+  <button id="guide-stop" aria-label="案内を終了" title="案内を終了">×</button>
+</section>
 <main>
 <section class="world" aria-label="街の全体マップ"><div class="world-caption"><span>街の全体マップ</span><p id="location-level">アパート A棟 / 1階</p><button id="help" aria-label="操作方法">?</button></div><div id="districts" aria-label="地図で見る区間"></div><canvas id="town" width="1300" height="900" tabindex="0" aria-label="商店街と住宅街の全体マップ。ドラッグで表示を動かし、ホイールで拡縮。部屋や通路をクリックして歩きます"></canvas><div class="map-key"><span><i></i> あなた</span><span>ドラッグ：地図移動</span><div class="zoom"><button id="zoom-out" aria-label="縮小">−</button><button id="zoom-reset">全体</button><button id="follow">あなたへ</button><button id="zoom-in" aria-label="拡大">＋</button></div><button id="pause">一時停止 <kbd>Esc</kbd></button></div><div class="mini-wrap"><canvas id="minimap" width="750" height="240" aria-label="街全体の小地図。クリックした区間を見る"></canvas><span>西口 ← 商店街 → 東口　小地図を選んで表示を移動</span></div></section>
 <aside class="place-panel"><p class="eyebrow">いま、ここに</p><h2 id="place-name">A棟 101・管理人室</h2><p id="place-description"></p><div id="activity" role="status"></div><div class="rule"></div><h3>声をかける</h3><div id="people" class="stack"></div><h3>あたりを見る</h3><div id="nearby" class="stack"></div><div id="observations"></div><h3>ここから歩く</h3><div id="exits" class="exits"></div><button id="wait" class="wait">少し待つ</button><button id="cancel" class="subtle" hidden>いまの行動を中断</button><p class="tip">手帳には、自分で見聞きしたことが残ります。</p></aside>
@@ -18,1234 +63,6 @@
 <dialog id="modal" aria-labelledby="modal-title"><button id="close-modal" aria-label="閉じる">×</button><p class="eyebrow" id="modal-kicker">ロードンデン</p><h2 id="modal-title"></h2><div id="modal-body"></div></dialog>
 <script>"use strict";
 (() => {
-  // src/core/validation.ts
-  function requireThat(ok, message) {
-    if (!ok) throw new Error(message);
-  }
-  function record(x, path2) {
-    requireThat(x !== null && typeof x === "object" && !Array.isArray(x), `${path2}: \u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u5FC5\u8981\u3067\u3059`);
-  }
-  function array(x, path2) {
-    requireThat(Array.isArray(x), `${path2}: \u914D\u5217\u304C\u5FC5\u8981\u3067\u3059`);
-  }
-  function str(x, path2) {
-    requireThat(typeof x === "string" && x.length > 0 && !["__proto__", "constructor", "prototype"].includes(x), `${path2}: \u6587\u5B57\u5217\u304C\u4E0D\u6B63\u3067\u3059`);
-  }
-  function int(x, path2, min = 0) {
-    requireThat(Number.isSafeInteger(x) && x >= min, `${path2}: ${min}\u4EE5\u4E0A\u306E\u6574\u6570\u304C\u5FC5\u8981\u3067\u3059`);
-  }
-  function val(x, path2) {
-    requireThat(typeof x === "string" || typeof x === "boolean" || typeof x === "number" && Number.isFinite(x), `${path2}: \u5024\u304C\u4E0D\u6B63\u3067\u3059`);
-  }
-  function stance(x) {
-    requireThat(["believe", "deny", "uncertain"].includes(x), "\u8A8D\u8B58\u306E stance \u304C\u4E0D\u6B63\u3067\u3059");
-  }
-  function strings(x, path2) {
-    array(x, path2);
-    x.forEach((v) => str(v, path2));
-  }
-  function unique(xs, label) {
-    requireThat(new Set(xs).size === xs.length, `${label}: ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059`);
-  }
-  function ref(id, xs, label) {
-    str(id, label);
-    requireThat(xs.some((x) => x.id === id), `${label}: \u672A\u5B9A\u7FA9\u306E\u53C2\u7167 ${id}`);
-  }
-  function bool(x, label) {
-    requireThat(typeof x === "boolean", `${label}: \u771F\u507D\u5024\u304C\u5FC5\u8981\u3067\u3059`);
-  }
-  function sameKeys(x, keys, label) {
-    requireThat(Object.keys(x).sort().join("|") === [...keys].sort().join("|"), `${label}: \u30D5\u30A3\u30FC\u30EB\u30C9\u304C\u4E0D\u8DB3\u307E\u305F\u306F\u672A\u77E5\u3067\u3059`);
-  }
-  function sameCustody(a, b2) {
-    return a.kind === b2.kind && (a.kind === "consumed" || b2.kind !== "consumed" && a.id === b2.id);
-  }
-  function custody(x, c2) {
-    record(x, "custody");
-    switch (x.kind) {
-      case "actor":
-        ref(x.id, c2.actors, "custody.actor");
-        break;
-      case "place":
-        ref(x.id, c2.places, "custody.place");
-        break;
-      case "object":
-        ref(x.id, c2.objects, "custody.object");
-        break;
-      case "consumed":
-        break;
-      default:
-        throw new Error(`custody: \u672A\u77E5\u306E\u7A2E\u5225 ${String(x.kind)}`);
-    }
-    sameKeys(x, x.kind === "consumed" ? ["kind"] : ["kind", "id"], "custody");
-  }
-  function guard(x, c2, choice = false, depth = 0) {
-    requireThat(depth < 32, "\u6761\u4EF6\u306E\u5165\u308C\u5B50\u304C\u6DF1\u3059\u304E\u307E\u3059");
-    record(x, "condition");
-    const actor2 = (id) => ref(id, c2.actors, "condition.actor");
-    switch (x.op) {
-      case "always":
-        return;
-      case "all":
-      case "any":
-        array(x.conditions, "conditions");
-        x.conditions.forEach((y) => guard(y, c2, choice, depth + 1));
-        return;
-      case "not":
-        guard(x.condition, c2, choice, depth + 1);
-        return;
-      case "belief":
-        ref(x.propositionId, c2.propositions, "condition.proposition");
-        stance(x.stance);
-        if (!choice) actor2(x.actorId);
-        return;
-      case "here":
-        requireThat(choice, "here\u306F\u5224\u65AD\u5C02\u7528\u3067\u3059");
-        ref(x.locationId, c2.places, "condition.place");
-        return;
-      case "accepted":
-        requireThat(choice, "accepted\u306F\u5224\u65AD\u5C02\u7528\u3067\u3059");
-        ref(x.agreementId, c2.agreements, "condition.agreement");
-        int(x.version, "version", 1);
-        return;
-      case "offered":
-        ref(x.agreementId, c2.agreements, "condition.agreement");
-        int(x.version, "version", 1);
-        if (!choice) actor2(x.actorId);
-        return;
-    }
-    requireThat(!choice, `\u5224\u65AD\u898F\u5247\u304B\u3089\u4E16\u754C\u72B6\u614B\u306F\u8AAD\u3081\u307E\u305B\u3093: ${String(x.op)}`);
-    switch (x.op) {
-      case "fact":
-        ref(x.propositionId, c2.propositions, "condition.proposition");
-        val(x.value, "condition.value");
-        break;
-      case "at":
-        actor2(x.actorId);
-        ref(x.locationId, c2.places, "condition.place");
-        break;
-      case "together":
-        strings(x.actorIds, "together.actors");
-        requireThat(x.actorIds.length > 0, "\u540C\u5E2D\u8005\u304C\u5FC5\u8981\u3067\u3059");
-        x.actorIds.forEach(actor2);
-        break;
-      case "custody":
-        ref(x.objectId, c2.objects, "condition.object");
-        custody(x.custody, c2);
-        break;
-      case "quantity":
-        ref(x.objectId, c2.objects, "condition.object");
-        int(x.minimum, "minimum");
-        break;
-      case "agreement":
-        ref(x.agreementId, c2.agreements, "condition.agreement");
-        int(x.version, "version", 1);
-        strings(x.actorIds, "actorIds");
-        x.actorIds.forEach(actor2);
-        break;
-      case "loan":
-        ref(x.loanId, c2.loans ?? [], "condition.loan");
-        requireThat(["available", "borrowed", "returned"].includes(x.status), "\u8CB8\u501F\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
-        break;
-      case "during":
-        int(x.from, "from");
-        int(x.until, "until", 1);
-        requireThat(x.until > x.from, "\u6642\u9593\u533A\u9593\u304C\u9006\u8EE2\u3057\u3066\u3044\u307E\u3059");
-        break;
-      case "event":
-        str(x.type, "event.type");
-        actor2(x.actorId);
-        break;
-      case "active":
-        ref(x.actionId, c2.actions, "condition.action");
-        break;
-      case "reserved":
-        str(x.resourceId, "resourceId");
-        requireThat(allResources(c2).includes(x.resourceId), "\u672A\u5B9A\u7FA9\u306E\u4E88\u7D04\u8CC7\u6E90");
-        break;
-      default:
-        throw new Error(`\u672A\u77E5\u306E\u6761\u4EF6\u6F14\u7B97\u5B50: ${String(x.op)}`);
-    }
-  }
-  function effect(x, c2) {
-    record(x, "effect");
-    switch (x.op) {
-      case "move":
-        ref(x.actorId, c2.actors, "effect.actor");
-        ref(x.to, c2.places, "effect.place");
-        break;
-      case "transfer":
-        ref(x.objectId, c2.objects, "effect.object");
-        custody(x.from, c2);
-        custody(x.to, c2);
-        requireThat(x.to.kind !== "consumed", "\u6D88\u8CBB\u306B\u306Fconsume\u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044");
-        break;
-      case "consume": {
-        ref(x.objectId, c2.objects, "effect.object");
-        int(x.quantity, "quantity", 1);
-        str(x.unit, "unit");
-        const o = c2.objects.find((o2) => o2.id === x.objectId);
-        requireThat(o.consumable && o.unit === x.unit, "\u6D88\u8CBB\u3067\u304D\u306A\u3044\u7269\u307E\u305F\u306F\u5358\u4F4D\u306E\u4E0D\u4E00\u81F4");
-        break;
-      }
-      case "fact":
-        ref(x.propositionId, c2.propositions, "effect.proposition");
-        val(x.value, "effect.value");
-        requireThat(!c2.propositions.find((p2) => p2.id === x.propositionId).derived, "\u89B3\u6E2C\u7528\u306E\u5C0E\u51FA\u547D\u984C\u306F\u76F4\u63A5\u66F8\u304D\u63DB\u3048\u3089\u308C\u307E\u305B\u3093");
-        break;
-      case "emit":
-        strings(x.actorIds, "event.actorIds");
-        x.actorIds.forEach((id) => ref(id, c2.actors, "event.actor"));
-        strings(x.subjectIds, "event.subjectIds");
-        str(x.type, "event.type");
-        requireThat(!x.type.startsWith("engine."), "engine.*\u306F\u4E88\u7D04\u3055\u308C\u305F\u51FA\u6765\u4E8B\u540D\u3067\u3059");
-        ref(x.locationId, c2.places, "event.place");
-        break;
-      case "service":
-        str(x.serviceId, "serviceId");
-        requireThat(c2.services.includes(x.serviceId), "\u672A\u5B9A\u7FA9\u306E\u30B5\u30FC\u30D3\u30B9");
-        bool(x.active, "active");
-        break;
-      case "inform":
-        ref(x.speakerId, c2.actors, "speaker");
-        ref(x.recipientId, c2.actors, "recipient");
-        ref(x.propositionId, c2.propositions, "proposition");
-        break;
-      case "observe":
-        strings(x.actorIds, "observers");
-        x.actorIds.forEach((id) => ref(id, c2.actors, "observer"));
-        ref(x.propositionId, c2.propositions, "proposition");
-        ref(x.locationId, c2.places, "observation.place");
-        str(x.sourceId, "source");
-        break;
-      case "offer":
-        ref(x.speakerId, c2.actors, "speaker");
-        ref(x.recipientId, c2.actors, "recipient");
-        ref(x.agreementId, c2.agreements, "agreement");
-        break;
-      case "accept":
-        ref(x.actorId, c2.actors, "actor");
-        ref(x.agreementId, c2.agreements, "agreement");
-        int(x.version, "version", 1);
-        break;
-      case "loan":
-        ref(x.loanId, c2.loans ?? [], "loan");
-        requireThat(["borrowed", "returned"].includes(x.status), "\u8CB8\u501F\u306E\u52B9\u679C\u304C\u4E0D\u6B63\u3067\u3059");
-        break;
-      default:
-        throw new Error(`\u672A\u77E5\u306E\u52B9\u679C: ${String(x.op)}`);
-    }
-  }
-  function effectResources(e) {
-    switch (e.op) {
-      case "move":
-        return [`actor:${e.actorId}`];
-      case "transfer":
-        return [`object:${e.objectId}`, ...[e.from, e.to].filter((x) => x.kind === "actor").map((x) => `actor:${x.id}`)];
-      case "consume":
-        return [`object:${e.objectId}`];
-      case "fact":
-        return [`fact:${e.propositionId}`];
-      case "service":
-        return [`service:${e.serviceId}`];
-      case "emit":
-        return [];
-      case "observe":
-      case "inform":
-      case "offer":
-      case "accept":
-        return [];
-      case "loan":
-        return [`loan:${e.loanId}`];
-    }
-  }
-  function actionResources(a) {
-    return [.../* @__PURE__ */ new Set([
-      ...a.concurrent ? [] : a.actorIds.map((id) => `actor:${id}`),
-      ...a.resources,
-      ...[...a.onSuccess, ...a.onAbort, ...a.recovery?.onSuccess ?? []].flatMap(effectResources)
-    ])].sort();
-  }
-  function recoveryResources(a) {
-    return [.../* @__PURE__ */ new Set([...a.actorIds.map((id) => `actor:${id}`), ...a.recovery?.retainResources ?? [], ...a.recovery?.onSuccess.flatMap(effectResources) ?? []])].sort();
-  }
-  function allResources(c2) {
-    return [
-      ...c2.resources,
-      ...c2.actors.flatMap((a) => [`actor:${a.id}`, `hand:${a.id}:left`, `hand:${a.id}:right`]),
-      ...c2.objects.map((o) => `object:${o.id}`),
-      ...c2.propositions.map((p2) => `fact:${p2.id}`),
-      ...c2.services.map((id) => `service:${id}`),
-      ...(c2.loans ?? []).map((l) => `loan:${l.id}`)
-    ];
-  }
-  function validateContent(input) {
-    record(input, "content");
-    const c2 = input;
-    requireThat(c2.namespace === "redesign-v1" && c2.tickMs === 100, "\u540D\u524D\u7A7A\u9593\u307E\u305F\u306F\u56FA\u5B9A\u6642\u8A08\u304C\u4E0D\u6B63\u3067\u3059");
-    str(c2.version, "content.version");
-    int(c2.ticksPerDay, "ticksPerDay", 1);
-    for (const key of ["places", "propositions", "actors", "objects", "clues", "agreements", "actions"]) {
-      array(c2[key], key);
-      c2[key].forEach((x) => {
-        record(x, key);
-        str(x.id, `${key}.id`);
-      });
-      unique(c2[key].map((x) => x.id), key);
-    }
-    strings(c2.resources, "resources");
-    strings(c2.services, "services");
-    unique(allResources(c2), "resources");
-    requireThat(c2.actors.filter((a) => a.kind === "player" && a.id === "player").length === 1, "player\u304C\u4E00\u4EBA\u5FC5\u8981\u3067\u3059");
-    for (const p2 of c2.places) {
-      str(p2.name, "place.name");
-      requireThat(Number.isFinite(p2.x) && Number.isFinite(p2.y), "\u4E8C\u6B21\u5143\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
-      strings(p2.links, "place.links");
-      p2.links.forEach((id) => {
-        ref(id, c2.places, "place.link");
-        requireThat(c2.places.find((q) => q.id === id).links.includes(p2.id), "\u5834\u6240\u306E\u63A5\u7D9A\u306F\u53CC\u65B9\u5411\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
-      });
-    }
-    c2.propositions.forEach((p2) => {
-      str(p2.description, "proposition.description");
-      val(p2.initialValue, "proposition.initialValue");
-      if (p2.derived) {
-        guard(p2.derived, c2);
-        const independent = (g) => {
-          if (g.op === "all" || g.op === "any") return g.conditions.every(independent);
-          if (g.op === "not") return independent(g.condition);
-          return g.op !== "fact" || !c2.propositions.find((p3) => p3.id === g.propositionId).derived;
-        };
-        requireThat(independent(p2.derived), "\u5C0E\u51FA\u547D\u984C\u540C\u58EB\u306E\u9023\u9396\u30FB\u5FAA\u74B0\u306F\u672A\u5BFE\u5FDC\u3067\u3059");
-      }
-    });
-    for (const a of c2.actors) {
-      str(a.displayName, "actor.name");
-      ref(a.locationId, c2.places, "actor.place");
-      str(a.sourceRef, "sourceRef");
-      str(a.normalLife, "normalLife");
-      str(a.goal, "goal");
-      requireThat(["player", "resident", "fixture", "animal"].includes(a.kind), "\u4EBA\u7269\u7A2E\u5225\u304C\u4E0D\u6B63\u3067\u3059");
-      if (a.kind === "resident") requireThat(/^C(00[1-9]|0[1-9]\d|100)$/.test(a.id), "\u4F4F\u6C11ID\u304C\u4E0D\u6B63\u3067\u3059");
-      array(a.initialBeliefs, "initialBeliefs");
-      a.initialBeliefs.forEach((b2) => {
-        record(b2, "belief");
-        ref(b2.propositionId, c2.propositions, "belief");
-        stance(b2.stance);
-        str(b2.reason, "memory.reason");
-      });
-      array(a.rules, "rules");
-      unique(a.rules.map((r) => r.id), "rules");
-      a.rules.forEach((r) => {
-        str(r.id, "rule.id");
-        int(r.priority, "priority");
-        int(r.retryTicks, "retryTicks", 1);
-        requireThat(r.mode === void 0 || ["problem", "ordinary", "always"].includes(r.mode), "\u898F\u5247\u306E\u751F\u6D3B\u30E2\u30FC\u30C9\u304C\u4E0D\u6B63\u3067\u3059");
-        ref(r.actionId, c2.actions, "rule.action");
-        requireThat(c2.actions.find((x) => x.id === r.actionId).actorIds.includes(a.id), "\u4ED6\u4EBA\u3060\u3051\u306E\u884C\u70BA\u3092\u898F\u5247\u3067\u9078\u629E\u3067\u304D\u307E\u305B\u3093");
-        guard(r.choiceGuard, c2, true);
-      });
-      strings(a.goalEvidence, "goalEvidence");
-      requireThat(a.goalEvidence.every((t) => !t.startsWith("engine.")), "\u5185\u90E8\u30A4\u30D9\u30F3\u30C8\u3092\u751F\u6D3B\u306E\u9054\u6210\u306B\u4F7F\u3048\u307E\u305B\u3093");
-      if (a.completionObservation) guard(a.completionObservation, c2);
-      record(a.postGoalContract, "postGoalContract");
-      int(a.postGoalContract.version, "postGoalContract.version", 1);
-      strings(a.postGoalContract.serviceIds, "postGoalContract.serviceIds");
-      a.postGoalContract.serviceIds.forEach((id) => requireThat(c2.services.includes(id), "\u672A\u5B9A\u7FA9\u306E\u9054\u6210\u5F8C\u30B5\u30FC\u30D3\u30B9"));
-    }
-    for (const o of c2.objects) {
-      str(o.name, "object.name");
-      ref(o.ownerId, c2.actors, "object.owner");
-      custody(o.custody, c2);
-      int(o.quantity, "quantity");
-      str(o.unit, "unit");
-      bool(o.portable, "portable");
-      bool(o.consumable, "consumable");
-    }
-    for (const a of c2.agreements) {
-      int(a.version, "agreement.version", 1);
-      ref(a.proposerId, c2.actors, "proposer");
-      strings(a.participantIds, "participants");
-      unique(a.participantIds, "participants");
-      a.participantIds.forEach((id) => ref(id, c2.actors, "participant"));
-      requireThat(a.participantIds.includes(a.proposerId), "\u63D0\u6848\u8005\u306F\u53C2\u52A0\u8005\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059");
-      str(a.terms, "terms");
-    }
-    for (const clue2 of c2.clues) {
-      ref(clue2.locationId, c2.places, "clue.place");
-      ref(clue2.propositionId, c2.propositions, "clue.proposition");
-      str(clue2.description, "clue.description");
-      guard(clue2.visible, c2);
-      if (clue2.observerIds) clue2.observerIds.forEach((id) => ref(id, c2.actors, "clue.observer"));
-    }
-    if (c2.loans) {
-      array(c2.loans, "loans");
-      unique(c2.loans.map((l) => l.id), "loans");
-      for (const l of c2.loans) {
-        ref(l.objectId, c2.objects, "loan.object");
-        ref(l.lenderId, c2.actors, "loan.lender");
-        ref(l.borrowerId, c2.actors, "loan.borrower");
-        ref(l.returnLocationId, c2.places, "loan.return");
-        str(l.policy, "loan.policy");
-        requireThat(c2.objects.find((o) => o.id === l.objectId).ownerId === l.lenderId, "\u8CB8\u4E3B\u3068\u6240\u6709\u8005\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-      }
-    }
-    for (const a of c2.actions) {
-      str(a.label, "action.label");
-      strings(a.actorIds, "action.actors");
-      requireThat(a.actorIds.length > 0, "\u5B9F\u884C\u8005\u304C\u5FC5\u8981\u3067\u3059");
-      unique(a.actorIds, "action.actors");
-      a.actorIds.forEach((id) => ref(id, c2.actors, "action.actor"));
-      int(a.durationTicks, "durationTicks", 1);
-      strings(a.resources, "action.resources");
-      a.resources.forEach((r) => requireThat(allResources(c2).includes(r), `\u672A\u5B9A\u7FA9\u306E\u8CC7\u6E90 ${r}`));
-      [a.startGuard, a.maintainGuard, a.finishGuard].forEach((g) => guard(g, c2));
-      for (const effects of [a.onSuccess, a.onAbort]) {
-        array(effects, "effects");
-        effects.forEach((e) => effect(e, c2));
-      }
-      if (a.concurrent) requireThat(!a.movement && !a.recovery && a.resources.every((r) => c2.actors.some((actor2) => r === `presence:${actor2.id}`)) && [...a.onSuccess, ...a.onAbort].every((e) => !["move", "transfer", "consume", "loan"].includes(e.op)), "\u540C\u6642\u4F1A\u8A71\u3067\u7269\u7406\u4F5C\u696D\u3092\u884C\u3048\u307E\u305B\u3093");
-      requireThat(a.designStatus === "provisional", "\u8A66\u4F5C\u5024\u306E\u51FA\u5178\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
-      str(a.rationale, "rationale");
-      str(a.presentationId, "presentationId");
-      if (a.recovery !== null) {
-        record(a.recovery, "recovery");
-        int(a.recovery.durationTicks, "recovery.durationTicks", 1);
-        strings(a.recovery.retainResources, "retainResources");
-        array(a.recovery.onSuccess, "recovery.effects");
-        a.recovery.onSuccess.forEach((e) => effect(e, c2));
-        a.recovery.retainResources.forEach((r) => requireThat(actionResources(a).includes(r), "\u672A\u78BA\u4FDD\u306E\u8CC7\u6E90\u3092\u5FA9\u65E7\u6642\u306B\u4FDD\u6301\u3067\u304D\u307E\u305B\u3093"));
-      }
-      if (a.movement !== null) {
-        record(a.movement, "movement");
-        ref(a.movement.actorId, c2.actors, "movement.actor");
-        requireThat(a.actorIds.includes(a.movement.actorId), "\u79FB\u52D5\u8005\u304C\u5B9F\u884C\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
-        ref(a.movement.from, c2.places, "movement.from");
-        ref(a.movement.to, c2.places, "movement.to");
-        requireThat(c2.places.find((p2) => p2.id === a.movement.from).links.includes(a.movement.to), "\u79FB\u52D5\u7D4C\u8DEF\u304C\u63A5\u7D9A\u3055\u308C\u3066\u3044\u307E\u305B\u3093");
-        requireThat(a.actorIds.every((id) => a.onSuccess.some((e) => e.op === "move" && e.actorId === id && e.to === a.movement.to)), "\u540C\u884C\u8005\u5168\u54E1\u306E\u79FB\u52D5\u7D42\u4E86\u52B9\u679C\u304C\u5FC5\u8981\u3067\u3059");
-      }
-    }
-  }
-  function validateCommand(x, c2) {
-    record(x, "command");
-    ref(x.actorId, c2.actors, "command.actor");
-    switch (x.kind) {
-      case "start":
-        ref(x.actionId, c2.actions, "command.action");
-        break;
-      case "cancel":
-        int(x.instanceId, "instanceId", 1);
-        break;
-      case "inspect":
-        ref(x.clueId, c2.clues, "command.clue");
-        break;
-      case "say":
-        ref(x.recipientId, c2.actors, "recipient");
-        ref(x.propositionId, c2.propositions, "proposition");
-        break;
-      case "askCompletion":
-      case "observeCompletion":
-        ref(x.recipientId, c2.actors, "recipient");
-        break;
-      case "offer":
-        ref(x.recipientId, c2.actors, "recipient");
-        ref(x.agreementId, c2.agreements, "agreement");
-        break;
-      case "accept":
-        ref(x.agreementId, c2.agreements, "agreement");
-        int(x.version, "version", 1);
-        break;
-      default:
-        throw new Error(`\u672A\u77E5\u306E\u30B3\u30DE\u30F3\u30C9: ${String(x.kind)}`);
-    }
-  }
-  function validateState(input, c2) {
-    record(input, "state");
-    const s = input;
-    sameKeys(input, ["tick", "randomState", "nextEventId", "nextActionId", "nextCommandId", "actors", "objects", "facts", "services", "actions", "reservations", "deliveries", "events", "completions", "knownCompletions", "commandLog", "pending", "loans"], "state");
-    for (const k of ["tick", "randomState", "nextEventId", "nextActionId", "nextCommandId"]) int(s[k], k, k.startsWith("next") ? 1 : 0);
-    for (const k of ["actors", "objects", "facts", "services", "reservations", "completions", "knownCompletions", "loans"]) record(s[k], k);
-    for (const k of ["actions", "deliveries", "events", "commandLog", "pending"]) array(s[k], k);
-    sameKeys(s.actors, c2.actors.map((a) => a.id), "actors");
-    sameKeys(s.objects, c2.objects.map((o) => o.id), "objects");
-    sameKeys(s.facts, c2.propositions.map((p2) => p2.id), "facts");
-    sameKeys(s.services, c2.services, "services");
-    Object.values(s.facts).forEach((v) => val(v, "fact"));
-    Object.values(s.services).forEach((v) => bool(v, "service"));
-    sameKeys(s.loans, (c2.loans ?? []).map((l) => l.id), "loans");
-    for (const [id, l] of Object.entries(s.loans)) {
-      record(l, "loan");
-      requireThat(["available", "borrowed", "returned"].includes(l.status), "\u8CB8\u501F\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
-      if (l.borrowedAt !== null) {
-        int(l.borrowedAt, "borrowedAt");
-        requireThat(l.borrowedAt <= s.tick, "\u672A\u6765\u306E\u8CB8\u501F");
-      }
-      if (l.returnedAt !== null) {
-        int(l.returnedAt, "returnedAt");
-        requireThat(l.borrowedAt !== null && l.returnedAt >= l.borrowedAt && l.returnedAt <= s.tick, "\u8FD4\u5374\u6642\u523B\u304C\u4E0D\u6B63\u3067\u3059");
-      }
-      requireThat(l.status === "available" === (l.borrowedAt === null) && l.status === "returned" === (l.returnedAt !== null), "\u8CB8\u501F\u8A18\u9332\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-      const d = c2.loans.find((x) => x.id === id);
-      if (l.status === "returned") requireThat(sameCustody(s.objects[d.objectId].custody, { kind: "place", id: d.returnLocationId }) || sameCustody(s.objects[d.objectId].custody, { kind: "actor", id: d.lenderId }), "\u8FD4\u5374\u5148\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-    }
-    let previousId = 0;
-    let previousTick = 0;
-    for (const e of s.events) {
-      record(e, "event");
-      int(e.id, "event.id", previousId + 1);
-      int(e.tick, "event.tick", previousTick);
-      requireThat(e.tick <= s.tick, "\u672A\u6765\u306E\u30A4\u30D9\u30F3\u30C8");
-      previousId = e.id;
-      previousTick = e.tick;
-      str(e.type, "event.type");
-      strings(e.actorIds, "event.actors");
-      e.actorIds.forEach((id) => ref(id, c2.actors, "event.actor"));
-      strings(e.subjectIds, "event.subjects");
-      ref(e.locationId, c2.places, "event.place");
-      record(e.payload, "payload");
-      Object.values(e.payload).forEach((v) => val(v, "payload"));
-      array(e.causalEventIds, "event.causes");
-      e.causalEventIds.forEach((id) => requireThat(s.events.some((p2) => p2.id === id && p2.id < e.id), "\u56E0\u679C\u5143\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093"));
-    }
-    requireThat(s.nextEventId > previousId, "\u6B21\u306E\u30A4\u30D9\u30F3\u30C8\u756A\u53F7\u304C\u91CD\u8907\u3057\u307E\u3059");
-    const startedInstances = s.events.filter((e) => e.type === "engine.action.started");
-    const startIds = startedInstances.map((e) => {
-      int(e.payload.instanceId, "started.instanceId", 1);
-      return e.payload.instanceId;
-    });
-    requireThat(new Set(startIds).size === startIds.length, "\u958B\u59CB\u3057\u305F\u884C\u70BA\u756A\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-    requireThat(s.nextActionId === Math.max(0, ...startIds) + 1, "\u6B21\u306E\u884C\u70BA\u756A\u53F7\u304C\u5C65\u6B74\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
-    for (const [id, a] of Object.entries(s.actors)) {
-      record(a, "actor");
-      ref(a.locationId, c2.places, "actor.place");
-      requireThat(["problem", "ordinary"].includes(a.routineMode), "\u751F\u6D3B\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
-      for (const k of ["beliefs", "accepted", "offered", "retryAt"]) record(a[k], `actor.${k}`);
-      for (const [pid, b2] of Object.entries(a.beliefs)) {
-        record(b2, "belief");
-        ref(pid, c2.propositions, "belief.proposition");
-        requireThat(b2.propositionId === pid, "\u8A8D\u8B58ID\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-        stance(b2.stance);
-        int(b2.acquiredAt, "acquiredAt");
-        requireThat(b2.acquiredAt <= s.tick, "\u672A\u6765\u306E\u8A8D\u8B58");
-        requireThat(["memory", "observation", "testimony", "inference"].includes(b2.sourceKind), "\u8A8D\u8B58\u306E\u51FA\u5178\u304C\u4E0D\u6B63\u3067\u3059");
-        str(b2.sourceId, "belief.source");
-        str(b2.revisionReason, "revisionReason");
-        array(b2.evidenceEventIds, "evidence");
-        b2.evidenceEventIds.forEach((eid) => requireThat(s.events.some((e) => e.id === eid && e.tick <= b2.acquiredAt), "\u8A8D\u8B58\u306E\u8A3C\u62E0\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093"));
-        if (b2.sourceKind !== "memory") {
-          const evidence = b2.evidenceEventIds.map((eid) => s.events.find((e) => e.id === eid));
-          const source = evidence.find((e) => b2.sourceKind === "observation" ? e.type === "engine.observed" && e.actorIds.includes(id) && e.payload.clueId === b2.sourceId && e.payload.propositionId === pid && (e.payload.value ? "believe" : "deny") === b2.stance : e.type === "engine.spoken" && e.actorIds.includes(b2.sourceId) && e.payload.recipientId === id && e.payload.propositionId === pid && e.payload.stance === b2.stance);
-          requireThat(source && evidence.some((e) => e.type === "engine.information.received" && e.actorIds.includes(id) && e.tick === b2.acquiredAt && e.payload.sourceEventId === source.id), "\u8A8D\u8B58\u306E\u53D6\u5F97\u7D4C\u8DEF\u304C\u3042\u308A\u307E\u305B\u3093");
-          requireThat(b2.sourceKind !== "inference", "\u63A8\u8AD6\u306B\u3088\u308B\u8A8D\u8B58\u751F\u6210\u306F\u307E\u3060\u672A\u5BFE\u5FDC\u3067\u3059");
-        } else requireThat(b2.sourceId === id && b2.acquiredAt === 0 && c2.actors.find((x) => x.id === id).initialBeliefs.some((x) => x.propositionId === pid && x.stance === b2.stance), "\u521D\u671F\u8A18\u61B6\u304C\u5B9A\u7FA9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
-      }
-      for (const k of ["accepted", "offered"]) for (const [aid, version] of Object.entries(a[k])) {
-        ref(aid, c2.agreements, k);
-        int(version, "agreement.version", 1);
-        requireThat(version <= c2.agreements.find((x) => x.id === aid).version, "\u672A\u77E5\u306E\u7D04\u675F\u7248");
-      }
-      for (const [aid, version] of Object.entries(a.accepted)) requireThat(a.offered[aid] === version, "\u77E5\u3089\u306A\u3044\u7D04\u675F\u3092\u53D7\u8AFE\u3057\u3066\u3044\u307E\u3059");
-      for (const [aid, version] of Object.entries(a.accepted)) requireThat(s.events.some((e) => e.type === "engine.agreement.accepted" && e.actorIds.includes(id) && e.payload.agreementId === aid && e.payload.version === version), "\u53D7\u8AFE\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
-      for (const [aid, version] of Object.entries(a.offered)) requireThat(s.events.some((e) => e.type === "engine.information.received" && e.actorIds.includes(id) && s.events.some((source) => source.id === e.payload.sourceEventId && source.type === "engine.agreement.offered" && source.payload.agreementId === aid && source.payload.version === version)), "\u63D0\u6848\u3092\u53D7\u3051\u53D6\u3063\u305F\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
-      for (const [rid, retry] of Object.entries(a.retryAt)) {
-        requireThat(c2.actors.find((x) => x.id === id).rules.some((r) => r.id === rid), "\u672A\u77E5\u306E\u518D\u8A66\u884C\u898F\u5247");
-        int(retry, "retryAt");
-      }
-    }
-    for (const [id, o] of Object.entries(s.objects)) {
-      record(o, "object");
-      requireThat(o.ownerId === c2.objects.find((x) => x.id === id).ownerId, "\u6240\u6709\u8005\u304C\u4E0D\u6B63\u3067\u3059");
-      custody(o.custody, c2);
-      int(o.quantity, "object.quantity");
-      requireThat(o.quantity === 0 === (o.custody.kind === "consumed"), "\u6570\u91CF\u3068\u6D88\u8CBB\u72B6\u614B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
-      const seen2 = /* @__PURE__ */ new Set([id]);
-      let at2 = o.custody;
-      while (at2.kind === "object") {
-        requireThat(!seen2.has(at2.id), "\u7269\u306E\u53CE\u7D0D\u5148\u304C\u5FAA\u74B0\u3057\u3066\u3044\u307E\u3059");
-        seen2.add(at2.id);
-        const parent = s.objects[at2.id];
-        requireThat(parent && parent.custody.kind !== "consumed", "\u53CE\u7D0D\u5148\u304C\u6D88\u8CBB\u6E08\u307F\u3067\u3059");
-        at2 = parent.custody;
-      }
-    }
-    const locked = {};
-    const instanceIds = /* @__PURE__ */ new Set();
-    for (const a of s.actions) {
-      record(a, "action");
-      int(a.id, "instance.id", 1);
-      requireThat(!instanceIds.has(a.id) && a.id < s.nextActionId, "\u884C\u70BA\u306E\u63A1\u756A\u304C\u4E0D\u6B63\u3067\u3059");
-      instanceIds.add(a.id);
-      ref(a.definitionId, c2.actions, "action.definition");
-      const d = c2.actions.find((x) => x.id === a.definitionId);
-      requireThat(a.phase === "running" || a.phase === "recovering" && d.recovery, "\u884C\u70BA\u306E\u6BB5\u968E\u304C\u4E0D\u6B63\u3067\u3059");
-      int(a.startedAt, "startedAt");
-      requireThat(a.startedAt <= s.tick, "\u672A\u6765\u306E\u884C\u70BA");
-      int(a.elapsedTicks, "elapsedTicks");
-      requireThat(a.elapsedTicks < (a.phase === "running" ? d.durationTicks : d.recovery.durationTicks), "\u7D42\u4E86\u6E08\u307F\u884C\u70BA\u304C\u6B8B\u3063\u3066\u3044\u307E\u3059");
-      strings(a.resources, "action.resources");
-      unique(a.resources, "action.resources");
-      requireThat([...a.resources].sort().join("|") === (a.phase === "running" ? actionResources(d) : recoveryResources(d)).join("|"), "\u4E88\u7D04\u304C\u884C\u70BA\u5B9A\u7FA9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
-      requireThat(s.events.some((e) => e.id === a.startEventId && e.tick === a.startedAt && e.type === "engine.action.started" && e.payload.instanceId === a.id && e.payload.actionId === a.definitionId), "\u884C\u70BA\u958B\u59CB\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
-      strings(a.appliedEffectIds, "appliedEffectIds");
-      requireThat(a.abortReason === null || typeof a.abortReason === "string", "\u4E2D\u65AD\u7406\u7531\u304C\u4E0D\u6B63\u3067\u3059");
-      if (a.phase === "running") requireThat(a.abortReason === null && a.appliedEffectIds.length === 0 && a.elapsedTicks === s.tick - a.startedAt, "\u5B9F\u884C\u4E2D\u884C\u70BA\u306E\u9032\u884C\u304C\u4E0D\u6B63\u3067\u3059");
-      else requireThat(typeof a.abortReason === "string" && JSON.stringify(a.appliedEffectIds) === JSON.stringify(d.onAbort.map((_, i) => `${a.id}:running:abort:${i}`)) && s.events.some((e) => e.type === "engine.action.aborted" && e.payload.instanceId === a.id && Math.min(s.tick - e.tick, d.recovery.durationTicks - 1) === a.elapsedTicks), "\u5FA9\u65E7\u306E\u9032\u884C\u307E\u305F\u306F\u9069\u7528\u6E08\u307F\u52B9\u679C\u304C\u4E0D\u6B63\u3067\u3059");
-      for (const r of a.resources) {
-        requireThat(locked[r] === void 0, `\u8CC7\u6E90\u306E\u4E8C\u91CD\u4E88\u7D04: ${r}`);
-        locked[r] = a.id;
-      }
-    }
-    requireThat(JSON.stringify(Object.entries(locked).sort()) === JSON.stringify(Object.entries(s.reservations).sort()), "\u4E88\u7D04\u53F0\u5E33\u304C\u5B9F\u884C\u4E2D\u884C\u70BA\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
-    for (const [id, completion] of Object.entries(s.completions)) {
-      ref(id, c2.actors, "completion.actor");
-      record(completion, "completion");
-      const actor2 = c2.actors.find((a) => a.id === id);
-      const e = s.events.find((e2) => e2.id === completion.eventId);
-      requireThat(e?.type === "engine.goal.completed" && e.actorIds.includes(id) && e.tick === completion.achievedAt, "\u9054\u6210\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
-      requireThat(completion.goalVersion === 1 && completion.postGoalContractVersion === actor2.postGoalContract.version, "\u9054\u6210\u306E\u7248\u304C\u4E0D\u6B63\u3067\u3059");
-      array(completion.evidenceEventIds, "completion.evidence");
-      requireThat(completion.evidenceEventIds.length > 0, "\u751F\u6D3B\u5B9F\u884C\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
-      completion.evidenceEventIds.forEach((eid) => requireThat(s.events.some((e2) => e2.id === eid && e2.actorIds.includes(id) && actor2.goalEvidence.includes(e2.type) && e2.tick <= completion.achievedAt), "\u751F\u6D3B\u5B9F\u884C\u306E\u8A3C\u62E0\u304C\u4E0D\u6B63\u3067\u3059"));
-      requireThat(s.actors[id].routineMode === "ordinary", "\u9054\u6210\u5F8C\u306E\u901A\u5E38\u751F\u6D3B\u3078\u79FB\u884C\u3057\u3066\u3044\u307E\u305B\u3093");
-    }
-    for (const [id, eid] of Object.entries(s.knownCompletions)) requireThat(s.completions[id]?.eventId === eid && s.events.some((e) => e.type === "engine.information.received" && e.actorIds.includes("player") && e.payload.sourceEventId === eid), "\u4E3B\u4EBA\u516C\u306E\u9054\u6210\u78BA\u8A8D\u306B\u53D6\u5F97\u7D4C\u8DEF\u304C\u3042\u308A\u307E\u305B\u3093");
-    for (const d of s.deliveries) {
-      record(d, "delivery");
-      int(d.dueAt, "delivery.dueAt", s.tick + 1);
-      ref(d.recipientId, c2.actors, "delivery.recipient");
-      requireThat(s.events.some((e) => e.id === d.eventId), "\u914D\u9001\u5143\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
-      str(d.sourceId, "delivery.source");
-      switch (d.kind) {
-        case "observation":
-        case "testimony":
-          ref(d.propositionId, c2.propositions, "delivery.proposition");
-          stance(d.stance);
-          break;
-        case "agreement":
-          ref(d.agreementId, c2.agreements, "delivery.agreement");
-          int(d.version, "delivery.version", 1);
-          requireThat(d.version === c2.agreements.find((a) => a.id === d.agreementId).version, "\u914D\u9001\u3059\u308B\u7D04\u675F\u306E\u7248\u304C\u4E0D\u6B63\u3067\u3059");
-          break;
-        case "completion":
-          requireThat(s.completions[d.completionActorId ?? ""]?.eventId === d.eventId, "\u9054\u6210\u901A\u77E5\u304C\u4E0D\u6B63\u3067\u3059");
-          break;
-        default:
-          throw new Error("\u914D\u9001\u7A2E\u5225\u304C\u4E0D\u6B63\u3067\u3059");
-      }
-    }
-    let lastCommand = 0;
-    let lastCommandTick = 0;
-    for (const entry of s.commandLog) {
-      record(entry, "commandLog");
-      int(entry.id, "command.id", lastCommand + 1);
-      int(entry.tick, "command.tick", lastCommandTick);
-      requireThat(entry.tick <= s.tick + 1, "\u672A\u6765\u306E\u30B3\u30DE\u30F3\u30C9");
-      validateCommand(entry.command, c2);
-      lastCommand = entry.id;
-      lastCommandTick = entry.tick;
-    }
-    requireThat(s.nextCommandId > lastCommand, "\u30B3\u30DE\u30F3\u30C9\u756A\u53F7\u304C\u91CD\u8907\u3057\u307E\u3059");
-    const pendingIds = /* @__PURE__ */ new Set();
-    for (const entry of s.pending) {
-      record(entry, "pending");
-      requireThat(!pendingIds.has(entry.id), "\u4FDD\u7559\u30B3\u30DE\u30F3\u30C9\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-      pendingIds.add(entry.id);
-      requireThat(entry.tick === s.tick + 1 && JSON.stringify(s.commandLog.find((x) => x.id === entry.id)) === JSON.stringify(entry), "\u4FDD\u7559\u30B3\u30DE\u30F3\u30C9\u304C\u5C65\u6B74\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
-    }
-  }
-  function validateSave(input, c2) {
-    record(input, "save");
-    sameKeys(input, ["schemaVersion", "contentVersion", "designNamespace", "state"], "save");
-    requireThat(input.schemaVersion === 2, "\u672A\u5BFE\u5FDC\u306E\u30BB\u30FC\u30D6\u5F62\u5F0F\u3067\u3059\u3002\u73FE\u5728\u306E\u72B6\u614B\u306F\u5909\u66F4\u3057\u3066\u3044\u307E\u305B\u3093");
-    requireThat(input.contentVersion === c2.version && input.designNamespace === c2.namespace, "\u5225\u306E\u30B3\u30F3\u30C6\u30F3\u30C4\u7248\u30FB\u4EBA\u7269\u4F53\u7CFB\u306E\u30BB\u30FC\u30D6\u306F\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093");
-    validateState(input.state, c2);
-  }
-
-  // src/core/conditions.ts
-  function choose(g, self) {
-    switch (g.op) {
-      case "always":
-        return true;
-      case "belief":
-        return self.beliefs[g.propositionId]?.stance === g.stance;
-      case "here":
-        return self.locationId === g.locationId;
-      case "accepted":
-        return self.accepted[g.agreementId] === g.version;
-      case "offered":
-        return self.offered[g.agreementId] === g.version;
-      case "all":
-        return g.conditions.every((c2) => choose(c2, self));
-      case "any":
-        return g.conditions.some((c2) => choose(c2, self));
-      case "not":
-        return !choose(g.condition, self);
-    }
-  }
-  function check(g, s) {
-    switch (g.op) {
-      case "always":
-        return true;
-      case "all":
-        return g.conditions.every((c2) => check(c2, s));
-      case "any":
-        return g.conditions.some((c2) => check(c2, s));
-      case "not":
-        return !check(g.condition, s);
-      case "fact":
-        return s.facts[g.propositionId] === g.value;
-      case "at":
-        return s.actors[g.actorId]?.locationId === g.locationId;
-      case "together":
-        return g.actorIds.length > 0 && g.actorIds.every((id) => s.actors[id]?.locationId === s.actors[g.actorIds[0]].locationId);
-      case "custody":
-        return !!s.objects[g.objectId] && sameCustody(s.objects[g.objectId].custody, g.custody);
-      case "quantity":
-        return (s.objects[g.objectId]?.quantity ?? -1) >= g.minimum;
-      case "belief":
-        return s.actors[g.actorId]?.beliefs[g.propositionId]?.stance === g.stance;
-      case "agreement":
-        return g.actorIds.every((id) => s.actors[id]?.accepted[g.agreementId] === g.version);
-      case "offered":
-        return s.actors[g.actorId]?.offered[g.agreementId] === g.version;
-      case "loan":
-        return s.loans[g.loanId]?.status === g.status;
-      case "during":
-        return s.tick >= g.from && s.tick < g.until;
-      case "event":
-        return s.events.some((e) => e.type === g.type && e.actorIds.includes(g.actorId));
-      case "active":
-        return s.actions.some((a) => a.definitionId === g.actionId && a.phase === "running");
-      case "reserved":
-        return s.reservations[g.resourceId] !== void 0;
-    }
-  }
-
-  // src/core/engine.ts
-  var clone = (x) => structuredClone(x);
-  function freeze(value) {
-    if (value !== null && typeof value === "object") {
-      Object.values(value).forEach(freeze);
-      Object.freeze(value);
-    }
-    return value;
-  }
-  var Simulation = class {
-    content;
-    state;
-    definitions;
-    orderedActors;
-    orderedRules;
-    constructor(input, seed = 1) {
-      validateContent(input);
-      this.content = freeze(clone(input));
-      this.definitions = new Map(this.content.actions.map((a) => [a.id, a]));
-      this.orderedActors = [...this.content.actors].sort((a, b2) => a.id.localeCompare(b2.id, "en"));
-      this.orderedRules = new Map(this.content.actors.map((a) => [a.id, [...a.rules].sort((a2, b2) => b2.priority - a2.priority || a2.id.localeCompare(b2.id, "en"))]));
-      requireThat(Number.isSafeInteger(seed) && seed >= 0, "\u4E71\u6570\u30B7\u30FC\u30C9\u304C\u4E0D\u6B63\u3067\u3059");
-      this.state = {
-        tick: 0,
-        randomState: seed,
-        nextEventId: 1,
-        nextActionId: 1,
-        nextCommandId: 1,
-        actors: Object.fromEntries(input.actors.map((a) => [a.id, {
-          locationId: a.locationId,
-          beliefs: Object.fromEntries(a.initialBeliefs.map((b2) => [b2.propositionId, {
-            propositionId: b2.propositionId,
-            stance: b2.stance,
-            sourceKind: "memory",
-            sourceId: a.id,
-            evidenceEventIds: [],
-            acquiredAt: 0,
-            revisionReason: b2.reason
-          }])),
-          accepted: {},
-          offered: {},
-          retryAt: {},
-          routineMode: "problem"
-        }])),
-        objects: Object.fromEntries(input.objects.map((o) => [o.id, { ownerId: o.ownerId, custody: clone(o.custody), quantity: o.quantity }])),
-        facts: Object.fromEntries(input.propositions.map((p2) => [p2.id, p2.initialValue])),
-        services: Object.fromEntries(input.services.map((id) => [id, false])),
-        actions: [],
-        reservations: {},
-        deliveries: [],
-        events: [],
-        completions: {},
-        knownCompletions: {},
-        commandLog: [],
-        pending: [],
-        loans: Object.fromEntries((input.loans ?? []).map((l) => [l.id, { status: l.initiallyBorrowed ? "borrowed" : "available", borrowedAt: l.initiallyBorrowed ? 0 : null, returnedAt: null }]))
-      };
-      this.refreshDerived();
-      validateState(this.state, this.content);
-    }
-    snapshot() {
-      return clone(this.state);
-    }
-    save() {
-      return { schemaVersion: 2, contentVersion: this.content.version, designNamespace: this.content.namespace, state: this.snapshot() };
-    }
-    load(input) {
-      const candidate = clone(input);
-      if (candidate && typeof candidate === "object" && "schemaVersion" in candidate && candidate.schemaVersion === 1 && "contentVersion" in candidate && candidate.contentVersion === "foundation-0.1.0" && "state" in candidate && candidate.state && typeof candidate.state === "object" && !("loans" in candidate.state)) {
-        candidate.schemaVersion = 2;
-        Object.assign(candidate.state, { loans: {} });
-      }
-      validateSave(candidate, this.content);
-      this.state = clone(candidate.state);
-    }
-    enqueue(command) {
-      validateCommand(command, this.content);
-      const entry = { id: this.state.nextCommandId++, tick: this.state.tick + 1, command: clone(command) };
-      this.state.commandLog.push(entry);
-      this.state.pending.push(entry);
-      return entry.id;
-    }
-    step(count = 1) {
-      requireThat(Number.isSafeInteger(count) && count >= 0, "\u66F4\u65B0\u56DE\u6570\u306F\u975E\u8CA0\u6574\u6570\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
-      for (let i = 0; i < count; i++) this.update();
-    }
-    definition(id) {
-      return this.definitions.get(id);
-    }
-    event(type, actorIds, locationId, payload = {}, causalEventIds = [], subjectIds = []) {
-      const e = { id: this.state.nextEventId++, tick: this.state.tick, type, actorIds: [...actorIds], subjectIds: [...subjectIds], locationId, payload, causalEventIds: [...causalEventIds] };
-      this.state.events.push(e);
-      return e;
-    }
-    moving(actorId, s = this.state) {
-      return s.actions.some((a) => a.phase === "running" && this.definition(a.definitionId).movement && this.definition(a.definitionId).actorIds.includes(actorId));
-    }
-    together(a, b2) {
-      return !this.moving(a) && !this.moving(b2) && this.state.actors[a].locationId === this.state.actors[b2].locationId;
-    }
-    queue(eventId, recipientId, fields) {
-      this.state.deliveries.push({
-        dueAt: this.state.tick + 1,
-        recipientId,
-        eventId,
-        kind: "observation",
-        sourceId: recipientId,
-        propositionId: null,
-        stance: null,
-        agreementId: null,
-        version: null,
-        completionActorId: null,
-        ...fields
-      });
-    }
-    deliver() {
-      const due = this.state.deliveries.filter((d) => d.dueAt <= this.state.tick);
-      this.state.deliveries = this.state.deliveries.filter((d) => d.dueAt > this.state.tick);
-      for (const d of due) {
-        const actor2 = this.state.actors[d.recipientId];
-        const receipt = this.event(
-          "engine.information.received",
-          [d.recipientId],
-          actor2.locationId,
-          { sourceEventId: d.eventId, channel: d.kind, sourceId: d.sourceId },
-          [d.eventId]
-        );
-        if (d.kind === "observation" || d.kind === "testimony") {
-          actor2.beliefs[d.propositionId] = {
-            propositionId: d.propositionId,
-            stance: d.stance,
-            sourceKind: d.kind,
-            sourceId: d.sourceId,
-            evidenceEventIds: [d.eventId, receipt.id],
-            acquiredAt: this.state.tick,
-            revisionReason: d.kind === "observation" ? "\u305D\u306E\u5834\u3067\u78BA\u304B\u3081\u305F" : "\u767A\u8A00\u3092\u805E\u3044\u305F\uFF08\u540C\u610F\u3068\u306F\u5225\uFF09"
-          };
-        } else if (d.kind === "agreement") actor2.offered[d.agreementId] = d.version;
-        else if (d.kind === "completion" && d.recipientId === "player") this.state.knownCompletions[d.completionActorId] = d.eventId;
-      }
-    }
-    perceive() {
-      for (const clue2 of this.content.clues.filter((x) => x.automatic)) {
-        if (!check(clue2.visible, this.state)) continue;
-        const value = this.state.facts[clue2.propositionId];
-        if (typeof value !== "boolean") continue;
-        const stance2 = value ? "believe" : "deny";
-        for (const id of clue2.observerIds ?? this.content.actors.map((a) => a.id)) {
-          const actor2 = this.state.actors[id];
-          if (actor2.locationId !== clue2.locationId || this.moving(id) || actor2.beliefs[clue2.propositionId]?.stance === stance2 || this.state.deliveries.some((d) => d.recipientId === id && d.propositionId === clue2.propositionId && d.stance === stance2)) continue;
-          const e = this.event("engine.observed", [id], actor2.locationId, { clueId: clue2.id, propositionId: clue2.propositionId, value });
-          this.queue(e.id, id, { propositionId: clue2.propositionId, stance: stance2, sourceId: clue2.id });
-        }
-      }
-    }
-    refreshDerived() {
-      for (const p2 of this.content.propositions) if (p2.derived) this.state.facts[p2.id] = check(p2.derived, this.state);
-    }
-    process(command, order, proposals, cancellations) {
-      const c2 = command;
-      const a = this.state.actors[c2.actorId];
-      if (c2.kind === "start") {
-        requireThat(this.definition(c2.actionId).actorIds.includes(c2.actorId), "\u305D\u306E\u884C\u70BA\u306E\u5B9F\u884C\u8005\u3067\u306F\u3042\u308A\u307E\u305B\u3093");
-        proposals.push({ actionId: c2.actionId, actorId: c2.actorId, order, ruleId: null, retryTicks: 1 });
-        return;
-      }
-      if (c2.kind === "cancel") {
-        const action2 = this.state.actions.find((x) => x.id === c2.instanceId);
-        requireThat(action2 && this.definition(action2.definitionId).actorIds.includes(c2.actorId), "\u81EA\u5206\u306E\u5B9F\u884C\u4E2D\u884C\u70BA\u3060\u3051\u4E2D\u65AD\u3067\u304D\u307E\u3059");
-        requireThat(action2.phase === "running", "\u5B89\u5168\u306A\u5FA9\u65E7\u304C\u7D42\u308F\u308B\u307E\u3067\u5F85\u3063\u3066\u304F\u3060\u3055\u3044");
-        cancellations.add(action2.id);
-        return;
-      }
-      requireThat(!this.moving(c2.actorId), "\u79FB\u52D5\u4E2D\u3067\u3059\u3002\u5230\u7740\u3057\u3066\u304B\u3089\u64CD\u4F5C\u3057\u3066\u304F\u3060\u3055\u3044");
-      if (c2.kind === "inspect") {
-        const clue2 = this.content.clues.find((x) => x.id === c2.clueId);
-        requireThat(a.locationId === clue2.locationId && check(clue2.visible, this.state), "\u3053\u3053\u304B\u3089\u306F\u78BA\u304B\u3081\u3089\u308C\u307E\u305B\u3093");
-        const observed = this.state.facts[clue2.propositionId];
-        requireThat(typeof observed === "boolean", "\u3053\u306E\u691C\u67FB\u306E\u547D\u984C\u306F\u771F\u507D\u5024\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059");
-        const e = this.event("engine.observed", [c2.actorId], a.locationId, { clueId: clue2.id, propositionId: clue2.propositionId, value: observed });
-        this.queue(e.id, c2.actorId, { propositionId: clue2.propositionId, stance: observed ? "believe" : "deny", sourceId: clue2.id });
-      } else if (c2.kind === "say") {
-        requireThat(this.together(c2.actorId, c2.recipientId), "\u76F8\u624B\u306B\u5C4A\u304F\u5834\u6240\u3067\u8A71\u3057\u3066\u304F\u3060\u3055\u3044");
-        const belief = a.beliefs[c2.propositionId];
-        requireThat(belief, "\u307E\u3060\u53D6\u5F97\u3057\u3066\u3044\u306A\u3044\u60C5\u5831\u3067\u3059");
-        const e = this.event("engine.spoken", [c2.actorId], a.locationId, { recipientId: c2.recipientId, propositionId: c2.propositionId, stance: belief.stance }, belief.evidenceEventIds);
-        this.queue(e.id, c2.recipientId, { kind: "testimony", propositionId: c2.propositionId, stance: belief.stance, sourceId: c2.actorId });
-      } else if (c2.kind === "observeCompletion") {
-        requireThat(this.together(c2.actorId, c2.recipientId), "\u69D8\u5B50\u3092\u898B\u3089\u308C\u308B\u5834\u6240\u3078\u8FD1\u3065\u3044\u3066\u304F\u3060\u3055\u3044");
-        const visible = this.content.actors.find((a2) => a2.id === c2.recipientId).completionObservation;
-        requireThat(visible && check(visible, this.state), "\u305D\u306E\u5834\u3067\u78BA\u304B\u3081\u3089\u308C\u308B\u9054\u6210\u306E\u69D8\u5B50\u304C\u3042\u308A\u307E\u305B\u3093");
-        const completion = this.state.completions[c2.recipientId];
-        requireThat(completion, "\u751F\u6D3B\u306E\u5B9F\u884C\u306F\u307E\u3060\u7D42\u308F\u3063\u3066\u3044\u307E\u305B\u3093");
-        this.event("engine.completion.observed", [c2.actorId], a.locationId, { subjectId: c2.recipientId }, [completion.eventId]);
-        this.queue(completion.eventId, c2.actorId, { kind: "completion", completionActorId: c2.recipientId, sourceId: c2.recipientId });
-      } else if (c2.kind === "askCompletion") {
-        requireThat(this.together(c2.actorId, c2.recipientId), "\u76F8\u624B\u306B\u5C4A\u304F\u5834\u6240\u3067\u5C0B\u306D\u3066\u304F\u3060\u3055\u3044");
-        const completion = this.state.completions[c2.recipientId];
-        requireThat(completion, "\u76F8\u624B\u306F\u307E\u3060\u751F\u6D3B\u306E\u76EE\u7684\u3092\u7D42\u3048\u3066\u3044\u307E\u305B\u3093");
-        this.event("engine.completion.reported", [c2.recipientId], a.locationId, { recipientId: c2.actorId }, [completion.eventId]);
-        this.queue(completion.eventId, c2.actorId, { kind: "completion", completionActorId: c2.recipientId, sourceId: c2.recipientId });
-      } else if (c2.kind === "offer") {
-        const agreement2 = this.content.agreements.find((x) => x.id === c2.agreementId);
-        requireThat(agreement2.proposerId === c2.actorId && agreement2.participantIds.includes(c2.recipientId), "\u3053\u306E\u7D04\u675F\u3092\u63D0\u6848\u3067\u304D\u308B\u76F8\u624B\u3067\u306F\u3042\u308A\u307E\u305B\u3093");
-        requireThat(this.together(c2.actorId, c2.recipientId), "\u76F8\u624B\u306B\u5C4A\u304F\u5834\u6240\u3067\u63D0\u6848\u3057\u3066\u304F\u3060\u3055\u3044");
-        const e = this.event("engine.agreement.offered", [c2.actorId], a.locationId, { agreementId: agreement2.id, version: agreement2.version, recipientId: c2.recipientId });
-        for (const recipientId of /* @__PURE__ */ new Set([c2.actorId, c2.recipientId])) this.queue(e.id, recipientId, { kind: "agreement", agreementId: agreement2.id, version: agreement2.version, sourceId: c2.actorId });
-      } else if (c2.kind === "accept") {
-        const agreement2 = this.content.agreements.find((x) => x.id === c2.agreementId);
-        requireThat(agreement2.participantIds.includes(c2.actorId) && a.offered[c2.agreementId] === c2.version && agreement2.version === c2.version, "\u305D\u306E\u7248\u306E\u63D0\u6848\u3092\u53D7\u3051\u53D6\u3063\u3066\u3044\u307E\u305B\u3093");
-        a.accepted[c2.agreementId] = c2.version;
-        this.event("engine.agreement.accepted", [c2.actorId], a.locationId, { agreementId: c2.agreementId, version: c2.version });
-      }
-    }
-    release(a, retain = []) {
-      for (const r of a.resources) if (!retain.includes(r)) delete this.state.reservations[r];
-      a.resources = retain;
-    }
-    custodyPlace(custody2, s) {
-      const seen2 = /* @__PURE__ */ new Set();
-      let at2 = custody2;
-      while (at2.kind === "object") {
-        requireThat(!seen2.has(at2.id), "\u5BB9\u5668\u306E\u5FAA\u74B0\u3067\u3059");
-        seen2.add(at2.id);
-        at2 = s.objects[at2.id].custody;
-      }
-      if (at2.kind === "actor") return s.actors[at2.id].locationId;
-      return at2.kind === "place" ? at2.id : null;
-    }
-    /** Mutate a private candidate only. A failed effect cannot leak a partial transfer or consumption. */
-    physical(s, effects) {
-      for (const e of effects) {
-        switch (e.op) {
-          case "move":
-            s.actors[e.actorId].locationId = e.to;
-            break;
-          case "fact":
-            s.facts[e.propositionId] = e.value;
-            break;
-          case "service":
-            s.services[e.serviceId] = e.active;
-            break;
-          case "emit":
-            break;
-          case "observe":
-            requireThat(e.actorIds.every((id) => s.actors[id].locationId === e.locationId) && typeof s.facts[e.propositionId] === "boolean", "\u89B3\u6E2C\u8005\u304C\u305D\u306E\u5834\u306B\u3044\u307E\u305B\u3093");
-            break;
-          case "inform":
-            requireThat(s.actors[e.speakerId].locationId === s.actors[e.recipientId].locationId && !this.moving(e.speakerId, s) && !this.moving(e.recipientId, s) && s.actors[e.speakerId].beliefs[e.propositionId], "\u4F1D\u3048\u308B\u60C5\u5831\u3092\u77E5\u3089\u306A\u3044\u304B\u3001\u76F8\u624B\u306B\u5C4A\u304D\u307E\u305B\u3093");
-            break;
-          case "offer": {
-            const agreement2 = this.content.agreements.find((a) => a.id === e.agreementId);
-            requireThat(agreement2.proposerId === e.speakerId && agreement2.participantIds.includes(e.recipientId) && s.actors[e.speakerId].locationId === s.actors[e.recipientId].locationId && !this.moving(e.speakerId, s) && !this.moving(e.recipientId, s), "\u63D0\u6848\u304C\u76F8\u624B\u306B\u5C4A\u304D\u307E\u305B\u3093");
-            break;
-          }
-          case "accept": {
-            const agreement2 = this.content.agreements.find((a) => a.id === e.agreementId);
-            requireThat(agreement2.participantIds.includes(e.actorId) && s.actors[e.actorId].offered[e.agreementId] === e.version && agreement2.version === e.version, "\u3053\u306E\u7248\u306E\u63D0\u6848\u3092\u53D7\u3051\u53D6\u3063\u3066\u3044\u307E\u305B\u3093");
-            s.actors[e.actorId].accepted[e.agreementId] = e.version;
-            break;
-          }
-          case "loan": {
-            const d = this.content.loans.find((l2) => l2.id === e.loanId);
-            const l = s.loans[e.loanId];
-            if (e.status === "borrowed") {
-              requireThat(l.status !== "borrowed", "\u65E2\u306B\u501F\u7528\u3055\u308C\u3066\u3044\u307E\u3059");
-              l.borrowedAt = s.tick;
-              l.returnedAt = null;
-            } else {
-              requireThat(l.status === "borrowed" && (sameCustody(s.objects[d.objectId].custody, { kind: "place", id: d.returnLocationId }) || sameCustody(s.objects[d.objectId].custody, { kind: "actor", id: d.lenderId })), "\u5408\u610F\u3057\u305F\u8FD4\u5374\u5148\u306B\u73FE\u7269\u304C\u3042\u308A\u307E\u305B\u3093");
-              l.returnedAt = s.tick;
-            }
-            l.status = e.status;
-            break;
-          }
-          case "consume": {
-            const o = s.objects[e.objectId];
-            requireThat(o.quantity >= e.quantity, "\u5FC5\u8981\u306A\u6570\u91CF\u304C\u8DB3\u308A\u307E\u305B\u3093");
-            requireThat(!Object.values(s.objects).some((child) => child.custody.kind === "object" && child.custody.id === e.objectId), "\u4E2D\u8EAB\u304C\u5165\u3063\u305F\u5BB9\u5668\u306F\u6D88\u8CBB\u3067\u304D\u307E\u305B\u3093");
-            o.quantity -= e.quantity;
-            if (o.quantity === 0) o.custody = { kind: "consumed" };
-            break;
-          }
-          case "transfer": {
-            const o = s.objects[e.objectId];
-            requireThat(sameCustody(o.custody, e.from), "\u54C1\u7269\u306F\u3082\u3046\u305D\u306E\u5834\u6240\u306B\u3042\u308A\u307E\u305B\u3093");
-            requireThat(this.content.objects.find((x) => x.id === e.objectId).portable, "\u904B\u3079\u306A\u3044\u7269\u3067\u3059");
-            requireThat(o.quantity > 0 && this.custodyPlace(e.from, s) === this.custodyPlace(e.to, s), "\u53D7\u6E21\u3057\u76F8\u624B\u3068\u54C1\u7269\u304C\u540C\u3058\u5834\u6240\u306B\u3044\u307E\u305B\u3093");
-            o.custody = clone(e.to);
-            this.custodyPlace(o.custody, s);
-            break;
-          }
-        }
-      }
-    }
-    apply(effects, a) {
-      const candidate = clone(this.state);
-      this.physical(candidate, effects);
-      this.state.actors = candidate.actors;
-      this.state.objects = candidate.objects;
-      this.state.facts = candidate.facts;
-      this.state.services = candidate.services;
-      this.state.loans = candidate.loans;
-      const definition = this.definition(a.definitionId);
-      effects.forEach((e, index) => {
-        const effectId = `${a.id}:${a.phase}:${a.abortReason ? "abort" : "success"}:${index}`;
-        requireThat(!a.appliedEffectIds.includes(effectId), "\u52B9\u679C\u306E\u4E8C\u91CD\u9069\u7528\u3067\u3059");
-        a.appliedEffectIds.push(effectId);
-        if (e.op === "inform") {
-          const belief = this.state.actors[e.speakerId].beliefs[e.propositionId];
-          const spoken = this.event("engine.spoken", [e.speakerId], this.state.actors[e.speakerId].locationId, { recipientId: e.recipientId, propositionId: e.propositionId, stance: belief.stance }, [...belief.evidenceEventIds, a.startEventId]);
-          this.queue(spoken.id, e.recipientId, { kind: "testimony", propositionId: e.propositionId, stance: belief.stance, sourceId: e.speakerId });
-        } else if (e.op === "observe") {
-          for (const id of e.actorIds) {
-            const value = this.state.facts[e.propositionId];
-            const observed = this.event("engine.observed", [id], e.locationId, { clueId: e.sourceId, propositionId: e.propositionId, value }, [a.startEventId]);
-            this.queue(observed.id, id, { propositionId: e.propositionId, stance: value ? "believe" : "deny", sourceId: e.sourceId });
-          }
-        } else if (e.op === "offer") {
-          const agreement2 = this.content.agreements.find((x) => x.id === e.agreementId);
-          const offered = this.event("engine.agreement.offered", [e.speakerId], this.state.actors[e.speakerId].locationId, { agreementId: e.agreementId, version: agreement2.version, recipientId: e.recipientId }, [a.startEventId]);
-          for (const id of /* @__PURE__ */ new Set([e.speakerId, e.recipientId])) this.queue(offered.id, id, { kind: "agreement", agreementId: e.agreementId, version: agreement2.version, sourceId: e.speakerId });
-        } else if (e.op === "accept") this.event("engine.agreement.accepted", [e.actorId], this.state.actors[e.actorId].locationId, { agreementId: e.agreementId, version: e.version }, [a.startEventId]);
-        else if (e.op === "emit") this.event(e.type, e.actorIds, e.locationId, { instanceId: a.id }, [a.startEventId], e.subjectIds);
-        else this.event(
-          `engine.effect.${e.op}`,
-          definition.actorIds,
-          this.state.actors[definition.actorIds[0]].locationId,
-          { instanceId: a.id, effectId, detail: JSON.stringify(e) },
-          [a.startEventId]
-        );
-      });
-    }
-    abort(a, reason) {
-      const def = this.definition(a.definitionId);
-      a.abortReason = reason;
-      this.apply(def.onAbort, a);
-      this.event("engine.action.aborted", def.actorIds, this.state.actors[def.actorIds[0]].locationId, { instanceId: a.id, reason }, [a.startEventId]);
-      if (def.recovery) {
-        this.release(a, recoveryResources(def));
-        a.phase = "recovering";
-        a.elapsedTicks = 0;
-      } else {
-        this.release(a);
-        this.state.actions = this.state.actions.filter((x) => x.id !== a.id);
-      }
-    }
-    advance(cancellations) {
-      const due = [];
-      for (const a of [...this.state.actions]) {
-        const def = this.definition(a.definitionId);
-        if (a.phase === "running" && (cancellations.has(a.id) || !check(def.maintainGuard, this.state))) {
-          this.abort(a, cancellations.has(a.id) ? "\u672C\u4EBA\u304B\u3089\u306E\u4E2D\u65AD" : "\u6301\u7D9A\u6761\u4EF6\u304C\u5931\u308F\u308C\u305F");
-          continue;
-        }
-        a.elapsedTicks++;
-        if (a.elapsedTicks < (a.phase === "running" ? def.durationTicks : def.recovery.durationTicks)) continue;
-        if (a.phase === "running" && !check(def.finishGuard, this.state)) this.abort(a, "\u7D42\u4E86\u6761\u4EF6\u304C\u6210\u7ACB\u3057\u3066\u3044\u306A\u3044");
-        else due.push(a);
-      }
-      let remaining = due.filter((a) => this.state.actions.includes(a));
-      while (remaining.length > 0) {
-        let removed = false;
-        for (const a of [...this.state.actions]) {
-          const projected = clone(this.state);
-          try {
-            for (const other of remaining) if (other.id !== a.id) {
-              const d = this.definition(other.definitionId);
-              this.physical(projected, other.phase === "running" ? d.onSuccess : d.recovery.onSuccess);
-            }
-            if (a.phase === "running" && !check(this.definition(a.definitionId).maintainGuard, projected)) {
-              this.abort(a, "\u540C\u3058\u66F4\u65B0\u5185\u306B\u6301\u7D9A\u6761\u4EF6\u304C\u5931\u308F\u308C\u308B");
-              remaining = remaining.filter((x) => x.id !== a.id);
-              removed = true;
-              break;
-            }
-          } catch {
-          }
-        }
-        if (!removed) break;
-      }
-      for (const a of remaining) {
-        const def = this.definition(a.definitionId);
-        try {
-          this.apply(a.phase === "running" ? def.onSuccess : def.recovery.onSuccess, a);
-          this.event(
-            a.phase === "running" ? "engine.action.finished" : "engine.action.recovered",
-            def.actorIds,
-            this.state.actors[def.actorIds[0]].locationId,
-            { instanceId: a.id, actionId: def.id },
-            [a.startEventId]
-          );
-          this.release(a);
-          this.state.actions = this.state.actions.filter((x) => x.id !== a.id);
-        } catch (error) {
-          if (a.phase === "running") this.abort(a, error instanceof Error ? error.message : "\u7D50\u679C\u3092\u78BA\u5B9A\u3067\u304D\u306A\u3044");
-          else {
-            a.elapsedTicks = def.recovery.durationTicks - 1;
-            this.event("engine.recovery.blocked", def.actorIds, this.state.actors[def.actorIds[0]].locationId, { reason: String(error) }, [a.startEventId]);
-          }
-        }
-      }
-    }
-    start(p2, startSnapshot) {
-      const d = this.definition(p2.actionId);
-      const actor2 = this.state.actors[p2.actorId];
-      if (p2.ruleId) actor2.retryAt[p2.ruleId] = this.state.tick + p2.retryTicks;
-      const resources = actionResources(d);
-      const conflict = resources.find((r) => this.state.reservations[r] !== void 0);
-      let reason = conflict ? `\u4F7F\u7528\u4E2D\u306E\u8CC7\u6E90: ${conflict}` : null;
-      if (!check(d.startGuard, startSnapshot) || !check(d.maintainGuard, startSnapshot)) reason = "\u958B\u59CB\u6761\u4EF6\u307E\u305F\u306F\u6301\u7D9A\u6761\u4EF6\u304C\u6210\u7ACB\u3057\u3066\u3044\u306A\u3044";
-      if (!check(d.startGuard, this.state) || !check(d.maintainGuard, this.state)) reason = "\u958B\u59CB\u6642\u70B9\u3067\u6761\u4EF6\u304C\u5909\u5316\u3057\u305F";
-      if (d.movement && d.actorIds.some((id2) => this.state.actors[id2].locationId !== d.movement.from)) reason = "\u79FB\u52D5\u306E\u51FA\u767A\u5730\u70B9\u304C\u9055\u3046";
-      if (reason) {
-        this.event("engine.action.rejected", [p2.actorId], actor2.locationId, { actionId: d.id, reason, retryAt: this.state.tick + p2.retryTicks });
-        return;
-      }
-      const id = this.state.nextActionId++;
-      const e = this.event("engine.action.started", d.actorIds, actor2.locationId, { instanceId: id, actionId: d.id, ruleId: p2.ruleId ?? "command" });
-      const a = { id, definitionId: d.id, startedAt: this.state.tick, elapsedTicks: 0, phase: "running", resources, abortReason: null, startEventId: e.id, appliedEffectIds: [] };
-      for (const r of resources) this.state.reservations[r] = id;
-      this.state.actions.push(a);
-    }
-    completeGoals(firstEventId) {
-      for (const evidence of [...this.state.events].filter((e) => e.id >= firstEventId)) {
-        for (const id of evidence.actorIds) {
-          const d = this.content.actors.find((a) => a.id === id);
-          if (this.state.completions[id] || !d.goalEvidence.includes(evidence.type)) continue;
-          const e = this.event("engine.goal.completed", [id], evidence.locationId, { goalVersion: 1 }, [evidence.id]);
-          this.state.completions[id] = { eventId: e.id, evidenceEventIds: [evidence.id], achievedAt: this.state.tick, goalVersion: 1, postGoalContractVersion: d.postGoalContract.version };
-          this.state.actors[id].routineMode = "ordinary";
-          for (const service of d.postGoalContract.serviceIds) this.state.services[service] = true;
-          if (this.state.actors.player.locationId === evidence.locationId && !this.moving("player")) this.queue(e.id, "player", { kind: "completion", completionActorId: id, sourceId: id });
-        }
-      }
-    }
-    update() {
-      const before = clone(this.state);
-      try {
-        this.state.tick++;
-        const firstEventId = this.state.nextEventId;
-        this.refreshDerived();
-        this.deliver();
-        this.perceive();
-        const proposals = [];
-        const cancellations = /* @__PURE__ */ new Set();
-        const commands = this.state.pending;
-        this.state.pending = [];
-        for (const entry of commands) {
-          try {
-            this.process(entry.command, entry.id, proposals, cancellations);
-          } catch (error) {
-            this.event("engine.command.rejected", [entry.command.actorId], this.state.actors[entry.command.actorId].locationId, { commandId: entry.id, reason: error instanceof Error ? error.message : String(error) });
-          }
-        }
-        const startSnapshot = clone(this.state);
-        let order = this.state.nextCommandId;
-        for (const d of this.orderedActors) {
-          const self = startSnapshot.actors[d.id];
-          const busy = startSnapshot.actions.some((a) => !this.definition(a.definitionId).concurrent && this.definition(a.definitionId).actorIds.includes(d.id));
-          const r = this.orderedRules.get(d.id).find((r2) => ((r2.mode ?? "problem") === self.routineMode || r2.mode === "always") && (!busy || this.definition(r2.actionId).concurrent) && !startSnapshot.actions.some((a) => a.definitionId === r2.actionId) && (self.retryAt[r2.id] ?? 0) <= this.state.tick && choose(r2.choiceGuard, self));
-          if (r) proposals.push({ actorId: d.id, actionId: r.actionId, order: order++, ruleId: r.id, retryTicks: r.retryTicks });
-        }
-        this.advance(cancellations);
-        for (const p2 of proposals.sort((a, b2) => a.order - b2.order)) this.start(p2, startSnapshot);
-        this.completeGoals(firstEventId);
-        this.refreshDerived();
-      } catch (error) {
-        this.state = before;
-        throw error;
-      }
-    }
-  };
-
-  // src/core/clock.ts
-  var FixedClock = class {
-    remainderMs = 0;
-    paused = true;
-    setPaused(paused2) {
-      this.paused = paused2;
-      this.remainderMs = 0;
-    }
-    advance(milliseconds, tick2) {
-      requireThat(Number.isFinite(milliseconds) && milliseconds >= 0, "\u7D4C\u904E\u6642\u9593\u304C\u4E0D\u6B63\u3067\u3059");
-      if (this.paused) return 0;
-      this.remainderMs += milliseconds;
-      const steps = Math.floor((this.remainderMs + 1e-8) / 100);
-      this.remainderMs = Math.max(0, this.remainderMs - steps * 100);
-      for (let i = 0; i < steps; i++) tick2();
-      return steps;
-    }
-  };
-
-  // src/storage/saves.ts
-  var Saves = class {
-    store;
-    prefix;
-    constructor(store, prefix = "roadonden:foundation:v1:") {
-      this.store = store;
-      this.prefix = prefix;
-    }
-    write(simulation, slot) {
-      requireThat([1, 2, 3].includes(slot), "\u4FDD\u5B58\u67A0\u304C\u4E0D\u6B63\u3067\u3059");
-      this.store.setItem(`${this.prefix}manual:${slot}`, this.export(simulation));
-    }
-    read(simulation, slot) {
-      const data = this.store.getItem(`${this.prefix}${typeof slot === "number" ? `manual:${slot}` : slot}`);
-      requireThat(data !== null, "\u3053\u306E\u67A0\u306B\u306F\u30BB\u30FC\u30D6\u304C\u3042\u308A\u307E\u305B\u3093");
-      this.import(simulation, data);
-    }
-    autosave(simulation) {
-      const previous = this.store.getItem(`${this.prefix}auto`);
-      if (previous !== null) this.store.setItem(`${this.prefix}previous`, previous);
-      this.store.setItem(`${this.prefix}auto`, this.export(simulation));
-    }
-    export(simulation) {
-      return JSON.stringify(simulation.save());
-    }
-    import(simulation, json) {
-      const candidate = JSON.parse(json);
-      simulation.load(candidate);
-    }
-  };
-
   // src/content/town-layout.ts
   var WORLD_WIDTH = 7540;
   var WORLD_HEIGHT = 2420;
@@ -2201,6 +1018,717 @@
     interaction2("pad.remove", "\u6F14\u594F\u3092\u7D42\u3048\u305F\u9375\u76E4\u304B\u3089\u5F53\u3066\u7269\u3092\u5916\u3057\u3001\u8FD4\u5374\u306E\u305F\u3081\u9810\u304B\u308B", { location: "basil" }, all2(mounted, fact2("quiet.songEnded"), fact2("quiet.closed"), fact2("rose.playing", false)), [transfer2("vibrationPads", place2("basil"), actor2(P2)), set2("pad.mounted", false)], "\u6F14\u594F\u306F\u7D42\u308F\u308A\u3001\u96A3\u5BA4\u306E\u4F11\u606F\u306F\u7D9A\u3044\u3066\u3044\u308B\u3002\u4FEE\u7406\u68DA\u3078\u8FD4\u3057\u3066\u3082\u3001\u4E8C\u4EBA\u306E\u9054\u6210\u306F\u5909\u308F\u3089\u306A\u3044\u3002", 20);
   }
 
+  // src/core/validation.ts
+  function requireThat(ok, message) {
+    if (!ok) throw new Error(message);
+  }
+  function record(x, path2) {
+    requireThat(x !== null && typeof x === "object" && !Array.isArray(x), `${path2}: \u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u5FC5\u8981\u3067\u3059`);
+  }
+  function array(x, path2) {
+    requireThat(Array.isArray(x), `${path2}: \u914D\u5217\u304C\u5FC5\u8981\u3067\u3059`);
+  }
+  function str(x, path2) {
+    requireThat(typeof x === "string" && x.length > 0 && !["__proto__", "constructor", "prototype"].includes(x), `${path2}: \u6587\u5B57\u5217\u304C\u4E0D\u6B63\u3067\u3059`);
+  }
+  function int(x, path2, min = 0) {
+    requireThat(Number.isSafeInteger(x) && x >= min, `${path2}: ${min}\u4EE5\u4E0A\u306E\u6574\u6570\u304C\u5FC5\u8981\u3067\u3059`);
+  }
+  function val(x, path2) {
+    requireThat(typeof x === "string" || typeof x === "boolean" || typeof x === "number" && Number.isFinite(x), `${path2}: \u5024\u304C\u4E0D\u6B63\u3067\u3059`);
+  }
+  function stance(x) {
+    requireThat(["believe", "deny", "uncertain"].includes(x), "\u8A8D\u8B58\u306E stance \u304C\u4E0D\u6B63\u3067\u3059");
+  }
+  function strings(x, path2) {
+    array(x, path2);
+    x.forEach((v) => str(v, path2));
+  }
+  function unique(xs, label) {
+    requireThat(new Set(xs).size === xs.length, `${label}: ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059`);
+  }
+  function ref(id, xs, label) {
+    str(id, label);
+    requireThat(xs.some((x) => x.id === id), `${label}: \u672A\u5B9A\u7FA9\u306E\u53C2\u7167 ${id}`);
+  }
+  function bool(x, label) {
+    requireThat(typeof x === "boolean", `${label}: \u771F\u507D\u5024\u304C\u5FC5\u8981\u3067\u3059`);
+  }
+  function sameKeys(x, keys, label) {
+    requireThat(Object.keys(x).sort().join("|") === [...keys].sort().join("|"), `${label}: \u30D5\u30A3\u30FC\u30EB\u30C9\u304C\u4E0D\u8DB3\u307E\u305F\u306F\u672A\u77E5\u3067\u3059`);
+  }
+  function sameCustody(a, b2) {
+    return a.kind === b2.kind && (a.kind === "consumed" || b2.kind !== "consumed" && a.id === b2.id);
+  }
+  function custody(x, c2) {
+    record(x, "custody");
+    switch (x.kind) {
+      case "actor":
+        ref(x.id, c2.actors, "custody.actor");
+        break;
+      case "place":
+        ref(x.id, c2.places, "custody.place");
+        break;
+      case "object":
+        ref(x.id, c2.objects, "custody.object");
+        break;
+      case "consumed":
+        break;
+      default:
+        throw new Error(`custody: \u672A\u77E5\u306E\u7A2E\u5225 ${String(x.kind)}`);
+    }
+    sameKeys(x, x.kind === "consumed" ? ["kind"] : ["kind", "id"], "custody");
+  }
+  function guard(x, c2, choice = false, depth = 0) {
+    requireThat(depth < 32, "\u6761\u4EF6\u306E\u5165\u308C\u5B50\u304C\u6DF1\u3059\u304E\u307E\u3059");
+    record(x, "condition");
+    const actor2 = (id) => ref(id, c2.actors, "condition.actor");
+    switch (x.op) {
+      case "always":
+        return;
+      case "all":
+      case "any":
+        array(x.conditions, "conditions");
+        x.conditions.forEach((y) => guard(y, c2, choice, depth + 1));
+        return;
+      case "not":
+        guard(x.condition, c2, choice, depth + 1);
+        return;
+      case "belief":
+        ref(x.propositionId, c2.propositions, "condition.proposition");
+        stance(x.stance);
+        if (!choice) actor2(x.actorId);
+        return;
+      case "here":
+        requireThat(choice, "here\u306F\u5224\u65AD\u5C02\u7528\u3067\u3059");
+        ref(x.locationId, c2.places, "condition.place");
+        return;
+      case "accepted":
+        requireThat(choice, "accepted\u306F\u5224\u65AD\u5C02\u7528\u3067\u3059");
+        ref(x.agreementId, c2.agreements, "condition.agreement");
+        int(x.version, "version", 1);
+        return;
+      case "offered":
+        ref(x.agreementId, c2.agreements, "condition.agreement");
+        int(x.version, "version", 1);
+        if (!choice) actor2(x.actorId);
+        return;
+    }
+    requireThat(!choice, `\u5224\u65AD\u898F\u5247\u304B\u3089\u4E16\u754C\u72B6\u614B\u306F\u8AAD\u3081\u307E\u305B\u3093: ${String(x.op)}`);
+    switch (x.op) {
+      case "fact":
+        ref(x.propositionId, c2.propositions, "condition.proposition");
+        val(x.value, "condition.value");
+        break;
+      case "at":
+        actor2(x.actorId);
+        ref(x.locationId, c2.places, "condition.place");
+        break;
+      case "together":
+        strings(x.actorIds, "together.actors");
+        requireThat(x.actorIds.length > 0, "\u540C\u5E2D\u8005\u304C\u5FC5\u8981\u3067\u3059");
+        x.actorIds.forEach(actor2);
+        break;
+      case "custody":
+        ref(x.objectId, c2.objects, "condition.object");
+        custody(x.custody, c2);
+        break;
+      case "quantity":
+        ref(x.objectId, c2.objects, "condition.object");
+        int(x.minimum, "minimum");
+        break;
+      case "agreement":
+        ref(x.agreementId, c2.agreements, "condition.agreement");
+        int(x.version, "version", 1);
+        strings(x.actorIds, "actorIds");
+        x.actorIds.forEach(actor2);
+        break;
+      case "loan":
+        ref(x.loanId, c2.loans ?? [], "condition.loan");
+        requireThat(["available", "borrowed", "returned"].includes(x.status), "\u8CB8\u501F\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
+        break;
+      case "during":
+        int(x.from, "from");
+        int(x.until, "until", 1);
+        requireThat(x.until > x.from, "\u6642\u9593\u533A\u9593\u304C\u9006\u8EE2\u3057\u3066\u3044\u307E\u3059");
+        break;
+      case "event":
+        str(x.type, "event.type");
+        actor2(x.actorId);
+        break;
+      case "active":
+        ref(x.actionId, c2.actions, "condition.action");
+        break;
+      case "reserved":
+        str(x.resourceId, "resourceId");
+        requireThat(allResources(c2).includes(x.resourceId), "\u672A\u5B9A\u7FA9\u306E\u4E88\u7D04\u8CC7\u6E90");
+        break;
+      default:
+        throw new Error(`\u672A\u77E5\u306E\u6761\u4EF6\u6F14\u7B97\u5B50: ${String(x.op)}`);
+    }
+  }
+  function effect(x, c2) {
+    record(x, "effect");
+    switch (x.op) {
+      case "move":
+        ref(x.actorId, c2.actors, "effect.actor");
+        ref(x.to, c2.places, "effect.place");
+        break;
+      case "transfer":
+        ref(x.objectId, c2.objects, "effect.object");
+        custody(x.from, c2);
+        custody(x.to, c2);
+        requireThat(x.to.kind !== "consumed", "\u6D88\u8CBB\u306B\u306Fconsume\u3092\u4F7F\u3063\u3066\u304F\u3060\u3055\u3044");
+        break;
+      case "consume": {
+        ref(x.objectId, c2.objects, "effect.object");
+        int(x.quantity, "quantity", 1);
+        str(x.unit, "unit");
+        const o = c2.objects.find((o2) => o2.id === x.objectId);
+        requireThat(o.consumable && o.unit === x.unit, "\u6D88\u8CBB\u3067\u304D\u306A\u3044\u7269\u307E\u305F\u306F\u5358\u4F4D\u306E\u4E0D\u4E00\u81F4");
+        break;
+      }
+      case "fact":
+        ref(x.propositionId, c2.propositions, "effect.proposition");
+        val(x.value, "effect.value");
+        requireThat(!c2.propositions.find((p2) => p2.id === x.propositionId).derived, "\u89B3\u6E2C\u7528\u306E\u5C0E\u51FA\u547D\u984C\u306F\u76F4\u63A5\u66F8\u304D\u63DB\u3048\u3089\u308C\u307E\u305B\u3093");
+        break;
+      case "emit":
+        strings(x.actorIds, "event.actorIds");
+        x.actorIds.forEach((id) => ref(id, c2.actors, "event.actor"));
+        strings(x.subjectIds, "event.subjectIds");
+        str(x.type, "event.type");
+        requireThat(!x.type.startsWith("engine."), "engine.*\u306F\u4E88\u7D04\u3055\u308C\u305F\u51FA\u6765\u4E8B\u540D\u3067\u3059");
+        ref(x.locationId, c2.places, "event.place");
+        break;
+      case "service":
+        str(x.serviceId, "serviceId");
+        requireThat(c2.services.includes(x.serviceId), "\u672A\u5B9A\u7FA9\u306E\u30B5\u30FC\u30D3\u30B9");
+        bool(x.active, "active");
+        break;
+      case "inform":
+        ref(x.speakerId, c2.actors, "speaker");
+        ref(x.recipientId, c2.actors, "recipient");
+        ref(x.propositionId, c2.propositions, "proposition");
+        break;
+      case "observe":
+        strings(x.actorIds, "observers");
+        x.actorIds.forEach((id) => ref(id, c2.actors, "observer"));
+        ref(x.propositionId, c2.propositions, "proposition");
+        ref(x.locationId, c2.places, "observation.place");
+        str(x.sourceId, "source");
+        break;
+      case "offer":
+        ref(x.speakerId, c2.actors, "speaker");
+        ref(x.recipientId, c2.actors, "recipient");
+        ref(x.agreementId, c2.agreements, "agreement");
+        break;
+      case "accept":
+        ref(x.actorId, c2.actors, "actor");
+        ref(x.agreementId, c2.agreements, "agreement");
+        int(x.version, "version", 1);
+        break;
+      case "loan":
+        ref(x.loanId, c2.loans ?? [], "loan");
+        requireThat(["borrowed", "returned"].includes(x.status), "\u8CB8\u501F\u306E\u52B9\u679C\u304C\u4E0D\u6B63\u3067\u3059");
+        break;
+      default:
+        throw new Error(`\u672A\u77E5\u306E\u52B9\u679C: ${String(x.op)}`);
+    }
+  }
+  function effectResources(e) {
+    switch (e.op) {
+      case "move":
+        return [`actor:${e.actorId}`];
+      case "transfer":
+        return [`object:${e.objectId}`, ...[e.from, e.to].filter((x) => x.kind === "actor").map((x) => `actor:${x.id}`)];
+      case "consume":
+        return [`object:${e.objectId}`];
+      case "fact":
+        return [`fact:${e.propositionId}`];
+      case "service":
+        return [`service:${e.serviceId}`];
+      case "emit":
+        return [];
+      case "observe":
+      case "inform":
+      case "offer":
+      case "accept":
+        return [];
+      case "loan":
+        return [`loan:${e.loanId}`];
+    }
+  }
+  function actionResources(a) {
+    return [.../* @__PURE__ */ new Set([
+      ...a.concurrent ? [] : a.actorIds.map((id) => `actor:${id}`),
+      ...a.resources,
+      ...[...a.onSuccess, ...a.onAbort, ...a.recovery?.onSuccess ?? []].flatMap(effectResources)
+    ])].sort();
+  }
+  function recoveryResources(a) {
+    return [.../* @__PURE__ */ new Set([...a.actorIds.map((id) => `actor:${id}`), ...a.recovery?.retainResources ?? [], ...a.recovery?.onSuccess.flatMap(effectResources) ?? []])].sort();
+  }
+  function allResources(c2) {
+    return [
+      ...c2.resources,
+      ...c2.actors.flatMap((a) => [`actor:${a.id}`, `hand:${a.id}:left`, `hand:${a.id}:right`]),
+      ...c2.objects.map((o) => `object:${o.id}`),
+      ...c2.propositions.map((p2) => `fact:${p2.id}`),
+      ...c2.services.map((id) => `service:${id}`),
+      ...(c2.loans ?? []).map((l) => `loan:${l.id}`)
+    ];
+  }
+  function validateContent(input) {
+    record(input, "content");
+    const c2 = input;
+    requireThat(c2.namespace === "redesign-v1" && c2.tickMs === 100, "\u540D\u524D\u7A7A\u9593\u307E\u305F\u306F\u56FA\u5B9A\u6642\u8A08\u304C\u4E0D\u6B63\u3067\u3059");
+    str(c2.version, "content.version");
+    int(c2.ticksPerDay, "ticksPerDay", 1);
+    for (const key of ["places", "propositions", "actors", "objects", "clues", "agreements", "actions"]) {
+      array(c2[key], key);
+      c2[key].forEach((x) => {
+        record(x, key);
+        str(x.id, `${key}.id`);
+      });
+      unique(c2[key].map((x) => x.id), key);
+    }
+    strings(c2.resources, "resources");
+    strings(c2.services, "services");
+    const resources = allResources(c2);
+    unique(resources, "resources");
+    const resourceIds = new Set(resources);
+    const actions = new Map(c2.actions.map((action2) => [action2.id, action2]));
+    requireThat(c2.actors.filter((a) => a.kind === "player" && a.id === "player").length === 1, "player\u304C\u4E00\u4EBA\u5FC5\u8981\u3067\u3059");
+    for (const p2 of c2.places) {
+      str(p2.name, "place.name");
+      requireThat(Number.isFinite(p2.x) && Number.isFinite(p2.y), "\u4E8C\u6B21\u5143\u5EA7\u6A19\u304C\u4E0D\u6B63\u3067\u3059");
+      strings(p2.links, "place.links");
+      p2.links.forEach((id) => {
+        ref(id, c2.places, "place.link");
+        requireThat(c2.places.find((q) => q.id === id).links.includes(p2.id), "\u5834\u6240\u306E\u63A5\u7D9A\u306F\u53CC\u65B9\u5411\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
+      });
+    }
+    c2.propositions.forEach((p2) => {
+      str(p2.description, "proposition.description");
+      val(p2.initialValue, "proposition.initialValue");
+      if (p2.derived) {
+        guard(p2.derived, c2);
+        const independent = (g) => {
+          if (g.op === "all" || g.op === "any") return g.conditions.every(independent);
+          if (g.op === "not") return independent(g.condition);
+          return g.op !== "fact" || !c2.propositions.find((p3) => p3.id === g.propositionId).derived;
+        };
+        requireThat(independent(p2.derived), "\u5C0E\u51FA\u547D\u984C\u540C\u58EB\u306E\u9023\u9396\u30FB\u5FAA\u74B0\u306F\u672A\u5BFE\u5FDC\u3067\u3059");
+      }
+    });
+    for (const a of c2.actors) {
+      str(a.displayName, "actor.name");
+      ref(a.locationId, c2.places, "actor.place");
+      str(a.sourceRef, "sourceRef");
+      str(a.normalLife, "normalLife");
+      str(a.goal, "goal");
+      requireThat(["player", "resident", "fixture", "animal"].includes(a.kind), "\u4EBA\u7269\u7A2E\u5225\u304C\u4E0D\u6B63\u3067\u3059");
+      if (a.kind === "resident") requireThat(/^C(00[1-9]|0[1-9]\d|100)$/.test(a.id), "\u4F4F\u6C11ID\u304C\u4E0D\u6B63\u3067\u3059");
+      array(a.initialBeliefs, "initialBeliefs");
+      a.initialBeliefs.forEach((b2) => {
+        record(b2, "belief");
+        ref(b2.propositionId, c2.propositions, "belief");
+        stance(b2.stance);
+        str(b2.reason, "memory.reason");
+      });
+      array(a.rules, "rules");
+      unique(a.rules.map((r) => r.id), "rules");
+      a.rules.forEach((r) => {
+        str(r.id, "rule.id");
+        int(r.priority, "priority");
+        int(r.retryTicks, "retryTicks", 1);
+        requireThat(r.mode === void 0 || ["problem", "ordinary", "always"].includes(r.mode), "\u898F\u5247\u306E\u751F\u6D3B\u30E2\u30FC\u30C9\u304C\u4E0D\u6B63\u3067\u3059");
+        str(r.actionId, "rule.action");
+        const action2 = actions.get(r.actionId);
+        requireThat(action2, `rule.action: \u672A\u5B9A\u7FA9\u306E\u53C2\u7167 ${r.actionId}`);
+        requireThat(action2.actorIds.includes(a.id), "\u4ED6\u4EBA\u3060\u3051\u306E\u884C\u70BA\u3092\u898F\u5247\u3067\u9078\u629E\u3067\u304D\u307E\u305B\u3093");
+        guard(r.choiceGuard, c2, true);
+      });
+      strings(a.goalEvidence, "goalEvidence");
+      requireThat(a.goalEvidence.every((t) => !t.startsWith("engine.")), "\u5185\u90E8\u30A4\u30D9\u30F3\u30C8\u3092\u751F\u6D3B\u306E\u9054\u6210\u306B\u4F7F\u3048\u307E\u305B\u3093");
+      if (a.completionObservation) guard(a.completionObservation, c2);
+      record(a.postGoalContract, "postGoalContract");
+      int(a.postGoalContract.version, "postGoalContract.version", 1);
+      strings(a.postGoalContract.serviceIds, "postGoalContract.serviceIds");
+      a.postGoalContract.serviceIds.forEach((id) => requireThat(c2.services.includes(id), "\u672A\u5B9A\u7FA9\u306E\u9054\u6210\u5F8C\u30B5\u30FC\u30D3\u30B9"));
+    }
+    for (const o of c2.objects) {
+      str(o.name, "object.name");
+      ref(o.ownerId, c2.actors, "object.owner");
+      custody(o.custody, c2);
+      int(o.quantity, "quantity");
+      str(o.unit, "unit");
+      bool(o.portable, "portable");
+      bool(o.consumable, "consumable");
+    }
+    for (const a of c2.agreements) {
+      int(a.version, "agreement.version", 1);
+      ref(a.proposerId, c2.actors, "proposer");
+      strings(a.participantIds, "participants");
+      unique(a.participantIds, "participants");
+      a.participantIds.forEach((id) => ref(id, c2.actors, "participant"));
+      requireThat(a.participantIds.includes(a.proposerId), "\u63D0\u6848\u8005\u306F\u53C2\u52A0\u8005\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059");
+      str(a.terms, "terms");
+    }
+    for (const clue2 of c2.clues) {
+      ref(clue2.locationId, c2.places, "clue.place");
+      ref(clue2.propositionId, c2.propositions, "clue.proposition");
+      str(clue2.description, "clue.description");
+      guard(clue2.visible, c2);
+      if (clue2.observerIds) clue2.observerIds.forEach((id) => ref(id, c2.actors, "clue.observer"));
+    }
+    if (c2.loans) {
+      array(c2.loans, "loans");
+      unique(c2.loans.map((l) => l.id), "loans");
+      for (const l of c2.loans) {
+        ref(l.objectId, c2.objects, "loan.object");
+        ref(l.lenderId, c2.actors, "loan.lender");
+        ref(l.borrowerId, c2.actors, "loan.borrower");
+        ref(l.returnLocationId, c2.places, "loan.return");
+        str(l.policy, "loan.policy");
+        requireThat(c2.objects.find((o) => o.id === l.objectId).ownerId === l.lenderId, "\u8CB8\u4E3B\u3068\u6240\u6709\u8005\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      }
+    }
+    for (const a of c2.actions) {
+      str(a.label, "action.label");
+      strings(a.actorIds, "action.actors");
+      requireThat(a.actorIds.length > 0, "\u5B9F\u884C\u8005\u304C\u5FC5\u8981\u3067\u3059");
+      unique(a.actorIds, "action.actors");
+      a.actorIds.forEach((id) => ref(id, c2.actors, "action.actor"));
+      int(a.durationTicks, "durationTicks", 1);
+      strings(a.resources, "action.resources");
+      a.resources.forEach((r) => requireThat(resourceIds.has(r), `\u672A\u5B9A\u7FA9\u306E\u8CC7\u6E90 ${r}`));
+      [a.startGuard, a.maintainGuard, a.finishGuard].forEach((g) => guard(g, c2));
+      for (const effects of [a.onSuccess, a.onAbort]) {
+        array(effects, "effects");
+        effects.forEach((e) => effect(e, c2));
+      }
+      if (a.concurrent) requireThat(!a.movement && !a.recovery && a.resources.every((r) => c2.actors.some((actor2) => r === `presence:${actor2.id}`)) && [...a.onSuccess, ...a.onAbort].every((e) => !["move", "transfer", "consume", "loan"].includes(e.op)), "\u540C\u6642\u4F1A\u8A71\u3067\u7269\u7406\u4F5C\u696D\u3092\u884C\u3048\u307E\u305B\u3093");
+      requireThat(a.designStatus === "provisional", "\u8A66\u4F5C\u5024\u306E\u51FA\u5178\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
+      str(a.rationale, "rationale");
+      str(a.presentationId, "presentationId");
+      if (a.recovery !== null) {
+        record(a.recovery, "recovery");
+        int(a.recovery.durationTicks, "recovery.durationTicks", 1);
+        strings(a.recovery.retainResources, "retainResources");
+        array(a.recovery.onSuccess, "recovery.effects");
+        a.recovery.onSuccess.forEach((e) => effect(e, c2));
+        a.recovery.retainResources.forEach((r) => requireThat(actionResources(a).includes(r), "\u672A\u78BA\u4FDD\u306E\u8CC7\u6E90\u3092\u5FA9\u65E7\u6642\u306B\u4FDD\u6301\u3067\u304D\u307E\u305B\u3093"));
+      }
+      if (a.movement !== null) {
+        record(a.movement, "movement");
+        ref(a.movement.actorId, c2.actors, "movement.actor");
+        requireThat(a.actorIds.includes(a.movement.actorId), "\u79FB\u52D5\u8005\u304C\u5B9F\u884C\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
+        ref(a.movement.from, c2.places, "movement.from");
+        ref(a.movement.to, c2.places, "movement.to");
+        requireThat(c2.places.find((p2) => p2.id === a.movement.from).links.includes(a.movement.to), "\u79FB\u52D5\u7D4C\u8DEF\u304C\u63A5\u7D9A\u3055\u308C\u3066\u3044\u307E\u305B\u3093");
+        requireThat(a.actorIds.every((id) => a.onSuccess.some((e) => e.op === "move" && e.actorId === id && e.to === a.movement.to)), "\u540C\u884C\u8005\u5168\u54E1\u306E\u79FB\u52D5\u7D42\u4E86\u52B9\u679C\u304C\u5FC5\u8981\u3067\u3059");
+      }
+    }
+  }
+  function validateCommand(x, c2) {
+    record(x, "command");
+    ref(x.actorId, c2.actors, "command.actor");
+    switch (x.kind) {
+      case "start":
+        ref(x.actionId, c2.actions, "command.action");
+        break;
+      case "cancel":
+        int(x.instanceId, "instanceId", 1);
+        break;
+      case "inspect":
+        ref(x.clueId, c2.clues, "command.clue");
+        break;
+      case "say":
+        ref(x.recipientId, c2.actors, "recipient");
+        ref(x.propositionId, c2.propositions, "proposition");
+        break;
+      case "askCompletion":
+      case "observeCompletion":
+        ref(x.recipientId, c2.actors, "recipient");
+        break;
+      case "offer":
+        ref(x.recipientId, c2.actors, "recipient");
+        ref(x.agreementId, c2.agreements, "agreement");
+        break;
+      case "accept":
+        ref(x.agreementId, c2.agreements, "agreement");
+        int(x.version, "version", 1);
+        break;
+      default:
+        throw new Error(`\u672A\u77E5\u306E\u30B3\u30DE\u30F3\u30C9: ${String(x.kind)}`);
+    }
+  }
+  function validateState(input, c2) {
+    record(input, "state");
+    const s = input;
+    sameKeys(input, ["tick", "randomState", "nextEventId", "nextActionId", "nextCommandId", "actors", "objects", "facts", "services", "actions", "reservations", "deliveries", "events", "completions", "knownCompletions", "commandLog", "pending", "loans"], "state");
+    for (const k of ["tick", "randomState", "nextEventId", "nextActionId", "nextCommandId"]) int(s[k], k, k.startsWith("next") ? 1 : 0);
+    for (const k of ["actors", "objects", "facts", "services", "reservations", "completions", "knownCompletions", "loans"]) record(s[k], k);
+    for (const k of ["actions", "deliveries", "events", "commandLog", "pending"]) array(s[k], k);
+    sameKeys(s.actors, c2.actors.map((a) => a.id), "actors");
+    sameKeys(s.objects, c2.objects.map((o) => o.id), "objects");
+    sameKeys(s.facts, c2.propositions.map((p2) => p2.id), "facts");
+    sameKeys(s.services, c2.services, "services");
+    Object.values(s.facts).forEach((v) => val(v, "fact"));
+    Object.values(s.services).forEach((v) => bool(v, "service"));
+    sameKeys(s.loans, (c2.loans ?? []).map((l) => l.id), "loans");
+    for (const [id, l] of Object.entries(s.loans)) {
+      record(l, "loan");
+      requireThat(["available", "borrowed", "returned"].includes(l.status), "\u8CB8\u501F\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
+      if (l.borrowedAt !== null) {
+        int(l.borrowedAt, "borrowedAt");
+        requireThat(l.borrowedAt <= s.tick, "\u672A\u6765\u306E\u8CB8\u501F");
+      }
+      if (l.returnedAt !== null) {
+        int(l.returnedAt, "returnedAt");
+        requireThat(l.borrowedAt !== null && l.returnedAt >= l.borrowedAt && l.returnedAt <= s.tick, "\u8FD4\u5374\u6642\u523B\u304C\u4E0D\u6B63\u3067\u3059");
+      }
+      requireThat(l.status === "available" === (l.borrowedAt === null) && l.status === "returned" === (l.returnedAt !== null), "\u8CB8\u501F\u8A18\u9332\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      const d = c2.loans.find((x) => x.id === id);
+      if (l.status === "returned") requireThat(sameCustody(s.objects[d.objectId].custody, { kind: "place", id: d.returnLocationId }) || sameCustody(s.objects[d.objectId].custody, { kind: "actor", id: d.lenderId }), "\u8FD4\u5374\u5148\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+    }
+    const earlierEvents = /* @__PURE__ */ new Set();
+    let previousId = 0;
+    let previousTick = 0;
+    for (const e of s.events) {
+      record(e, "event");
+      int(e.id, "event.id", previousId + 1);
+      int(e.tick, "event.tick", previousTick);
+      requireThat(e.tick <= s.tick, "\u672A\u6765\u306E\u30A4\u30D9\u30F3\u30C8");
+      previousId = e.id;
+      previousTick = e.tick;
+      str(e.type, "event.type");
+      strings(e.actorIds, "event.actors");
+      e.actorIds.forEach((id) => ref(id, c2.actors, "event.actor"));
+      strings(e.subjectIds, "event.subjects");
+      ref(e.locationId, c2.places, "event.place");
+      record(e.payload, "payload");
+      Object.values(e.payload).forEach((v) => val(v, "payload"));
+      array(e.causalEventIds, "event.causes");
+      e.causalEventIds.forEach((id) => requireThat(earlierEvents.has(id), "\u56E0\u679C\u5143\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093"));
+      earlierEvents.add(e.id);
+    }
+    requireThat(s.nextEventId > previousId, "\u6B21\u306E\u30A4\u30D9\u30F3\u30C8\u756A\u53F7\u304C\u91CD\u8907\u3057\u307E\u3059");
+    const startedInstances = s.events.filter((e) => e.type === "engine.action.started");
+    const startIds = startedInstances.map((e) => {
+      int(e.payload.instanceId, "started.instanceId", 1);
+      return e.payload.instanceId;
+    });
+    requireThat(new Set(startIds).size === startIds.length, "\u958B\u59CB\u3057\u305F\u884C\u70BA\u756A\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+    requireThat(s.nextActionId === Math.max(0, ...startIds) + 1, "\u6B21\u306E\u884C\u70BA\u756A\u53F7\u304C\u5C65\u6B74\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
+    for (const [id, a] of Object.entries(s.actors)) {
+      record(a, "actor");
+      ref(a.locationId, c2.places, "actor.place");
+      requireThat(["problem", "ordinary"].includes(a.routineMode), "\u751F\u6D3B\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
+      for (const k of ["beliefs", "accepted", "offered", "retryAt"]) record(a[k], `actor.${k}`);
+      for (const [pid, b2] of Object.entries(a.beliefs)) {
+        record(b2, "belief");
+        ref(pid, c2.propositions, "belief.proposition");
+        requireThat(b2.propositionId === pid, "\u8A8D\u8B58ID\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+        stance(b2.stance);
+        int(b2.acquiredAt, "acquiredAt");
+        requireThat(b2.acquiredAt <= s.tick, "\u672A\u6765\u306E\u8A8D\u8B58");
+        requireThat(["memory", "observation", "testimony", "inference"].includes(b2.sourceKind), "\u8A8D\u8B58\u306E\u51FA\u5178\u304C\u4E0D\u6B63\u3067\u3059");
+        str(b2.sourceId, "belief.source");
+        str(b2.revisionReason, "revisionReason");
+        array(b2.evidenceEventIds, "evidence");
+        b2.evidenceEventIds.forEach((eid) => requireThat(s.events.some((e) => e.id === eid && e.tick <= b2.acquiredAt), "\u8A8D\u8B58\u306E\u8A3C\u62E0\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093"));
+        if (b2.sourceKind !== "memory") {
+          const evidence = b2.evidenceEventIds.map((eid) => s.events.find((e) => e.id === eid));
+          const source = evidence.find((e) => b2.sourceKind === "observation" ? e.type === "engine.observed" && e.actorIds.includes(id) && e.payload.clueId === b2.sourceId && e.payload.propositionId === pid && (e.payload.value ? "believe" : "deny") === b2.stance : e.type === "engine.spoken" && e.actorIds.includes(b2.sourceId) && e.payload.recipientId === id && e.payload.propositionId === pid && e.payload.stance === b2.stance);
+          requireThat(source && evidence.some((e) => e.type === "engine.information.received" && e.actorIds.includes(id) && e.tick === b2.acquiredAt && e.payload.sourceEventId === source.id), "\u8A8D\u8B58\u306E\u53D6\u5F97\u7D4C\u8DEF\u304C\u3042\u308A\u307E\u305B\u3093");
+          requireThat(b2.sourceKind !== "inference", "\u63A8\u8AD6\u306B\u3088\u308B\u8A8D\u8B58\u751F\u6210\u306F\u307E\u3060\u672A\u5BFE\u5FDC\u3067\u3059");
+        } else requireThat(b2.sourceId === id && b2.acquiredAt === 0 && c2.actors.find((x) => x.id === id).initialBeliefs.some((x) => x.propositionId === pid && x.stance === b2.stance), "\u521D\u671F\u8A18\u61B6\u304C\u5B9A\u7FA9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      }
+      for (const k of ["accepted", "offered"]) for (const [aid, version] of Object.entries(a[k])) {
+        ref(aid, c2.agreements, k);
+        int(version, "agreement.version", 1);
+        requireThat(version <= c2.agreements.find((x) => x.id === aid).version, "\u672A\u77E5\u306E\u7D04\u675F\u7248");
+      }
+      for (const [aid, version] of Object.entries(a.accepted)) requireThat(a.offered[aid] === version, "\u77E5\u3089\u306A\u3044\u7D04\u675F\u3092\u53D7\u8AFE\u3057\u3066\u3044\u307E\u3059");
+      for (const [aid, version] of Object.entries(a.accepted)) requireThat(s.events.some((e) => e.type === "engine.agreement.accepted" && e.actorIds.includes(id) && e.payload.agreementId === aid && e.payload.version === version), "\u53D7\u8AFE\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
+      for (const [aid, version] of Object.entries(a.offered)) requireThat(s.events.some((e) => e.type === "engine.information.received" && e.actorIds.includes(id) && s.events.some((source) => source.id === e.payload.sourceEventId && source.type === "engine.agreement.offered" && source.payload.agreementId === aid && source.payload.version === version)), "\u63D0\u6848\u3092\u53D7\u3051\u53D6\u3063\u305F\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
+      for (const [rid, retry] of Object.entries(a.retryAt)) {
+        requireThat(c2.actors.find((x) => x.id === id).rules.some((r) => r.id === rid), "\u672A\u77E5\u306E\u518D\u8A66\u884C\u898F\u5247");
+        int(retry, "retryAt");
+      }
+    }
+    for (const [id, o] of Object.entries(s.objects)) {
+      record(o, "object");
+      requireThat(o.ownerId === c2.objects.find((x) => x.id === id).ownerId, "\u6240\u6709\u8005\u304C\u4E0D\u6B63\u3067\u3059");
+      custody(o.custody, c2);
+      int(o.quantity, "object.quantity");
+      requireThat(o.quantity === 0 === (o.custody.kind === "consumed"), "\u6570\u91CF\u3068\u6D88\u8CBB\u72B6\u614B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      const seen2 = /* @__PURE__ */ new Set([id]);
+      let at2 = o.custody;
+      while (at2.kind === "object") {
+        requireThat(!seen2.has(at2.id), "\u7269\u306E\u53CE\u7D0D\u5148\u304C\u5FAA\u74B0\u3057\u3066\u3044\u307E\u3059");
+        seen2.add(at2.id);
+        const parent = s.objects[at2.id];
+        requireThat(parent && parent.custody.kind !== "consumed", "\u53CE\u7D0D\u5148\u304C\u6D88\u8CBB\u6E08\u307F\u3067\u3059");
+        at2 = parent.custody;
+      }
+    }
+    const locked = {};
+    const instanceIds = /* @__PURE__ */ new Set();
+    for (const a of s.actions) {
+      record(a, "action");
+      int(a.id, "instance.id", 1);
+      requireThat(!instanceIds.has(a.id) && a.id < s.nextActionId, "\u884C\u70BA\u306E\u63A1\u756A\u304C\u4E0D\u6B63\u3067\u3059");
+      instanceIds.add(a.id);
+      ref(a.definitionId, c2.actions, "action.definition");
+      const d = c2.actions.find((x) => x.id === a.definitionId);
+      requireThat(a.phase === "running" || a.phase === "recovering" && d.recovery, "\u884C\u70BA\u306E\u6BB5\u968E\u304C\u4E0D\u6B63\u3067\u3059");
+      int(a.startedAt, "startedAt");
+      requireThat(a.startedAt <= s.tick, "\u672A\u6765\u306E\u884C\u70BA");
+      int(a.elapsedTicks, "elapsedTicks");
+      requireThat(a.elapsedTicks < (a.phase === "running" ? d.durationTicks : d.recovery.durationTicks), "\u7D42\u4E86\u6E08\u307F\u884C\u70BA\u304C\u6B8B\u3063\u3066\u3044\u307E\u3059");
+      strings(a.resources, "action.resources");
+      unique(a.resources, "action.resources");
+      requireThat([...a.resources].sort().join("|") === (a.phase === "running" ? actionResources(d) : recoveryResources(d)).join("|"), "\u4E88\u7D04\u304C\u884C\u70BA\u5B9A\u7FA9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      requireThat(s.events.some((e) => e.id === a.startEventId && e.tick === a.startedAt && e.type === "engine.action.started" && e.payload.instanceId === a.id && e.payload.actionId === a.definitionId), "\u884C\u70BA\u958B\u59CB\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
+      strings(a.appliedEffectIds, "appliedEffectIds");
+      requireThat(a.abortReason === null || typeof a.abortReason === "string", "\u4E2D\u65AD\u7406\u7531\u304C\u4E0D\u6B63\u3067\u3059");
+      if (a.phase === "running") requireThat(a.abortReason === null && a.appliedEffectIds.length === 0 && a.elapsedTicks === s.tick - a.startedAt, "\u5B9F\u884C\u4E2D\u884C\u70BA\u306E\u9032\u884C\u304C\u4E0D\u6B63\u3067\u3059");
+      else requireThat(typeof a.abortReason === "string" && JSON.stringify(a.appliedEffectIds) === JSON.stringify(d.onAbort.map((_, i) => `${a.id}:running:abort:${i}`)) && s.events.some((e) => e.type === "engine.action.aborted" && e.payload.instanceId === a.id && Math.min(s.tick - e.tick, d.recovery.durationTicks - 1) === a.elapsedTicks), "\u5FA9\u65E7\u306E\u9032\u884C\u307E\u305F\u306F\u9069\u7528\u6E08\u307F\u52B9\u679C\u304C\u4E0D\u6B63\u3067\u3059");
+      for (const r of a.resources) {
+        requireThat(locked[r] === void 0, `\u8CC7\u6E90\u306E\u4E8C\u91CD\u4E88\u7D04: ${r}`);
+        locked[r] = a.id;
+      }
+    }
+    requireThat(JSON.stringify(Object.entries(locked).sort()) === JSON.stringify(Object.entries(s.reservations).sort()), "\u4E88\u7D04\u53F0\u5E33\u304C\u5B9F\u884C\u4E2D\u884C\u70BA\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
+    for (const [id, completion] of Object.entries(s.completions)) {
+      ref(id, c2.actors, "completion.actor");
+      record(completion, "completion");
+      const actor2 = c2.actors.find((a) => a.id === id);
+      const e = s.events.find((e2) => e2.id === completion.eventId);
+      requireThat(e?.type === "engine.goal.completed" && e.actorIds.includes(id) && e.tick === completion.achievedAt, "\u9054\u6210\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
+      requireThat(completion.goalVersion === 1 && completion.postGoalContractVersion === actor2.postGoalContract.version, "\u9054\u6210\u306E\u7248\u304C\u4E0D\u6B63\u3067\u3059");
+      array(completion.evidenceEventIds, "completion.evidence");
+      requireThat(completion.evidenceEventIds.length > 0, "\u751F\u6D3B\u5B9F\u884C\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
+      completion.evidenceEventIds.forEach((eid) => requireThat(s.events.some((e2) => e2.id === eid && e2.actorIds.includes(id) && actor2.goalEvidence.includes(e2.type) && e2.tick <= completion.achievedAt), "\u751F\u6D3B\u5B9F\u884C\u306E\u8A3C\u62E0\u304C\u4E0D\u6B63\u3067\u3059"));
+      requireThat(s.actors[id].routineMode === "ordinary", "\u9054\u6210\u5F8C\u306E\u901A\u5E38\u751F\u6D3B\u3078\u79FB\u884C\u3057\u3066\u3044\u307E\u305B\u3093");
+    }
+    for (const [id, eid] of Object.entries(s.knownCompletions)) requireThat(s.completions[id]?.eventId === eid && s.events.some((e) => e.type === "engine.information.received" && e.actorIds.includes("player") && e.payload.sourceEventId === eid), "\u4E3B\u4EBA\u516C\u306E\u9054\u6210\u78BA\u8A8D\u306B\u53D6\u5F97\u7D4C\u8DEF\u304C\u3042\u308A\u307E\u305B\u3093");
+    for (const d of s.deliveries) {
+      record(d, "delivery");
+      int(d.dueAt, "delivery.dueAt", s.tick + 1);
+      ref(d.recipientId, c2.actors, "delivery.recipient");
+      requireThat(s.events.some((e) => e.id === d.eventId), "\u914D\u9001\u5143\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
+      str(d.sourceId, "delivery.source");
+      switch (d.kind) {
+        case "observation":
+        case "testimony":
+          ref(d.propositionId, c2.propositions, "delivery.proposition");
+          stance(d.stance);
+          break;
+        case "agreement":
+          ref(d.agreementId, c2.agreements, "delivery.agreement");
+          int(d.version, "delivery.version", 1);
+          requireThat(d.version === c2.agreements.find((a) => a.id === d.agreementId).version, "\u914D\u9001\u3059\u308B\u7D04\u675F\u306E\u7248\u304C\u4E0D\u6B63\u3067\u3059");
+          break;
+        case "completion":
+          requireThat(s.completions[d.completionActorId ?? ""]?.eventId === d.eventId, "\u9054\u6210\u901A\u77E5\u304C\u4E0D\u6B63\u3067\u3059");
+          break;
+        default:
+          throw new Error("\u914D\u9001\u7A2E\u5225\u304C\u4E0D\u6B63\u3067\u3059");
+      }
+    }
+    let lastCommand = 0;
+    let lastCommandTick = 0;
+    for (const entry of s.commandLog) {
+      record(entry, "commandLog");
+      int(entry.id, "command.id", lastCommand + 1);
+      int(entry.tick, "command.tick", lastCommandTick);
+      requireThat(entry.tick <= s.tick + 1, "\u672A\u6765\u306E\u30B3\u30DE\u30F3\u30C9");
+      validateCommand(entry.command, c2);
+      lastCommand = entry.id;
+      lastCommandTick = entry.tick;
+    }
+    requireThat(s.nextCommandId > lastCommand, "\u30B3\u30DE\u30F3\u30C9\u756A\u53F7\u304C\u91CD\u8907\u3057\u307E\u3059");
+    const pendingIds = /* @__PURE__ */ new Set();
+    for (const entry of s.pending) {
+      record(entry, "pending");
+      requireThat(!pendingIds.has(entry.id), "\u4FDD\u7559\u30B3\u30DE\u30F3\u30C9\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
+      pendingIds.add(entry.id);
+      requireThat(entry.tick === s.tick + 1 && JSON.stringify(s.commandLog.find((x) => x.id === entry.id)) === JSON.stringify(entry), "\u4FDD\u7559\u30B3\u30DE\u30F3\u30C9\u304C\u5C65\u6B74\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
+    }
+  }
+  function validateSave(input, c2) {
+    record(input, "save");
+    sameKeys(input, ["schemaVersion", "contentVersion", "designNamespace", "state"], "save");
+    requireThat(input.schemaVersion === 2, "\u672A\u5BFE\u5FDC\u306E\u30BB\u30FC\u30D6\u5F62\u5F0F\u3067\u3059\u3002\u73FE\u5728\u306E\u72B6\u614B\u306F\u5909\u66F4\u3057\u3066\u3044\u307E\u305B\u3093");
+    requireThat(input.contentVersion === c2.version && input.designNamespace === c2.namespace, "\u5225\u306E\u30B3\u30F3\u30C6\u30F3\u30C4\u7248\u30FB\u4EBA\u7269\u4F53\u7CFB\u306E\u30BB\u30FC\u30D6\u306F\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093");
+    validateState(input.state, c2);
+  }
+
+  // src/core/conditions.ts
+  function choose(g, self) {
+    switch (g.op) {
+      case "always":
+        return true;
+      case "belief":
+        return self.beliefs[g.propositionId]?.stance === g.stance;
+      case "here":
+        return self.locationId === g.locationId;
+      case "accepted":
+        return self.accepted[g.agreementId] === g.version;
+      case "offered":
+        return self.offered[g.agreementId] === g.version;
+      case "all":
+        return g.conditions.every((c2) => choose(c2, self));
+      case "any":
+        return g.conditions.some((c2) => choose(c2, self));
+      case "not":
+        return !choose(g.condition, self);
+    }
+  }
+  function check(g, s) {
+    switch (g.op) {
+      case "always":
+        return true;
+      case "all":
+        return g.conditions.every((c2) => check(c2, s));
+      case "any":
+        return g.conditions.some((c2) => check(c2, s));
+      case "not":
+        return !check(g.condition, s);
+      case "fact":
+        return s.facts[g.propositionId] === g.value;
+      case "at":
+        return s.actors[g.actorId]?.locationId === g.locationId;
+      case "together":
+        return g.actorIds.length > 0 && g.actorIds.every((id) => s.actors[id]?.locationId === s.actors[g.actorIds[0]].locationId);
+      case "custody":
+        return !!s.objects[g.objectId] && sameCustody(s.objects[g.objectId].custody, g.custody);
+      case "quantity":
+        return (s.objects[g.objectId]?.quantity ?? -1) >= g.minimum;
+      case "belief":
+        return s.actors[g.actorId]?.beliefs[g.propositionId]?.stance === g.stance;
+      case "agreement":
+        return g.actorIds.every((id) => s.actors[id]?.accepted[g.agreementId] === g.version);
+      case "offered":
+        return s.actors[g.actorId]?.offered[g.agreementId] === g.version;
+      case "loan":
+        return s.loans[g.loanId]?.status === g.status;
+      case "during":
+        return s.tick >= g.from && s.tick < g.until;
+      case "event":
+        return s.events.some((e) => e.type === g.type && e.actorIds.includes(g.actorId));
+      case "active":
+        return s.actions.some((a) => a.definitionId === g.actionId && a.phase === "running");
+      case "reserved":
+        return s.reservations[g.resourceId] !== void 0;
+    }
+  }
+
   // src/content/dinner.ts
   var P = "player";
   var N = "C001";
@@ -2694,6 +2222,39 @@
   var movementDefinitions = new Map(c.actions.filter((a) => a.movement?.actorId === P).map((a) => [a.id, a]));
   function playerRoute(from, to, state2) {
     return route(from, to, (a, b2) => check(movementDefinitions.get(walkId(P, a, b2)).startGuard, { ...state2, actors: { ...state2.actors, [P]: { ...state2.actors[P], locationId: a } } }));
+  }
+
+  // src/game/guide.ts
+  function dinnerGuide(state2) {
+    const player = state2.actors[P];
+    const knows2 = (id) => player.beliefs[id]?.stance === "believe";
+    const done = (id) => state2.events.some((e) => e.type === "engine.action.finished" && e.actorIds.includes(P) && e.payload.actionId === id);
+    const parcel = state2.objects.package.custody;
+    const step = (stage, action2, tip, who = "", to = "") => ({ stage, action: action2, tip, who, to });
+    const nora = (stage, action2, tip) => step(stage, action2, tip, N, state2.actors[N].locationId);
+    const shop = (stage, action2, tip) => step(stage, action2, tip, M, state2.actors[M].locationId);
+    if (done("tell.receipt") || state2.knownCompletions[M])
+      return step(8, "", "\u91CE\u83DC\u306E\u53D7\u3051\u53D6\u308A\u3092\u78BA\u8A8D\u3067\u304D\u307E\u3057\u305F\u3002\u624B\u5E33\u3092\u958B\u3044\u3066\u3001\u6B21\u306B\u6C17\u306B\u306A\u308B\u4EBA\u3092\u63A2\u3057\u3066\u307F\u307E\u3057\u3087\u3046\u3002");
+    if (knows2("ingredients.received") || done("deliver.package"))
+      return shop(7, "tell.receipt", "\u30CE\u30E9\u306B\u5305\u307F\u304C\u5C4A\u304D\u307E\u3057\u305F\u3002\u30E1\u30A4\u30D9\u30EB\u306B\u53D7\u3051\u53D6\u308A\u306E\u5831\u544A\u3092\u3057\u307E\u3057\u3087\u3046\u3002");
+    if (parcel.kind === "actor" && parcel.id === P) {
+      if (player.locationId === "home" && state2.actors[N].locationId !== "home")
+        return step(6, "shelf.package", "\u30CE\u30E9\u306F\u7559\u5B88\u3067\u3059\u3002\u7384\u95A2\u306E\u53D7\u53D6\u68DA\u306B\u5305\u307F\u3092\u7F6E\u3051\u307E\u3059\u3002", "", "home");
+      return step(6, "deliver.package", "\u9810\u304B\u3063\u305F\u91CE\u83DC\u3092201\u53F7\u5BA4\u3078\u3002\u30CE\u30E9\u306B\u5305\u307F\u3092\u6E21\u3057\u307E\u3057\u3087\u3046\u3002", N, "home");
+    }
+    if (done("shelf.package") || player.accepted["mabel.delivery"] || knows2("package.collected"))
+      return step(6, "", "201\u53F7\u5BA4\u3067\u3001\u30CE\u30E9\u304C\u5305\u307F\u3092\u53D7\u3051\u53D6\u3063\u305F\u304B\u78BA\u304B\u3081\u307E\u3057\u3087\u3046\u3002", "", "home");
+    if (!knows2("order.details")) return nora(1, "talk.nora", "\u30CE\u30E9\u306B\u4ECA\u591C\u306E\u4E88\u5B9A\u3092\u805E\u304D\u307E\u3057\u3087\u3046\u3002\u624B\u5E33\u306B\u805E\u3044\u305F\u8A71\u304C\u6B8B\u308A\u307E\u3059\u3002");
+    if (!knows2("delivery.allowed") && !done("offer.delivery"))
+      return nora(2, "offer.delivery", "\u98DF\u54C1\u5E97\u306B\u91CE\u83DC\u3092\u53D6\u308A\u7F6E\u3044\u3066\u3044\u308B\u305D\u3046\u3067\u3059\u3002\u4EE3\u308F\u308A\u306B\u53D7\u3051\u53D6\u308A\u306B\u884C\u304F\u3068\u7533\u3057\u51FA\u307E\u3057\u3087\u3046\u3002");
+    if (!knows2("delivery.allowed") || !done("talk.permission") && !done("tell.permission"))
+      return nora(3, "talk.permission", "\u30CE\u30E9\u306E\u8FD4\u4E8B\u3092\u5F85\u3063\u3066\u3001\u5E97\u306E\u4EBA\u306B\u4F55\u3068\u4F1D\u3048\u308C\u3070\u3044\u3044\u304B\u78BA\u304B\u3081\u307E\u3057\u3087\u3046\u3002");
+    if (!done("tell.order")) return shop(4, "tell.order", "\u98DF\u54C1\u5E97\u3067\u30E1\u30A4\u30D9\u30EB\u306B\u3001\u6CE8\u6587\u3057\u3066\u3042\u308B\u91CE\u83DC\u306E\u3053\u3068\u3092\u4F1D\u3048\u307E\u3057\u3087\u3046\u3002");
+    if (!done("tell.permission")) return shop(5, "tell.permission", "\u30CE\u30E9\u304B\u3089\u983C\u307E\u308C\u3066\u6765\u305F\u3053\u3068\u3082\u3001\u30E1\u30A4\u30D9\u30EB\u306B\u4F1D\u3048\u307E\u3057\u3087\u3046\u3002");
+    return shop(6, "take.package", "\u652F\u6255\u3044\u306F\u6E08\u3093\u3067\u3044\u307E\u3059\u3002\u53D6\u308A\u7F6E\u304D\u306E\u5305\u307F\u3092\u9810\u304B\u308A\u307E\u3057\u3087\u3046\u3002");
+  }
+  function searchKey(value) {
+    return value.normalize("NFKC").toLowerCase().replace(/[\s・]/g, "").replace(/[ぁ-ゖ]/g, (c2) => String.fromCharCode(c2.charCodeAt(0) + 96));
   }
 
   // public/pixel-assets/buildings/apartment-a.svg
@@ -3532,6 +3093,556 @@
     "props.drying-rack": { src: drying_rack_default, width: 64, height: 64 }
   };
 
+  // src/core/engine.ts
+  var clone = (x) => structuredClone(x);
+  function freeze(value) {
+    if (value !== null && typeof value === "object") {
+      Object.values(value).forEach(freeze);
+      Object.freeze(value);
+    }
+    return value;
+  }
+  function checkpoint(s) {
+    const { events, commandLog, ...live } = s;
+    return { ...clone(live), events: events.slice(), commandLog: commandLog.slice() };
+  }
+  function byLocation(rules) {
+    const common = [];
+    const local2 = /* @__PURE__ */ new Map();
+    const compare = (a, b2) => b2.priority - a.priority || a.id.localeCompare(b2.id, "en");
+    for (const rule2 of rules) {
+      const guard2 = rule2.choiceGuard;
+      const here2 = guard2.op === "here" ? guard2 : guard2.op === "all" ? guard2.conditions.find((c2) => c2.op === "here") : void 0;
+      if (!here2) {
+        common.push(rule2);
+        continue;
+      }
+      const group = local2.get(here2.locationId) ?? [];
+      group.push(rule2);
+      local2.set(here2.locationId, group);
+    }
+    common.sort(compare);
+    for (const group of local2.values()) {
+      group.push(...common);
+      group.sort(compare);
+    }
+    return (location) => local2.get(location) ?? common;
+  }
+  var Simulation = class {
+    content;
+    state;
+    definitions;
+    orderedActors;
+    orderedRules;
+    constructor(input, seed = 1) {
+      validateContent(input);
+      this.content = freeze(clone(input));
+      this.definitions = new Map(this.content.actions.map((a) => [a.id, a]));
+      this.orderedActors = [...this.content.actors].sort((a, b2) => a.id.localeCompare(b2.id, "en"));
+      this.orderedRules = new Map(this.content.actors.map((a) => [a.id, byLocation(a.rules)]));
+      requireThat(Number.isSafeInteger(seed) && seed >= 0, "\u4E71\u6570\u30B7\u30FC\u30C9\u304C\u4E0D\u6B63\u3067\u3059");
+      this.state = {
+        tick: 0,
+        randomState: seed,
+        nextEventId: 1,
+        nextActionId: 1,
+        nextCommandId: 1,
+        actors: Object.fromEntries(input.actors.map((a) => [a.id, {
+          locationId: a.locationId,
+          beliefs: Object.fromEntries(a.initialBeliefs.map((b2) => [b2.propositionId, {
+            propositionId: b2.propositionId,
+            stance: b2.stance,
+            sourceKind: "memory",
+            sourceId: a.id,
+            evidenceEventIds: [],
+            acquiredAt: 0,
+            revisionReason: b2.reason
+          }])),
+          accepted: {},
+          offered: {},
+          retryAt: {},
+          routineMode: "problem"
+        }])),
+        objects: Object.fromEntries(input.objects.map((o) => [o.id, { ownerId: o.ownerId, custody: clone(o.custody), quantity: o.quantity }])),
+        facts: Object.fromEntries(input.propositions.map((p2) => [p2.id, p2.initialValue])),
+        services: Object.fromEntries(input.services.map((id) => [id, false])),
+        actions: [],
+        reservations: {},
+        deliveries: [],
+        events: [],
+        completions: {},
+        knownCompletions: {},
+        commandLog: [],
+        pending: [],
+        loans: Object.fromEntries((input.loans ?? []).map((l) => [l.id, { status: l.initiallyBorrowed ? "borrowed" : "available", borrowedAt: l.initiallyBorrowed ? 0 : null, returnedAt: null }]))
+      };
+      this.refreshDerived();
+      validateState(this.state, this.content);
+    }
+    snapshot() {
+      return clone(this.state);
+    }
+    save() {
+      return { schemaVersion: 2, contentVersion: this.content.version, designNamespace: this.content.namespace, state: this.snapshot() };
+    }
+    load(input) {
+      const candidate = clone(input);
+      if (candidate && typeof candidate === "object" && "schemaVersion" in candidate && candidate.schemaVersion === 1 && "contentVersion" in candidate && candidate.contentVersion === "foundation-0.1.0" && "state" in candidate && candidate.state && typeof candidate.state === "object" && !("loans" in candidate.state)) {
+        candidate.schemaVersion = 2;
+        Object.assign(candidate.state, { loans: {} });
+      }
+      validateSave(candidate, this.content);
+      this.state = clone(candidate.state);
+    }
+    enqueue(command) {
+      validateCommand(command, this.content);
+      const entry = { id: this.state.nextCommandId++, tick: this.state.tick + 1, command: clone(command) };
+      this.state.commandLog.push(entry);
+      this.state.pending.push(entry);
+      return entry.id;
+    }
+    step(count = 1) {
+      requireThat(Number.isSafeInteger(count) && count >= 0, "\u66F4\u65B0\u56DE\u6570\u306F\u975E\u8CA0\u6574\u6570\u306B\u3057\u3066\u304F\u3060\u3055\u3044");
+      for (let i = 0; i < count; i++) this.update();
+    }
+    definition(id) {
+      return this.definitions.get(id);
+    }
+    event(type, actorIds, locationId, payload = {}, causalEventIds = [], subjectIds = []) {
+      const e = { id: this.state.nextEventId++, tick: this.state.tick, type, actorIds: [...actorIds], subjectIds: [...subjectIds], locationId, payload, causalEventIds: [...causalEventIds] };
+      this.state.events.push(e);
+      return e;
+    }
+    moving(actorId, s = this.state) {
+      return s.actions.some((a) => a.phase === "running" && this.definition(a.definitionId).movement && this.definition(a.definitionId).actorIds.includes(actorId));
+    }
+    together(a, b2) {
+      return !this.moving(a) && !this.moving(b2) && this.state.actors[a].locationId === this.state.actors[b2].locationId;
+    }
+    queue(eventId, recipientId, fields) {
+      this.state.deliveries.push({
+        dueAt: this.state.tick + 1,
+        recipientId,
+        eventId,
+        kind: "observation",
+        sourceId: recipientId,
+        propositionId: null,
+        stance: null,
+        agreementId: null,
+        version: null,
+        completionActorId: null,
+        ...fields
+      });
+    }
+    deliver() {
+      const due = this.state.deliveries.filter((d) => d.dueAt <= this.state.tick);
+      this.state.deliveries = this.state.deliveries.filter((d) => d.dueAt > this.state.tick);
+      for (const d of due) {
+        const actor2 = this.state.actors[d.recipientId];
+        const receipt = this.event(
+          "engine.information.received",
+          [d.recipientId],
+          actor2.locationId,
+          { sourceEventId: d.eventId, channel: d.kind, sourceId: d.sourceId },
+          [d.eventId]
+        );
+        if (d.kind === "observation" || d.kind === "testimony") {
+          actor2.beliefs[d.propositionId] = {
+            propositionId: d.propositionId,
+            stance: d.stance,
+            sourceKind: d.kind,
+            sourceId: d.sourceId,
+            evidenceEventIds: [d.eventId, receipt.id],
+            acquiredAt: this.state.tick,
+            revisionReason: d.kind === "observation" ? "\u305D\u306E\u5834\u3067\u78BA\u304B\u3081\u305F" : "\u767A\u8A00\u3092\u805E\u3044\u305F\uFF08\u540C\u610F\u3068\u306F\u5225\uFF09"
+          };
+        } else if (d.kind === "agreement") actor2.offered[d.agreementId] = d.version;
+        else if (d.kind === "completion" && d.recipientId === "player") this.state.knownCompletions[d.completionActorId] = d.eventId;
+      }
+    }
+    perceive() {
+      for (const clue2 of this.content.clues.filter((x) => x.automatic)) {
+        if (!check(clue2.visible, this.state)) continue;
+        const value = this.state.facts[clue2.propositionId];
+        if (typeof value !== "boolean") continue;
+        const stance2 = value ? "believe" : "deny";
+        for (const id of clue2.observerIds ?? this.content.actors.map((a) => a.id)) {
+          const actor2 = this.state.actors[id];
+          if (actor2.locationId !== clue2.locationId || this.moving(id) || actor2.beliefs[clue2.propositionId]?.stance === stance2 || this.state.deliveries.some((d) => d.recipientId === id && d.propositionId === clue2.propositionId && d.stance === stance2)) continue;
+          const e = this.event("engine.observed", [id], actor2.locationId, { clueId: clue2.id, propositionId: clue2.propositionId, value });
+          this.queue(e.id, id, { propositionId: clue2.propositionId, stance: stance2, sourceId: clue2.id });
+        }
+      }
+    }
+    refreshDerived() {
+      for (const p2 of this.content.propositions) if (p2.derived) this.state.facts[p2.id] = check(p2.derived, this.state);
+    }
+    process(command, order, proposals, cancellations) {
+      const c2 = command;
+      const a = this.state.actors[c2.actorId];
+      if (c2.kind === "start") {
+        requireThat(this.definition(c2.actionId).actorIds.includes(c2.actorId), "\u305D\u306E\u884C\u70BA\u306E\u5B9F\u884C\u8005\u3067\u306F\u3042\u308A\u307E\u305B\u3093");
+        proposals.push({ actionId: c2.actionId, actorId: c2.actorId, order, ruleId: null, retryTicks: 1 });
+        return;
+      }
+      if (c2.kind === "cancel") {
+        const action2 = this.state.actions.find((x) => x.id === c2.instanceId);
+        requireThat(action2 && this.definition(action2.definitionId).actorIds.includes(c2.actorId), "\u81EA\u5206\u306E\u5B9F\u884C\u4E2D\u884C\u70BA\u3060\u3051\u4E2D\u65AD\u3067\u304D\u307E\u3059");
+        requireThat(action2.phase === "running", "\u5B89\u5168\u306A\u5FA9\u65E7\u304C\u7D42\u308F\u308B\u307E\u3067\u5F85\u3063\u3066\u304F\u3060\u3055\u3044");
+        cancellations.add(action2.id);
+        return;
+      }
+      requireThat(!this.moving(c2.actorId), "\u79FB\u52D5\u4E2D\u3067\u3059\u3002\u5230\u7740\u3057\u3066\u304B\u3089\u64CD\u4F5C\u3057\u3066\u304F\u3060\u3055\u3044");
+      if (c2.kind === "inspect") {
+        const clue2 = this.content.clues.find((x) => x.id === c2.clueId);
+        requireThat(a.locationId === clue2.locationId && check(clue2.visible, this.state), "\u3053\u3053\u304B\u3089\u306F\u78BA\u304B\u3081\u3089\u308C\u307E\u305B\u3093");
+        const observed = this.state.facts[clue2.propositionId];
+        requireThat(typeof observed === "boolean", "\u3053\u306E\u691C\u67FB\u306E\u547D\u984C\u306F\u771F\u507D\u5024\u3067\u3042\u308B\u5FC5\u8981\u304C\u3042\u308A\u307E\u3059");
+        const e = this.event("engine.observed", [c2.actorId], a.locationId, { clueId: clue2.id, propositionId: clue2.propositionId, value: observed });
+        this.queue(e.id, c2.actorId, { propositionId: clue2.propositionId, stance: observed ? "believe" : "deny", sourceId: clue2.id });
+      } else if (c2.kind === "say") {
+        requireThat(this.together(c2.actorId, c2.recipientId), "\u76F8\u624B\u306B\u5C4A\u304F\u5834\u6240\u3067\u8A71\u3057\u3066\u304F\u3060\u3055\u3044");
+        const belief = a.beliefs[c2.propositionId];
+        requireThat(belief, "\u307E\u3060\u53D6\u5F97\u3057\u3066\u3044\u306A\u3044\u60C5\u5831\u3067\u3059");
+        const e = this.event("engine.spoken", [c2.actorId], a.locationId, { recipientId: c2.recipientId, propositionId: c2.propositionId, stance: belief.stance }, belief.evidenceEventIds);
+        this.queue(e.id, c2.recipientId, { kind: "testimony", propositionId: c2.propositionId, stance: belief.stance, sourceId: c2.actorId });
+      } else if (c2.kind === "observeCompletion") {
+        requireThat(this.together(c2.actorId, c2.recipientId), "\u69D8\u5B50\u3092\u898B\u3089\u308C\u308B\u5834\u6240\u3078\u8FD1\u3065\u3044\u3066\u304F\u3060\u3055\u3044");
+        const visible = this.content.actors.find((a2) => a2.id === c2.recipientId).completionObservation;
+        requireThat(visible && check(visible, this.state), "\u305D\u306E\u5834\u3067\u78BA\u304B\u3081\u3089\u308C\u308B\u9054\u6210\u306E\u69D8\u5B50\u304C\u3042\u308A\u307E\u305B\u3093");
+        const completion = this.state.completions[c2.recipientId];
+        requireThat(completion, "\u751F\u6D3B\u306E\u5B9F\u884C\u306F\u307E\u3060\u7D42\u308F\u3063\u3066\u3044\u307E\u305B\u3093");
+        this.event("engine.completion.observed", [c2.actorId], a.locationId, { subjectId: c2.recipientId }, [completion.eventId]);
+        this.queue(completion.eventId, c2.actorId, { kind: "completion", completionActorId: c2.recipientId, sourceId: c2.recipientId });
+      } else if (c2.kind === "askCompletion") {
+        requireThat(this.together(c2.actorId, c2.recipientId), "\u76F8\u624B\u306B\u5C4A\u304F\u5834\u6240\u3067\u5C0B\u306D\u3066\u304F\u3060\u3055\u3044");
+        const completion = this.state.completions[c2.recipientId];
+        requireThat(completion, "\u76F8\u624B\u306F\u307E\u3060\u751F\u6D3B\u306E\u76EE\u7684\u3092\u7D42\u3048\u3066\u3044\u307E\u305B\u3093");
+        this.event("engine.completion.reported", [c2.recipientId], a.locationId, { recipientId: c2.actorId }, [completion.eventId]);
+        this.queue(completion.eventId, c2.actorId, { kind: "completion", completionActorId: c2.recipientId, sourceId: c2.recipientId });
+      } else if (c2.kind === "offer") {
+        const agreement2 = this.content.agreements.find((x) => x.id === c2.agreementId);
+        requireThat(agreement2.proposerId === c2.actorId && agreement2.participantIds.includes(c2.recipientId), "\u3053\u306E\u7D04\u675F\u3092\u63D0\u6848\u3067\u304D\u308B\u76F8\u624B\u3067\u306F\u3042\u308A\u307E\u305B\u3093");
+        requireThat(this.together(c2.actorId, c2.recipientId), "\u76F8\u624B\u306B\u5C4A\u304F\u5834\u6240\u3067\u63D0\u6848\u3057\u3066\u304F\u3060\u3055\u3044");
+        const e = this.event("engine.agreement.offered", [c2.actorId], a.locationId, { agreementId: agreement2.id, version: agreement2.version, recipientId: c2.recipientId });
+        for (const recipientId of /* @__PURE__ */ new Set([c2.actorId, c2.recipientId])) this.queue(e.id, recipientId, { kind: "agreement", agreementId: agreement2.id, version: agreement2.version, sourceId: c2.actorId });
+      } else if (c2.kind === "accept") {
+        const agreement2 = this.content.agreements.find((x) => x.id === c2.agreementId);
+        requireThat(agreement2.participantIds.includes(c2.actorId) && a.offered[c2.agreementId] === c2.version && agreement2.version === c2.version, "\u305D\u306E\u7248\u306E\u63D0\u6848\u3092\u53D7\u3051\u53D6\u3063\u3066\u3044\u307E\u305B\u3093");
+        a.accepted[c2.agreementId] = c2.version;
+        this.event("engine.agreement.accepted", [c2.actorId], a.locationId, { agreementId: c2.agreementId, version: c2.version });
+      }
+    }
+    release(a, retain = []) {
+      for (const r of a.resources) if (!retain.includes(r)) delete this.state.reservations[r];
+      a.resources = retain;
+    }
+    custodyPlace(custody2, s) {
+      const seen2 = /* @__PURE__ */ new Set();
+      let at2 = custody2;
+      while (at2.kind === "object") {
+        requireThat(!seen2.has(at2.id), "\u5BB9\u5668\u306E\u5FAA\u74B0\u3067\u3059");
+        seen2.add(at2.id);
+        at2 = s.objects[at2.id].custody;
+      }
+      if (at2.kind === "actor") return s.actors[at2.id].locationId;
+      return at2.kind === "place" ? at2.id : null;
+    }
+    /** Mutate a private candidate only. A failed effect cannot leak a partial transfer or consumption. */
+    physical(s, effects) {
+      for (const e of effects) {
+        switch (e.op) {
+          case "move":
+            s.actors[e.actorId].locationId = e.to;
+            break;
+          case "fact":
+            s.facts[e.propositionId] = e.value;
+            break;
+          case "service":
+            s.services[e.serviceId] = e.active;
+            break;
+          case "emit":
+            break;
+          case "observe":
+            requireThat(e.actorIds.every((id) => s.actors[id].locationId === e.locationId) && typeof s.facts[e.propositionId] === "boolean", "\u89B3\u6E2C\u8005\u304C\u305D\u306E\u5834\u306B\u3044\u307E\u305B\u3093");
+            break;
+          case "inform":
+            requireThat(s.actors[e.speakerId].locationId === s.actors[e.recipientId].locationId && !this.moving(e.speakerId, s) && !this.moving(e.recipientId, s) && s.actors[e.speakerId].beliefs[e.propositionId], "\u4F1D\u3048\u308B\u60C5\u5831\u3092\u77E5\u3089\u306A\u3044\u304B\u3001\u76F8\u624B\u306B\u5C4A\u304D\u307E\u305B\u3093");
+            break;
+          case "offer": {
+            const agreement2 = this.content.agreements.find((a) => a.id === e.agreementId);
+            requireThat(agreement2.proposerId === e.speakerId && agreement2.participantIds.includes(e.recipientId) && s.actors[e.speakerId].locationId === s.actors[e.recipientId].locationId && !this.moving(e.speakerId, s) && !this.moving(e.recipientId, s), "\u63D0\u6848\u304C\u76F8\u624B\u306B\u5C4A\u304D\u307E\u305B\u3093");
+            break;
+          }
+          case "accept": {
+            const agreement2 = this.content.agreements.find((a) => a.id === e.agreementId);
+            requireThat(agreement2.participantIds.includes(e.actorId) && s.actors[e.actorId].offered[e.agreementId] === e.version && agreement2.version === e.version, "\u3053\u306E\u7248\u306E\u63D0\u6848\u3092\u53D7\u3051\u53D6\u3063\u3066\u3044\u307E\u305B\u3093");
+            s.actors[e.actorId].accepted[e.agreementId] = e.version;
+            break;
+          }
+          case "loan": {
+            const d = this.content.loans.find((l2) => l2.id === e.loanId);
+            const l = s.loans[e.loanId];
+            if (e.status === "borrowed") {
+              requireThat(l.status !== "borrowed", "\u65E2\u306B\u501F\u7528\u3055\u308C\u3066\u3044\u307E\u3059");
+              l.borrowedAt = s.tick;
+              l.returnedAt = null;
+            } else {
+              requireThat(l.status === "borrowed" && (sameCustody(s.objects[d.objectId].custody, { kind: "place", id: d.returnLocationId }) || sameCustody(s.objects[d.objectId].custody, { kind: "actor", id: d.lenderId })), "\u5408\u610F\u3057\u305F\u8FD4\u5374\u5148\u306B\u73FE\u7269\u304C\u3042\u308A\u307E\u305B\u3093");
+              l.returnedAt = s.tick;
+            }
+            l.status = e.status;
+            break;
+          }
+          case "consume": {
+            const o = s.objects[e.objectId];
+            requireThat(o.quantity >= e.quantity, "\u5FC5\u8981\u306A\u6570\u91CF\u304C\u8DB3\u308A\u307E\u305B\u3093");
+            requireThat(!Object.values(s.objects).some((child) => child.custody.kind === "object" && child.custody.id === e.objectId), "\u4E2D\u8EAB\u304C\u5165\u3063\u305F\u5BB9\u5668\u306F\u6D88\u8CBB\u3067\u304D\u307E\u305B\u3093");
+            o.quantity -= e.quantity;
+            if (o.quantity === 0) o.custody = { kind: "consumed" };
+            break;
+          }
+          case "transfer": {
+            const o = s.objects[e.objectId];
+            requireThat(sameCustody(o.custody, e.from), "\u54C1\u7269\u306F\u3082\u3046\u305D\u306E\u5834\u6240\u306B\u3042\u308A\u307E\u305B\u3093");
+            requireThat(this.content.objects.find((x) => x.id === e.objectId).portable, "\u904B\u3079\u306A\u3044\u7269\u3067\u3059");
+            requireThat(o.quantity > 0 && this.custodyPlace(e.from, s) === this.custodyPlace(e.to, s), "\u53D7\u6E21\u3057\u76F8\u624B\u3068\u54C1\u7269\u304C\u540C\u3058\u5834\u6240\u306B\u3044\u307E\u305B\u3093");
+            o.custody = clone(e.to);
+            this.custodyPlace(o.custody, s);
+            break;
+          }
+        }
+      }
+    }
+    apply(effects, a) {
+      const candidate = checkpoint(this.state);
+      this.physical(candidate, effects);
+      this.state.actors = candidate.actors;
+      this.state.objects = candidate.objects;
+      this.state.facts = candidate.facts;
+      this.state.services = candidate.services;
+      this.state.loans = candidate.loans;
+      const definition = this.definition(a.definitionId);
+      effects.forEach((e, index) => {
+        const effectId = `${a.id}:${a.phase}:${a.abortReason ? "abort" : "success"}:${index}`;
+        requireThat(!a.appliedEffectIds.includes(effectId), "\u52B9\u679C\u306E\u4E8C\u91CD\u9069\u7528\u3067\u3059");
+        a.appliedEffectIds.push(effectId);
+        if (e.op === "inform") {
+          const belief = this.state.actors[e.speakerId].beliefs[e.propositionId];
+          const spoken = this.event("engine.spoken", [e.speakerId], this.state.actors[e.speakerId].locationId, { recipientId: e.recipientId, propositionId: e.propositionId, stance: belief.stance }, [...belief.evidenceEventIds, a.startEventId]);
+          this.queue(spoken.id, e.recipientId, { kind: "testimony", propositionId: e.propositionId, stance: belief.stance, sourceId: e.speakerId });
+        } else if (e.op === "observe") {
+          for (const id of e.actorIds) {
+            const value = this.state.facts[e.propositionId];
+            const observed = this.event("engine.observed", [id], e.locationId, { clueId: e.sourceId, propositionId: e.propositionId, value }, [a.startEventId]);
+            this.queue(observed.id, id, { propositionId: e.propositionId, stance: value ? "believe" : "deny", sourceId: e.sourceId });
+          }
+        } else if (e.op === "offer") {
+          const agreement2 = this.content.agreements.find((x) => x.id === e.agreementId);
+          const offered = this.event("engine.agreement.offered", [e.speakerId], this.state.actors[e.speakerId].locationId, { agreementId: e.agreementId, version: agreement2.version, recipientId: e.recipientId }, [a.startEventId]);
+          for (const id of /* @__PURE__ */ new Set([e.speakerId, e.recipientId])) this.queue(offered.id, id, { kind: "agreement", agreementId: e.agreementId, version: agreement2.version, sourceId: e.speakerId });
+        } else if (e.op === "accept") this.event("engine.agreement.accepted", [e.actorId], this.state.actors[e.actorId].locationId, { agreementId: e.agreementId, version: e.version }, [a.startEventId]);
+        else if (e.op === "emit") this.event(e.type, e.actorIds, e.locationId, { instanceId: a.id }, [a.startEventId], e.subjectIds);
+        else this.event(
+          `engine.effect.${e.op}`,
+          definition.actorIds,
+          this.state.actors[definition.actorIds[0]].locationId,
+          { instanceId: a.id, effectId, detail: JSON.stringify(e) },
+          [a.startEventId]
+        );
+      });
+    }
+    abort(a, reason) {
+      const def = this.definition(a.definitionId);
+      a.abortReason = reason;
+      this.apply(def.onAbort, a);
+      this.event("engine.action.aborted", def.actorIds, this.state.actors[def.actorIds[0]].locationId, { instanceId: a.id, reason }, [a.startEventId]);
+      if (def.recovery) {
+        this.release(a, recoveryResources(def));
+        a.phase = "recovering";
+        a.elapsedTicks = 0;
+      } else {
+        this.release(a);
+        this.state.actions = this.state.actions.filter((x) => x.id !== a.id);
+      }
+    }
+    advance(cancellations) {
+      const due = [];
+      for (const a of [...this.state.actions]) {
+        const def = this.definition(a.definitionId);
+        if (a.phase === "running" && (cancellations.has(a.id) || !check(def.maintainGuard, this.state))) {
+          this.abort(a, cancellations.has(a.id) ? "\u672C\u4EBA\u304B\u3089\u306E\u4E2D\u65AD" : "\u6301\u7D9A\u6761\u4EF6\u304C\u5931\u308F\u308C\u305F");
+          continue;
+        }
+        a.elapsedTicks++;
+        if (a.elapsedTicks < (a.phase === "running" ? def.durationTicks : def.recovery.durationTicks)) continue;
+        if (a.phase === "running" && !check(def.finishGuard, this.state)) this.abort(a, "\u7D42\u4E86\u6761\u4EF6\u304C\u6210\u7ACB\u3057\u3066\u3044\u306A\u3044");
+        else due.push(a);
+      }
+      let remaining = due.filter((a) => this.state.actions.includes(a));
+      while (remaining.length > 0) {
+        let removed = false;
+        for (const a of [...this.state.actions]) {
+          const projected = checkpoint(this.state);
+          try {
+            for (const other of remaining) if (other.id !== a.id) {
+              const d = this.definition(other.definitionId);
+              this.physical(projected, other.phase === "running" ? d.onSuccess : d.recovery.onSuccess);
+            }
+            if (a.phase === "running" && !check(this.definition(a.definitionId).maintainGuard, projected)) {
+              this.abort(a, "\u540C\u3058\u66F4\u65B0\u5185\u306B\u6301\u7D9A\u6761\u4EF6\u304C\u5931\u308F\u308C\u308B");
+              remaining = remaining.filter((x) => x.id !== a.id);
+              removed = true;
+              break;
+            }
+          } catch {
+          }
+        }
+        if (!removed) break;
+      }
+      for (const a of remaining) {
+        const def = this.definition(a.definitionId);
+        try {
+          this.apply(a.phase === "running" ? def.onSuccess : def.recovery.onSuccess, a);
+          this.event(
+            a.phase === "running" ? "engine.action.finished" : "engine.action.recovered",
+            def.actorIds,
+            this.state.actors[def.actorIds[0]].locationId,
+            { instanceId: a.id, actionId: def.id },
+            [a.startEventId]
+          );
+          this.release(a);
+          this.state.actions = this.state.actions.filter((x) => x.id !== a.id);
+        } catch (error) {
+          if (a.phase === "running") this.abort(a, error instanceof Error ? error.message : "\u7D50\u679C\u3092\u78BA\u5B9A\u3067\u304D\u306A\u3044");
+          else {
+            a.elapsedTicks = def.recovery.durationTicks - 1;
+            this.event("engine.recovery.blocked", def.actorIds, this.state.actors[def.actorIds[0]].locationId, { reason: String(error) }, [a.startEventId]);
+          }
+        }
+      }
+    }
+    start(p2, startSnapshot) {
+      const d = this.definition(p2.actionId);
+      const actor2 = this.state.actors[p2.actorId];
+      if (p2.ruleId) actor2.retryAt[p2.ruleId] = this.state.tick + p2.retryTicks;
+      const resources = actionResources(d);
+      const conflict = resources.find((r) => this.state.reservations[r] !== void 0);
+      let reason = conflict ? `\u4F7F\u7528\u4E2D\u306E\u8CC7\u6E90: ${conflict}` : null;
+      if (!check(d.startGuard, startSnapshot) || !check(d.maintainGuard, startSnapshot)) reason = "\u958B\u59CB\u6761\u4EF6\u307E\u305F\u306F\u6301\u7D9A\u6761\u4EF6\u304C\u6210\u7ACB\u3057\u3066\u3044\u306A\u3044";
+      if (!check(d.startGuard, this.state) || !check(d.maintainGuard, this.state)) reason = "\u958B\u59CB\u6642\u70B9\u3067\u6761\u4EF6\u304C\u5909\u5316\u3057\u305F";
+      if (d.movement && d.actorIds.some((id2) => this.state.actors[id2].locationId !== d.movement.from)) reason = "\u79FB\u52D5\u306E\u51FA\u767A\u5730\u70B9\u304C\u9055\u3046";
+      if (reason) {
+        this.event("engine.action.rejected", [p2.actorId], actor2.locationId, { actionId: d.id, reason, retryAt: this.state.tick + p2.retryTicks });
+        return;
+      }
+      const id = this.state.nextActionId++;
+      const e = this.event("engine.action.started", d.actorIds, actor2.locationId, { instanceId: id, actionId: d.id, ruleId: p2.ruleId ?? "command" });
+      const a = { id, definitionId: d.id, startedAt: this.state.tick, elapsedTicks: 0, phase: "running", resources, abortReason: null, startEventId: e.id, appliedEffectIds: [] };
+      for (const r of resources) this.state.reservations[r] = id;
+      this.state.actions.push(a);
+    }
+    completeGoals(firstEventIndex) {
+      for (const evidence of this.state.events.slice(firstEventIndex)) {
+        for (const id of evidence.actorIds) {
+          const d = this.content.actors.find((a) => a.id === id);
+          if (this.state.completions[id] || !d.goalEvidence.includes(evidence.type)) continue;
+          const e = this.event("engine.goal.completed", [id], evidence.locationId, { goalVersion: 1 }, [evidence.id]);
+          this.state.completions[id] = { eventId: e.id, evidenceEventIds: [evidence.id], achievedAt: this.state.tick, goalVersion: 1, postGoalContractVersion: d.postGoalContract.version };
+          this.state.actors[id].routineMode = "ordinary";
+          for (const service of d.postGoalContract.serviceIds) this.state.services[service] = true;
+          if (this.state.actors.player.locationId === evidence.locationId && !this.moving("player")) this.queue(e.id, "player", { kind: "completion", completionActorId: id, sourceId: id });
+        }
+      }
+    }
+    update() {
+      const before = checkpoint(this.state);
+      try {
+        this.state.tick++;
+        const firstEventIndex = this.state.events.length;
+        this.refreshDerived();
+        this.deliver();
+        this.perceive();
+        const proposals = [];
+        const cancellations = /* @__PURE__ */ new Set();
+        const commands = this.state.pending;
+        this.state.pending = [];
+        for (const entry of commands) {
+          try {
+            this.process(entry.command, entry.id, proposals, cancellations);
+          } catch (error) {
+            this.event("engine.command.rejected", [entry.command.actorId], this.state.actors[entry.command.actorId].locationId, { commandId: entry.id, reason: error instanceof Error ? error.message : String(error) });
+          }
+        }
+        const startSnapshot = checkpoint(this.state);
+        let order = this.state.nextCommandId;
+        for (const d of this.orderedActors) {
+          const self = startSnapshot.actors[d.id];
+          const busy = startSnapshot.actions.some((a) => !this.definition(a.definitionId).concurrent && this.definition(a.definitionId).actorIds.includes(d.id));
+          const r = this.orderedRules.get(d.id)(self.locationId).find((r2) => ((r2.mode ?? "problem") === self.routineMode || r2.mode === "always") && (!busy || this.definition(r2.actionId).concurrent) && !startSnapshot.actions.some((a) => a.definitionId === r2.actionId) && (self.retryAt[r2.id] ?? 0) <= this.state.tick && choose(r2.choiceGuard, self));
+          if (r) proposals.push({ actorId: d.id, actionId: r.actionId, order: order++, ruleId: r.id, retryTicks: r.retryTicks });
+        }
+        this.advance(cancellations);
+        for (const p2 of proposals.sort((a, b2) => a.order - b2.order)) this.start(p2, startSnapshot);
+        this.completeGoals(firstEventIndex);
+        this.refreshDerived();
+      } catch (error) {
+        this.state = before;
+        throw error;
+      }
+    }
+  };
+
+  // src/core/clock.ts
+  var FixedClock = class {
+    remainderMs = 0;
+    paused = true;
+    setPaused(paused2) {
+      this.paused = paused2;
+      this.remainderMs = 0;
+    }
+    advance(milliseconds, tick2) {
+      requireThat(Number.isFinite(milliseconds) && milliseconds >= 0, "\u7D4C\u904E\u6642\u9593\u304C\u4E0D\u6B63\u3067\u3059");
+      if (this.paused) return 0;
+      this.remainderMs += milliseconds;
+      const steps = Math.floor((this.remainderMs + 1e-8) / 100);
+      this.remainderMs = Math.max(0, this.remainderMs - steps * 100);
+      for (let i = 0; i < steps; i++) tick2();
+      return steps;
+    }
+  };
+
+  // src/storage/saves.ts
+  var Saves = class {
+    store;
+    prefix;
+    constructor(store, prefix = "roadonden:foundation:v1:") {
+      this.store = store;
+      this.prefix = prefix;
+    }
+    write(simulation, slot) {
+      requireThat([1, 2, 3].includes(slot), "\u4FDD\u5B58\u67A0\u304C\u4E0D\u6B63\u3067\u3059");
+      this.store.setItem(`${this.prefix}manual:${slot}`, this.export(simulation));
+    }
+    read(simulation, slot) {
+      const data = this.store.getItem(`${this.prefix}${typeof slot === "number" ? `manual:${slot}` : slot}`);
+      requireThat(data !== null, "\u3053\u306E\u67A0\u306B\u306F\u30BB\u30FC\u30D6\u304C\u3042\u308A\u307E\u305B\u3093");
+      this.import(simulation, data);
+    }
+    autosave(simulation) {
+      const previous = this.store.getItem(`${this.prefix}auto`);
+      if (previous !== null) this.store.setItem(`${this.prefix}previous`, previous);
+      this.store.setItem(`${this.prefix}auto`, this.export(simulation));
+    }
+    export(simulation) {
+      return JSON.stringify(simulation.save());
+    }
+    import(simulation, json) {
+      const candidate = JSON.parse(json);
+      simulation.load(candidate);
+    }
+  };
+
   // src/game/renderer.ts
   function objectArt(id, s) {
     if (id === "beddingA" || id === "beddingB") {
@@ -3945,6 +4056,7 @@
   var sim = new Simulation(dinnerContent);
   var clock = new FixedClock();
   var saves = new Saves({ getItem: (key) => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) }, "roadonden:town:v8:");
+  var guiding = false;
   var state = sim.snapshot();
   var paused = false;
   var fast = false;
@@ -3959,6 +4071,7 @@
   var completionWords = { C026: "\u300C\u521D\u91DC\u3092\u98DF\u3079\u3066\u3082\u3089\u3048\u305F\u3002\u6B8B\u308A\u3082\u53D7\u53D6\u68DA\u304B\u3089\u3069\u3046\u305E\u3002\u78BA\u8A8D\u5177\u306F\u4F7F\u3044\u7D42\u308F\u3063\u305F\u5834\u6240\u306B\u623B\u3057\u3066\u3042\u308A\u307E\u3059\u300D", C034: "\u300C\u4E8C\u675F\u3068\u3082\u4E7E\u3044\u3066\u7573\u3081\u305F\u308F\u3002\u4E88\u5099\u5E03\u306E\u8CB8\u51FA\u3068\u8FD4\u5374\u306F\u3001\u5730\u4E0A\u306E\u68DA\u3092\u4F7F\u3063\u3066\u306D\u300D", C057: "\u300C\u6307\u5B9A\u306E\u6642\u8A08\u3067\u78BA\u304B\u3081\u305F\u7D50\u679C\u3092\u3001\u8A08\u5668\u3054\u3068\u306B\u6B8B\u3057\u307E\u3057\u305F\u3002\u901A\u5E38\u306E\u8CB8\u51FA\u54C1\u306F\u5225\u306E\u68DA\u306B\u3042\u308A\u307E\u3059\u300D", C018: "\u30A2\u30EB\u30D5\u306F\u52E4\u52D9\u3092\u5F15\u304D\u7D99\u304E\u3001\u81EA\u5206\u306E\u5BDD\u5E8A\u3067\u9759\u304B\u306B\u7720\u3063\u3066\u3044\u308B\u3002", C019: "\u300C\u4E00\u5DE1\u3057\u3066\u5E33\u9762\u306B\u8A18\u3057\u307E\u3057\u305F\u3002\u3053\u306E\u9053\u9806\u3067\u3001\u3044\u3064\u3082\u306E\u591C\u56DE\u308A\u3092\u7D9A\u3051\u307E\u3059\u300D", C022: "\u300C\u81EA\u5206\u3067\u6B69\u3044\u305F\u76EE\u5370\u3092\u56F3\u3078\u8DB3\u3057\u305F\u3088\u3002\u63B2\u793A\u3068\u5F53\u756A\u7528\u306E\u5199\u3057\u3092\u4F7F\u3063\u3066\u306D\u300D", C023: "\u300C\u4E00\u66F2\u3092\u901A\u305B\u305F\u3057\u3001\u96A3\u306E\u4F11\u606F\u3082\u78BA\u304B\u3081\u3089\u308C\u305F\u3002\u4ECA\u306F\u7DF4\u7FD2\u3092\u4F11\u3080\u6642\u9593\u3088\u300D", C024: "\u30CE\u30A2\u306F\u639B\u3051\u76F4\u3057\u305F\u6642\u8A08\u306E\u97F3\u3092\u805E\u304D\u306A\u304C\u3089\u3001\u843D\u3061\u7740\u3044\u3066\u4F11\u3093\u3067\u3044\u308B\u3002", C044: "\u300C\u5E0C\u671B\u306E\u5F85\u5408\u307E\u3067\u4ED8\u304D\u6DFB\u3063\u3066\u623B\u308C\u307E\u3057\u305F\u3002\u666E\u6BB5\u306E\u4E57\u308A\u964D\u308A\u306B\u3082\u4F7F\u3048\u307E\u3059\u3088\u300D", C012: "\u300C\u4E8C\u68DF\u306E\u672D\u3092\u672C\u4EBA\u306E\u4F4F\u6240\u3068\u7167\u5408\u3067\u304D\u305F\u3002\u78BA\u8A8D\u672D\u306F\u305D\u308C\u305E\u308C\u306E\u5ECA\u4E0B\u306B\u6B8B\u3057\u305F\u3088\u300D", C016: "\u300C\u672C\u4EBA\u304C\u81EA\u5206\u3067\u958B\u3051\u3066\u901A\u308C\u305F\u3002\u3053\u308C\u306A\u3089\u666E\u6BB5\u306E\u5165\u9928\u3067\u3082\u4F7F\u3048\u308B\u306D\u300D", C090: "\u300C\u81EA\u5206\u306E\u62C5\u5F53\u3092\u4ED5\u5206\u3051\u3066\u9001\u308A\u51FA\u305B\u305F\u308F\u3002\u3044\u3064\u3082\u306E\u53D7\u6E21\u3057\u78BA\u8A8D\u306B\u623B\u308A\u307E\u3059\u306D\u300D", C013: "\u300C\u4FBF\u308A\u3092\u8AAD\u3081\u305F\u308F\u3002\u8FD4\u4E8B\u306B\u6DFB\u3048\u308B\u523A\u7E4D\u3092\u7E2B\u3063\u3066\u3044\u308B\u3068\u3053\u308D\u3088\u300D", C014: "\u300C\u9053\u5177\u3082\u68AF\u5B50\u3082\u8FD4\u305B\u305F\u3002\u8FD4\u5374\u68DA\u306F\u3053\u308C\u304B\u3089\u3082\u4F7F\u3048\u308B\u3088\u300D", C015: "\u300C\u843D\u3061\u7740\u3044\u3066\u7740\u66FF\u3048\u3066\u3001\u3084\u3063\u3068\u5916\u3078\u51FA\u3089\u308C\u305F\u308F\u300D", C017: "\u30D8\u30B9\u30BF\u30FC\u306F\u9759\u304B\u306B\u7720\u3063\u3066\u3044\u308B\u3002\u623B\u3063\u305F\u54C1\u306F\u30D9\u30C3\u30C9\u8107\u3078\u7F6E\u3051\u308B\u3002", C020: "\u30D5\u30A3\u30F3\u306F\u5B89\u5B9A\u3057\u3066\u7720\u3063\u3066\u3044\u308B\u3002\u30D3\u30FC\u304C\u305D\u3070\u3067\u898B\u5B88\u3063\u3066\u3044\u308B\u3002", C021: "\u300C\u7720\u308A\u304C\u843D\u3061\u7740\u3044\u305F\u306E\u3067\u3001\u79C1\u3082\u6E29\u304B\u3044\u8336\u3092\u98F2\u3093\u3067\u4F11\u3081\u305F\u308F\u300D", C075: "\u300C\u821E\u53F0\u306E\u4EE3\u308F\u308A\u3082\u3001\u6301\u3061\u4E3B\u3078\u306E\u8FD4\u5374\u5148\u3082\u6574\u3063\u305F\u3002\u501F\u7528\u54C1\u306F\u8FD4\u5374\u68DA\u304B\u3089\u904B\u3079\u308B\u3088\u300D", C084: "\u300C\u5185\u5074\u307E\u3067\u78BA\u304B\u3081\u3066\u76F4\u305B\u305F\u3002\u9ED9\u3063\u3066\u5E30\u3089\u305A\u3001\u81EA\u5206\u3067\u8B1D\u308C\u3066\u3088\u304B\u3063\u305F\u300D", C009: "\u300C\u81EA\u5206\u306E\u6905\u5B50\u306F\u843D\u3061\u7740\u304F\u306D\u3002\u9375\u304C\u3042\u3068\u304B\u3089\u623B\u3063\u305F\u3089\u3001\u7384\u95A2\u306E\u53D7\u53D6\u53E3\u3067\u5927\u4E08\u592B\u3060\u3088\u300D", C010: "\u300C\u5E30\u5B85\u304C\u78BA\u304B\u3081\u3089\u308C\u305F\u306E\u3067\u3001\u79C1\u3082\u4F11\u3081\u307E\u3059\u3002\u4E88\u5099\u9375\u306F301\u53F7\u5BA4\u306E\u8FD4\u5374\u53E3\u3078\u300D", C011: "\u300C\u53D7\u53D6\u7BB1\u3068\u8A18\u9332\u3092\u6B8B\u3057\u3066\u304A\u3044\u3066\u3088\u304B\u3063\u305F\u3002\u6BCD\u3068\u3086\u3063\u304F\u308A\u8A71\u305B\u305F\u308F\u300D", C025: "\u300C\u9854\u3092\u898B\u3066\u8336\u3092\u98F2\u3081\u3066\u3001\u3046\u308C\u3057\u3044\u308F\u3002\u79C1\u305F\u3061\u306F\u3053\u3053\u3067\u5C11\u3057\u4F11\u307F\u307E\u3059\u306D\u300D", C001: "\u300C\u4E09\u4EBA\u306E\u8A71\u304C\u805E\u3051\u3066\u3088\u304B\u3063\u305F\u3002\u8FD4\u3059\u3082\u306E\u306F\u3001\u3044\u3064\u3082\u306E\u68DA\u3067\u3082\u53D7\u3051\u53D6\u308C\u308B\u308F\u300D", C002: "\u300C\u3088\u3046\u3084\u304F\u5BB6\u65CF\u3068\u98DF\u3079\u3089\u308C\u305F\u3088\u300D", C003: "\u300C\u7D19\u4EBA\u5F62\u306E\u304A\u8A71\u3001\u4E8C\u4EBA\u3068\u3082\u805E\u3044\u3066\u304F\u308C\u305F\uFF01\u300D", C004: "\u300C\u8FFD\u308F\u305A\u306B\u5F85\u3066\u3070\u3088\u304B\u3063\u305F\u3093\u3060\u306D\u3002\u5171\u7528\u56F2\u3044\u3067\u843D\u3061\u7740\u3044\u305F\u3088\u300D", C005: "\u300C\u5305\u307F\u3082\u5C4A\u3044\u305F\u3057\u3001\u4ECA\u65E5\u306E\u5E97\u3058\u307E\u3044\u306F\u304A\u3057\u307E\u3044\u3002\u68DA\u306E\u53D7\u6E21\u3057\u53E3\u306F\u305D\u306E\u307E\u307E\u3088\u300D", C006: "\u300C\u8FD4\u3057\u3066\u3001\u3061\u3083\u3093\u3068\u8A71\u305B\u305F\u3002\u78E8\u3044\u3066\u3044\u308B\u3060\u3051\u3067\u306F\u4F1D\u308F\u3089\u306A\u304B\u3063\u305F\u306D\u300D", C007: "\u300C\u843D\u3061\u7740\u3044\u3066\u98DF\u3079\u3089\u308C\u305F\u308F\u3002\u3042\u308A\u304C\u3068\u3046\u300D", C008: "\u300C\u3053\u308C\u3067\u8E0A\u308A\u306E\u7DF4\u7FD2\u304C\u3067\u304D\u308B\u3002\u8FD4\u5374\u7BB1\u306F\u3044\u3064\u3067\u3082\u4F7F\u3063\u3066\u306D\u300D", C045: "\u300C\u8377\u3082\u4E0B\u308A\u305F\u3002\u6A5F\u69CB\u306F\u7A7A\u3051\u305F\u3057\u3001\u6B21\u306E\u4EBA\u306B\u3082\u5408\u56F3\u304C\u898B\u3048\u308B\u300D", C054: "\u300C\u53F0\u306F\u5B89\u5B9A\u3057\u3066\u3044\u308B\u3002\u88DC\u52A9\u5177\u3082\u7247\u4ED8\u3044\u305F\u3088\u300D", C064: "\u300C\u898B\u672C\u3068\u9055\u3063\u3066\u3044\u3066\u3082\u3001\u50D5\u306E\u8A71\u306F\u4F1D\u308F\u308B\u3093\u3060\u306D\u300D" };
   function toast(text, error = false) {
     const el = $("toast");
+    (modal.open ? modal : document.body).append(el);
     el.textContent = text;
     el.className = `show${error ? " error" : ""}`;
     window.clearTimeout(toastTimer);
@@ -3996,18 +4109,21 @@
     $("running").textContent = modal.open || paused || document.hidden ? "\u8857\u306E\u6642\u9593\u306F\u6B62\u307E\u3063\u3066\u3044\u307E\u3059" : fast ? "\u3053\u3053\u3067\u3001\u5C11\u3057\u5F85\u3063\u3066\u3044\u307E\u3059" : "\u8857\u306F\u52D5\u3044\u3066\u3044\u307E\u3059";
   }
   function open(title, kicker = "\u5165\u5C45\u8005\u306E\u624B\u5143") {
-    path = [];
     fast = false;
+    modal.scrollTop = 0;
     $("modal-title").textContent = title;
     $("modal-kicker").textContent = kicker;
     body.replaceChildren();
     if (!modal.open) modal.showModal();
     syncPause();
+    renderGuide();
   }
   function close() {
+    if (modal.contains($("toast"))) document.body.append($("toast"));
     modal.close();
     syncPause();
-    canvas.focus();
+    canvas.focus({ preventScroll: true });
+    renderUI();
   }
   $("close-modal").onclick = close;
   modal.addEventListener("cancel", (e) => {
@@ -4018,10 +4134,15 @@
     return check(i.visible, state) && actionResources(definitions.get(i.id)).every((r) => state.reservations[r] === void 0);
   }
   function act(i) {
+    path = [];
+    paused = false;
     close();
-    fast = false;
-    sim.enqueue({ kind: "start", actorId: P, actionId: i.id });
-    toast("\u58F0\u3068\u624B\u304C\u5C4A\u304F\u3068\u3053\u308D\u3067\u3001\u8A66\u3057\u3066\u307F\u308B\u3002");
+    startAction(i.id);
+  }
+  function startAction(actionId) {
+    sim.enqueue({ kind: "start", actorId: P, actionId });
+    state = sim.snapshot();
+    renderGuide();
   }
   function talk2(who) {
     if (moving(P) || moving(who)) {
@@ -4034,7 +4155,15 @@
     if (state.completions[who] && !state.knownCompletions[who]) sim.enqueue({ kind: person2.completionObservation ? "observeCompletion" : "askCompletion", actorId: P, recipientId: who });
     const options = document.createElement("div");
     options.className = "stack";
-    for (const i of interactions.filter((i2) => i2.who === who && usable(i2) && !(["C017", "C018", "C024"].includes(who) && state.completions[who]))) options.append(button(i.label, () => act(i)));
+    const recommended = guiding ? dinnerGuide(state).action : "";
+    for (const i of interactions.filter((i2) => i2.who === who && usable(i2) && !(["C017", "C018", "C024"].includes(who) && state.completions[who]))) {
+      const choice = button(i.label, () => act(i));
+      if (i.id === recommended) {
+        choice.className = "primary";
+        choice.dataset.suggested = i.id;
+        options.prepend(choice);
+      } else options.append(choice);
+    }
     if (!options.children.length) paragraph("\u4ECA\u306F\u3001\u69D8\u5B50\u3092\u898B\u5B88\u308D\u3046\u3002");
     body.append(options, button("\u8A71\u3092\u7D42\u3048\u308B", close, "subtle"));
   }
@@ -4048,15 +4177,18 @@
       toast("\u8377\u3092\u652F\u3048\u3066\u3044\u308B\u3002\u53D7\u3051\u53F0\u3078\u4E0B\u308D\u3059\u307E\u3067\u306F\u96E2\u308C\u3089\u308C\u306A\u3044\u3002");
       return;
     }
-    if (occupied()) {
+    if (occupied() || state.pending.some((p2) => p2.command.kind === "start" && p2.command.actorId === P)) {
       toast("\u3044\u307E\u306E\u884C\u52D5\u304C\u7D42\u308F\u3063\u3066\u304B\u3089\u6B69\u3053\u3046\u3002");
       return;
     }
     path = playerRoute(state.actors[P].locationId, to, state);
     fast = false;
     renderer.follow();
-    if (path.length) startNextWalk();
-    else if (to !== state.actors[P].locationId) toast("\u6238\u304C\u9589\u3058\u3066\u3044\u308B\u3002\u5165\u53E3\u3084\u5074\u7A93\u3067\u7528\u4EF6\u3092\u4F1D\u3048\u3088\u3046\u3002");
+    if (path.length) {
+      paused = false;
+      syncPause();
+      startNextWalk();
+    } else if (to !== state.actors[P].locationId) toast("\u6238\u304C\u9589\u3058\u3066\u3044\u308B\u3002\u5165\u53E3\u3084\u5074\u7A93\u3067\u7528\u4EF6\u3092\u4F1D\u3048\u3088\u3046\u3002");
   }
   function startNextWalk() {
     if (!path.length || occupied()) return;
@@ -4068,7 +4200,7 @@
       return;
     }
     path.shift();
-    sim.enqueue({ kind: "start", actorId: P, actionId: id });
+    startAction(id);
   }
   function inventory() {
     open("\u6301\u3061\u7269");
@@ -4087,8 +4219,36 @@
     for (const l of dinnerContent.loans ?? []) if (l.id === "shoes" && state.loans[l.id]?.status === "borrowed" && state.actors[P].accepted["loan.leo"]) paragraph(`\u8CB8\u51FA\u306E\u7D04\u675F\uFF1A${l.policy}`);
     paragraph("\u624B\u6E21\u3057\u3084\u8FD4\u5374\u306F\u3001\u76F8\u624B\u3084\u8FD4\u5374\u5834\u6240\u306E\u305D\u3070\u3067\u884C\u3048\u307E\u3059\u3002");
   }
+  function interactionText(i) {
+    return i.id.startsWith("offer.") ? "\u63D0\u6848\u3057\u305F\u5185\u5BB9\uFF1A" + i.text : i.text;
+  }
+  function recentInteractions() {
+    const panel = document.createElement("details");
+    panel.className = "conversations";
+    const summary = document.createElement("summary");
+    summary.textContent = "\u6700\u8FD1\u306E\u3084\u308A\u3068\u308A\u3092\u8AAD\u307F\u8FD4\u3059";
+    panel.append(summary);
+    let count = 0;
+    for (let index = state.events.length - 1; index >= 0 && count < 8; index--) {
+      const event = state.events[index];
+      if (event.type !== "engine.action.finished" || !event.actorIds.includes(P)) continue;
+      const interaction2 = interactions.find((i) => i.id === event.payload.actionId);
+      if (!interaction2) continue;
+      const row = document.createElement("div");
+      row.className = "journal-entry";
+      const heading = document.createElement("small");
+      const who = dinnerContent.actors.find((a) => a.id === interaction2.who)?.displayName;
+      heading.textContent = [places.get(event.locationId)?.name, who, interaction2.label].filter(Boolean).join(" \u30FB ");
+      row.append(heading);
+      paragraph(interactionText(interaction2), row);
+      panel.append(row);
+      count++;
+    }
+    if (count) body.append(panel);
+  }
   function notebook() {
     open("\u66AE\u3089\u3057\u306E\u624B\u5E33", "\u898B\u805E\u304D\u3057\u305F\u3053\u3068");
+    recentInteractions();
     const known = Object.keys(state.knownCompletions);
     if (known.length) {
       const e = paragraph(`\u66AE\u3089\u3057\u304C\u9032\u3093\u3060\u3068\u78BA\u304B\u3081\u305F\u4EBA\uFF1A${known.length}\u4EBA`);
@@ -4096,7 +4256,7 @@
       for (const id of known) paragraph(`${dinnerContent.actors.find((a) => a.id === id).displayName} \u2014 ${dinnerContent.actors.find((a) => a.id === id).goal}`);
     }
     const beliefs = Object.values(state.actors[P].beliefs).filter((b2) => b2.stance === "believe").sort((a, b2) => b2.acquiredAt - a.acquiredAt);
-    if (!beliefs.length) paragraph("\u307E\u3060\u3001\u4F55\u3082\u66F8\u304B\u308C\u3066\u3044\u307E\u305B\u3093\u3002\u8FD1\u304F\u306E\u4EBA\u306B\u8A71\u3057\u304B\u3051\u305F\u308A\u3001\u3042\u305F\u308A\u3092\u898B\u305F\u308A\u3057\u3066\u307F\u307E\u3057\u3087\u3046\u3002");
+    if (!beliefs.length) paragraph("\u307E\u3060\u624B\u639B\u304B\u308A\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8FD1\u304F\u306E\u4EBA\u306B\u8A71\u3057\u304B\u3051\u305F\u308A\u3001\u3042\u305F\u308A\u3092\u898B\u305F\u308A\u3057\u3066\u307F\u307E\u3057\u3087\u3046\u3002");
     for (const b2 of beliefs) {
       const row = document.createElement("div");
       row.className = "journal-entry";
@@ -4117,43 +4277,61 @@
       const effect2 = JSON.parse(String(event.payload.detail));
       visited.add(effect2.to);
     }
-    paragraph("\u8A2A\u308C\u305F\u5834\u6240\u3068\u3001\u305D\u3053\u3067\u898B\u3064\u3051\u305F\u9053\u3002\u5834\u6240\u3092\u9078\u3076\u3068\u5ECA\u4E0B\u3068\u968E\u6BB5\u3092\u901A\u3063\u3066\u6B69\u304D\u307E\u3059\u3002\u5225\u306E\u968E\u3084\u90E8\u5C4B\u306B\u3044\u308B\u4EBA\u3068\u306F\u3001\u540C\u3058\u5834\u6240\u306B\u7740\u3044\u3066\u304B\u3089\u8A71\u305B\u307E\u3059\u3002");
-    const list = document.createElement("div");
-    list.className = "stack";
-    for (const id of /* @__PURE__ */ new Set([...visited, ...[...visited].flatMap((id2) => places.get(id2).links)])) list.append(button(`${places.get(id).name}${visited.has(id) ? "" : "\uFF08\u9053\u306E\u5148\uFF09"}`, () => {
-      close();
-      walk(id);
-    }));
-    body.append(list);
+    const nearby = /* @__PURE__ */ new Set([...visited, ...[...visited].flatMap((id) => places.get(id).links)]);
     const search = document.createElement("input");
     search.type = "search";
-    search.placeholder = "\u8857\u306E\u6848\u5185\u56F3\u304B\u3089\u5834\u6240\u3092\u63A2\u3059";
+    search.placeholder = "\u5834\u6240\u30FB\u4EBA\u306E\u540D\u524D\u3067\u63A2\u3059\uFF08\u4F8B\u3000201\u3001\u306E\u3089\uFF09";
     search.setAttribute("aria-label", "\u5834\u6240\u3092\u691C\u7D22");
-    body.prepend(search);
+    body.append(search);
+    const caption = paragraph("");
+    const list = document.createElement("div");
+    list.className = "stack";
+    body.append(list);
     const show = () => {
-      const term = search.value.trim();
-      if (!term) return;
+      const term = searchKey(search.value);
       list.replaceChildren();
-      for (const p2 of dinnerContent.places.filter((p3) => p3.name.includes(term))) list.append(button(p2.name, () => {
-        close();
-        walk(p2.id);
-      }));
-      if (!list.children.length) paragraph("\u8A72\u5F53\u3059\u308B\u5834\u6240\u306F\u3042\u308A\u307E\u305B\u3093\u3002", list);
+      caption.textContent = term ? "\u884C\u304D\u5148\u3092\u9078\u3093\u3067\u6B69\u304D\u307E\u3059\u3002\u4F4F\u6C11\u306F\u9014\u4E2D\u3067\u79FB\u52D5\u3059\u308B\u3053\u3068\u304C\u3042\u308A\u307E\u3059\u3002" : "\u8A2A\u308C\u305F\u5834\u6240\u3068\u3001\u305D\u3053\u304B\u3089\u7D9A\u304F\u9053\u3067\u3059\u3002\u884C\u304D\u5148\u3092\u9078\u3076\u3068\u5ECA\u4E0B\u3084\u968E\u6BB5\u3092\u901A\u3063\u3066\u6B69\u304D\u307E\u3059\u3002";
+      function add(id, label) {
+        const at2 = state.actors[P].locationId === id;
+        const choice = button(label + (at2 ? "\uFF08\u73FE\u5728\u5730\uFF09" : ""), () => {
+          if (!at2 && occupied()) {
+            caption.textContent = "\u4ECA\u306E\u884C\u52D5\u304C\u7D42\u308F\u3063\u3066\u304B\u3089\u3001\u3082\u3046\u4E00\u5EA6\u5730\u56F3\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002";
+            return;
+          }
+          close();
+          if (!at2) walk(id);
+        });
+        choice.dataset.place = id;
+        list.append(choice);
+      }
+      if (!term) {
+        for (const id of nearby) add(id, places.get(id).name + (visited.has(id) ? "" : "\uFF08\u9053\u306E\u5148\uFF09"));
+        return;
+      }
+      for (const p2 of dinnerContent.places) if (searchKey(p2.name).includes(term)) add(p2.id, p2.name);
+      for (const a of dinnerContent.actors) if (a.id !== P && searchKey(a.displayName).includes(term)) {
+        const id = state.actors[a.id].locationId;
+        add(id, a.displayName + "\u3000\uFF0F\u3000" + places.get(id).name);
+      }
+      if (!list.children.length) paragraph("\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u90E8\u5C4B\u756A\u53F7\u3084\u540D\u524D\u306E\u4E00\u90E8\u3067\u3082\u63A2\u305B\u307E\u3059\u3002", list);
     };
     search.oninput = show;
+    show();
   }
-  function saveMenu() {
-    open("\u4FDD\u5B58\u30FB\u518D\u958B");
-    paragraph("\u8857\u306E\u6642\u9593\u3001\u4EBA\u7269\u306E\u79FB\u52D5\u3001\u9014\u4E2D\u306E\u4ED5\u4E8B\u3001\u805E\u3044\u305F\u8A71\u3001\u8CB8\u3057\u501F\u308A\u3092\u307E\u3068\u3081\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002");
+  function saveMenu(resumeOnly = false) {
+    open(resumeOnly ? "\u4FDD\u5B58\u3057\u305F\u8857\u304B\u3089\u518D\u958B" : "\u4FDD\u5B58\u30FB\u518D\u958B");
+    paragraph(resumeOnly ? "\u4FDD\u5B58\u67A0\u3092\u9078\u3076\u304B\u3001JSON\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044\u3002" : "\u8857\u306E\u6642\u9593\u3001\u4EBA\u7269\u306E\u79FB\u52D5\u3001\u9014\u4E2D\u306E\u4ED5\u4E8B\u3001\u805E\u3044\u305F\u8A71\u3001\u8CB8\u3057\u501F\u308A\u3092\u307E\u3068\u3081\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002");
     for (const slot of [1, 2, 3]) {
       const row = document.createElement("div");
       row.className = "save-row";
       const label2 = document.createElement("span");
       label2.textContent = `\u624B\u52D5\u4FDD\u5B58 ${slot}`;
-      row.append(label2, button("\u4FDD\u5B58", () => {
+      row.append(label2);
+      if (!resumeOnly) row.append(button("\u4FDD\u5B58", () => {
         saves.write(sim, slot);
         toast(`\u4FDD\u5B58 ${slot} \u306B\u8A18\u9332\u3057\u307E\u3057\u305F\u3002`);
-      }), button("\u518D\u958B", () => {
+      }));
+      row.append(button("\u518D\u958B", () => {
         saves.read(sim, slot);
         afterLoad();
       }));
@@ -4165,7 +4343,7 @@
       saves.read(sim, slot);
       afterLoad();
     }));
-    stack.append(button("\u30BB\u30FC\u30D6\u3092JSON\u30D5\u30A1\u30A4\u30EB\u3067\u6301\u3061\u51FA\u3059", () => {
+    if (!resumeOnly) stack.append(button("\u30BB\u30FC\u30D6\u3092JSON\u30D5\u30A1\u30A4\u30EB\u3067\u6301\u3061\u51FA\u3059", () => {
       const blob = new Blob([saves.export(sim)], { type: "application/json" }), url = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = url;
       a.download = "roadonden-town-save.json";
@@ -4213,34 +4391,115 @@
     legacy.href = "legacy/dinner-0.2.0.html";
     legacy.textContent = "\u65E7\u30FB\u8857\u6B69\u304D\u7248\u3092\u958B\u304F\uFF08\u65E7\u30BB\u30FC\u30D6\u7528\uFF09";
     body.append(legacy);
-    body.append(button("\u6700\u521D\u304B\u3089\u6B69\u304D\u76F4\u3059", () => {
+    if (resumeOnly) body.prepend(button("\u6700\u521D\u306E\u753B\u9762\u306B\u623B\u308B", () => help(true), "subtle"));
+    else body.append(button("\u6700\u521D\u304B\u3089\u6B69\u304D\u76F4\u3059", () => {
       open("\u6700\u521D\u304B\u3089\u6B69\u304D\u76F4\u3057\u307E\u3059\u304B");
       paragraph("\u73FE\u5728\u306E\u9032\u884C\u3060\u3051\u3092\u521D\u671F\u72B6\u614B\u306B\u623B\u3057\u307E\u3059\u3002\u4FDD\u5B58\u67A0\u306B\u6B8B\u3057\u305F\u8A18\u9332\u306F\u6D88\u3048\u307E\u305B\u3093\u3002");
       body.append(button("\u6700\u521D\u304B\u3089\u59CB\u3081\u308B", () => {
         sim.load(new Simulation(dinnerContent).save());
-        afterLoad();
+        afterLoad(true);
       }, "primary"));
     }));
   }
-  function afterLoad() {
+  function afterLoad(restart = false) {
     state = sim.snapshot();
     path = [];
+    paused = false;
     fast = false;
     seenEvent = state.nextEventId - 1;
     uiSignature = "";
+    renderer.follow();
     close();
     renderUI();
-    toast("\u4FDD\u5B58\u3057\u305F\u8857\u304B\u3089\u518D\u958B\u3057\u307E\u3057\u305F\u3002");
+    toast(restart ? "\u65B0\u3057\u3044\u8857\u3067\u6B69\u304D\u59CB\u3081\u307E\u3057\u305F\u3002" : "\u4FDD\u5B58\u3057\u305F\u8857\u304B\u3089\u518D\u958B\u3057\u307E\u3057\u305F\u3002");
+  }
+  function guideMode(on) {
+    guiding = on;
+    $("guide").hidden = !on;
+    close();
+    renderGuide();
+    if (on) $("guide").scrollIntoView({ block: "nearest" });
   }
   function help(welcome = false) {
-    open(welcome ? "\u5546\u5E97\u8857\u306E\u5411\u3053\u3046\u3078" : "\u6B69\u304D\u65B9", "\u30ED\u30FC\u30C9\u30F3\u30C7\u30F3 \xB7 \u8857\u306E\u5168\u4F53\u30DE\u30C3\u30D7");
-    paragraph("\u77ED\u671F\u5165\u5C45\u3067\u8A2A\u308C\u305F\u3001\u5546\u5E97\u8857\u3068\u30A2\u30D1\u30FC\u30C8\u306E\u8857\u3002\u897F\u53E3\u306E\u4E09\u68DF\u304B\u3089\u6771\u53E3\u306E\u9001\u8FCE\u5F85\u5408\u307E\u3067\u300130\u68DF\u3092\u901A\u308A\u3068\u88CF\u9053\u304C\u3064\u306A\u3044\u3067\u3044\u307E\u3059\u3002\u5171\u7528\u5ECA\u4E0B\u3084\u968E\u6BB5\u3092\u6B69\u304D\u3001\u4F4F\u6C11\u3084\u5E97\u306E\u4EBA\u306B\u58F0\u3092\u304B\u3051\u3066\u307F\u3066\u304F\u3060\u3055\u3044\u3002\u8AB0\u304B\u3092\u52A9\u3051\u3066\u3082\u3001\u305D\u306E\u4EBA\u304C\u81EA\u5206\u3067\u884C\u52D5\u3059\u308B\u307E\u3067\u3001\u66AE\u3089\u3057\u306F\u5148\u3078\u9032\u307F\u307E\u305B\u3093\u3002");
-    paragraph("\u90E8\u5C4B\u3084\u9053\u3092\u30AF\u30EA\u30C3\u30AF\u3001\u307E\u305F\u306F\u77E2\u5370 / WASD \u3067\u79FB\u52D5\u3057\u307E\u3059\u3002E \u3067\u8FD1\u304F\u306E\u4EBA\u3068\u4F1A\u8A71\u3002\u6301\u3061\u7269\u306F I\u3001\u624B\u5E33\u306F J\u3002\u30C9\u30E9\u30C3\u30B0\u3067\u5730\u56F3\u3092\u52D5\u304B\u3057\u3001\u30DB\u30A4\u30FC\u30EB\u3084\uFF0B\u2212\u3067\u62E1\u7E2E\u3067\u304D\u307E\u3059\u3002\u300C\u5168\u4F53\u300D\u3067\u8857\u3092\u898B\u6E21\u3057\u3001\u300C\u3042\u306A\u305F\u3078\u300D\u3067\u8FFD\u5F93\u306B\u623B\u308A\u307E\u3059\u3002\u4E0B\u306E\u5C0F\u5730\u56F3\u3084\u533A\u9593\u540D\u304B\u3089\u898B\u305F\u3044\u5834\u6240\u3092\u9078\u3079\u307E\u3059\u3002\u4F1A\u8A71\u3084\u624B\u5E33\u3092\u958B\u3044\u3066\u3044\u308B\u9593\u306F\u6642\u9593\u304C\u6B62\u307E\u308A\u307E\u3059\u3002");
-    paragraph("\u73FE\u5728\u306F35\u4EBA\u3068\u72AC\u306E\u7269\u8A9E\u3092\u904A\u3079\u307E\u3059\u3002\u5915\u98DF\u3001\u9375\u3068\u6BCD\u5A18\u306E\u8336\u306B\u52A0\u3048\u3001\u624B\u7D19\u3068\u547C\u9234\u3001\u5DE5\u4E8B\u306E\u5E30\u8DEF\u3068\u7740\u66FF\u3048\u3001\u6795\u306E\u8FD4\u5374\u3001\u89AA\u5B50\u306E\u5BDD\u304B\u3057\u3064\u3051\u3001\u68DF\u540D\u672D\u306E\u4EA4\u63DB\u3001\u90F5\u4FBF\u5BA4\u306E\u6249\u3068\u4ED5\u5206\u3051\u3001\u591C\u56DE\u308A\u306E\u5F15\u7D99\u304E\u3001\u8A02\u6B63\u56F3\u3001\u96A3\u5BA4\u3068\u306E\u7DF4\u7FD2\u6642\u9593\u306E\u7D04\u675F\u3001\u5BDD\u5177\u306E\u4E7E\u71E5\u3001\u521D\u91DC\u306E\u30D1\u30F3\u3001\u6307\u5B9A\u6642\u8A08\u3068\u306E\u7167\u5408\u304C\u9032\u307F\u307E\u3059\u3002\u4E7E\u3044\u305F\u5E03\u306E\u76EE\u96A0\u3057\u3068\u9632\u632F\u306E\u5F53\u3066\u7269\u3082\u4F7F\u3048\u307E\u3059\u3002\u6B8B\u308B65\u4EBA\u306E\u52D5\u4F5C\u3068\u7D50\u672B\u3001\u30A8\u30EA\u30A2\u5225\u306E\u63A2\u7D22\u753B\u9762\u306F\u5236\u4F5C\u4E2D\u3067\u3059\u3002");
-    const note = paragraph("A\u68DF201\u306E\u5915\u98DF\u3001H\u68DF\u306E\u5074\u7A93\u3001\u3053\u3082\u308C\u3073\u8358\u306E\u5BDD\u5BA4\u3001\u3042\u304B\u308A\u8358\u306E\u89AA\u5B50\u3002\u6C17\u306B\u306A\u3063\u305F\u66AE\u3089\u3057\u304B\u3089\u95A2\u308F\u3063\u3066\u307F\u3066\u304F\u3060\u3055\u3044\u3002");
-    note.className = "welcome-note";
-    body.append(button("\u8857\u3092\u6B69\u304F", close, "primary"));
+    open(welcome ? "\u5546\u5E97\u8857\u306E\u5411\u3053\u3046\u3078" : "\u8857\u306E\u6B69\u304D\u65B9", "\u30ED\u30FC\u30C9\u30F3\u30C7\u30F3\u3000\uFF0F\u3000\u77ED\u671F\u5165\u5C45\u306E\u3057\u304A\u308A");
+    if (welcome) {
+      const scene = document.createElement("div");
+      scene.className = "scene";
+      const portrait = new Image(64, 80);
+      portrait.alt = "";
+      portrait.className = "portrait";
+      portrait.src = assets["residents.C001"].src;
+      scene.append(portrait);
+      paragraph("\u5915\u65B9\u306E\u30A2\u30D1\u30FC\u30C8\u3002201\u53F7\u5BA4\u306E\u30CE\u30E9\u306F\u3001\u5BB6\u65CF\u306E\u5915\u98DF\u3092\u4F5C\u308A\u305F\u3044\u306E\u306B\u8CB7\u3044\u7269\u306B\u51FA\u3089\u308C\u305A\u306B\u3044\u307E\u3059\u3002", scene);
+      body.append(scene);
+      body.append(button("\u30CE\u30E9\u306E\u90E8\u5C4B\u3078\u6B69\u304F", () => {
+        guideMode(true);
+        walk("home");
+      }, "primary start"), button("\u8857\u3092\u6B69\u304F", close, "start"), button("\u4FDD\u5B58\u3057\u305F\u8857\u304B\u3089\u518D\u958B", () => saveMenu(true), "subtle resume"));
+      body.querySelector("button")?.focus({ preventScroll: true });
+      paragraph("\u6700\u521D\u306E\u304A\u3064\u304B\u3044\u306F\u6848\u5185\u4ED8\u304D\u3002\u81EA\u7531\u306B\u6B69\u304F\u3068\u304D\u3082\u300C\uFF1F\u300D\u304B\u3089\u6848\u5185\u3092\u958B\u3051\u307E\u3059\u3002").className = "welcome-hint";
+      return;
+    }
+    body.append(button(guiding ? "\u304A\u3064\u304B\u3044\u306E\u6848\u5185\u3092\u7D42\u4E86" : "\u30CE\u30E9\u306E\u304A\u3064\u304B\u3044\u3092\u6848\u5185", () => guideMode(!guiding), "primary start"));
+    paragraph("\u90E8\u5C4B\u3084\u901A\u308A\u3092\u9078\u3076\u3068\u3001\u5ECA\u4E0B\u3084\u968E\u6BB5\u3092\u901A\u3063\u3066\u6B69\u304D\u307E\u3059\u3002\u5730\u56F3\u3067\u306F\u5834\u6240\u3084\u4EBA\u306E\u540D\u524D\u3092\u691C\u7D22\u3067\u304D\u307E\u3059\u3002\u7740\u3044\u305F\u3089\u300C\u58F0\u3092\u304B\u3051\u308B\u300D\u304B\u3089\u76F8\u624B\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002");
+    paragraph("\u76F8\u624B\u304C\u8FD4\u4E8B\u3092\u3057\u305F\u308A\u3001\u4ED5\u4E8B\u3092\u7D42\u3048\u305F\u308A\u3059\u308B\u307E\u3067\u5C11\u3057\u6642\u9593\u304C\u304B\u304B\u308A\u307E\u3059\u3002\u4F1A\u8A71\u3084\u624B\u5E33\u3092\u9589\u3058\u308B\u3068\u3001\u8857\u306E\u6642\u9593\u304C\u9032\u307F\u307E\u3059\u3002");
+    paragraph("\u5730\u56F3\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u79FB\u52D5\u3001\uFF0B\u2212\u3084\u30DB\u30A4\u30FC\u30EB\u3067\u62E1\u5927\u30FB\u7E2E\u5C0F\u3002\u300C\u5168\u4F53\u300D\u3067\u8857\u3092\u898B\u6E21\u3057\u3001\u300C\u3042\u306A\u305F\u3078\u300D\u3067\u81EA\u5206\u306B\u623B\u308A\u307E\u3059\u3002");
+    paragraph("\u77E2\u5370 / WASD \u3067\u6B69\u304F\u3001E \u3067\u4F1A\u8A71\u3001M \u3067\u5730\u56F3\u3001I \u3067\u6301\u3061\u7269\u3001J \u3067\u624B\u5E33\u3001Esc \u3067\u4E00\u6642\u505C\u6B62\u30FB\u518D\u958B\u3002");
+    paragraph("35\u4EBA\u3068\u72AC\u306E\u7269\u8A9E\u3092\u904A\u3079\u307E\u3059\u3002\u6B8B\u308B65\u4EBA\u306E\u66AE\u3089\u3057\u3068\u30A8\u30EA\u30A2\u5225\u306E\u63A2\u7D22\u753B\u9762\u306F\u5236\u4F5C\u4E2D\u3067\u3059\u3002").className = "welcome-note";
+    body.append(button("\u8857\u3092\u6B69\u304F", close, "start"));
   }
+  function renderGuide() {
+    if (!guiding) return;
+    const { stage, action: action2, tip, who, to } = dinnerGuide(state);
+    const here2 = state.actors[P].locationId === to;
+    const target = interactions.find((i) => i.id === action2);
+    const busy = state.pending.some((c2) => c2.command.actorId === P && c2.command.kind === "start") || state.actions.some((a) => definitions.get(a.definitionId).actorIds.includes(P));
+    const walking = moving(P) || path.length;
+    const cta = $("guide-action");
+    const title = stage === 8 ? "\u914D\u9054\u5B8C\u4E86" : stage === 7 ? "\u53D7\u3051\u53D6\u308A\u306E\u5831\u544A" : stage === 6 ? "\u91CE\u83DC\u306E\u914D\u9054" : stage >= 4 ? "\u98DF\u54C1\u5E97\u3067\u6CE8\u6587\u3092\u78BA\u8A8D" : "201\u53F7\u5BA4\u306E\u5915\u98DF";
+    const setText = (el, text) => {
+      if (el.textContent !== text) el.textContent = text;
+    };
+    setText($("guide-title"), "\u6700\u521D\u306E\u304A\u3064\u304B\u3044\u3000\uFF0F\u3000" + title);
+    setText($("guide-tip"), tip);
+    cta.dataset.action = action2;
+    cta.disabled = false;
+    if (paused) {
+      setText(cta, "\u8857\u3092\u52D5\u304B\u3059");
+      cta.onclick = () => {
+        paused = false;
+        syncPause();
+        renderGuide();
+      };
+    } else if (state.facts["quay.playerHolding"]) {
+      setText($("guide-tip"), "\u4ECA\u306F\u8377\u3092\u652F\u3048\u3066\u3044\u307E\u3059\u3002\u8377\u63DA\u3052\u5834\u3067\u4E09\u4EBA\u3068\u5408\u56F3\u3092\u78BA\u8A8D\u3057\u3066\u3001\u53D7\u3051\u53F0\u3078\u4E0B\u308D\u3057\u307E\u3057\u3087\u3046\u3002");
+      setText(cta, "\u8377\u3092\u652F\u3048\u3066\u3044\u307E\u3059");
+      cta.disabled = true;
+    } else if (busy || walking) {
+      setText(cta, walking ? "\u6B69\u3044\u3066\u3044\u307E\u3059\u2026" : "\u884C\u52D5\u4E2D\u2026");
+      cta.disabled = true;
+    } else if (stage === 8) {
+      setText(cta, "\u624B\u5E33\u3092\u958B\u304F");
+      cta.onclick = () => {
+        guiding = false;
+        $("guide").hidden = true;
+        notebook();
+      };
+    } else if (!here2) {
+      setText(cta, (to === "home" ? "A\u68DF201\u53F7\u5BA4" : to === "market" ? "\u30E1\u30A4\u30D9\u30EB\u98DF\u54C1\u5E97" : places.get(to).name) + "\u3078\u6B69\u304F");
+      cta.onclick = () => walk(to);
+    } else if (!target || !usable(target) || who && moving(who)) {
+      setText(cta, "\u8FD4\u4E8B\u3084\u5230\u7740\u3092\u5F85\u3063\u3066\u3044\u307E\u3059\u2026");
+      cta.disabled = true;
+    } else {
+      setText(cta, who ? dinnerContent.actors.find((a) => a.id === who).displayName.split(" ")[0] + "\u306B\u8A71\u3059" : target.label);
+      cta.onclick = () => who ? talk2(who) : contextAction(target);
+    }
+  }
+  $("guide-stop").onclick = () => {
+    guiding = false;
+    $("guide").hidden = true;
+  };
   function renderUI() {
     const where = state.actors[P].locationId, location = places.get(where);
     const task = occupied();
@@ -4250,6 +4509,7 @@
     const signature = JSON.stringify([where, people.map((a) => a.id), available.map((a) => a.id), task?.definitionId, fast, !!moving(P), state.actions.filter((a) => definitions.get(a.definitionId).actorIds.some((id) => id === P || people.some((p2) => p2.id === id))).map((a) => a.definitionId), observed.map((c2) => c2.id)]);
     $("time").textContent = `${String((16 + Math.floor(state.tick % 14400 / 600)) % 24).padStart(2, "0")}:${String(Math.floor(state.tick % 600 / 10)).padStart(2, "0")}`;
     $("day").textContent = `\u7B2C${Math.floor((state.tick + 9600) / 14400) + 1}\u65E5`;
+    renderGuide();
     if (signature === uiSignature) return;
     uiSignature = signature;
     $("place-name").textContent = location.name;
@@ -4300,7 +4560,7 @@
       if (event.type === "engine.agreement.accepted" && !event.actorIds.includes(P) && event.locationId === state.actors[P].locationId) toast(`${dinnerContent.actors.find((a) => a.id === event.actorIds[0]).displayName}\u304C\u63D0\u6848\u3092\u53D7\u3051\u5165\u308C\u305F\u3002`);
       if (event.type === "engine.action.finished" && event.actorIds.includes(P)) {
         const i = interactions.find((i2) => i2.id === event.payload.actionId);
-        if (i) toast(i.id.startsWith("offer.") ? `\u63D0\u6848\u3057\u305F\u5185\u5BB9\uFF1A${i.text}` : i.text);
+        if (i) toast(interactionText(i));
       }
       if (event.type === "engine.action.rejected" && event.actorIds.includes(P) && state.commandLog.some((c2) => c2.command.kind === "start" && c2.command.actionId === event.payload.actionId && c2.tick === event.tick)) {
         toast("\u4ECA\u306F\u624B\u304C\u7A7A\u3044\u3066\u3044\u306A\u3044\u304B\u3001\u72B6\u6CC1\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u5C11\u3057\u5F85\u3063\u3066\u3001\u3082\u3046\u4E00\u5EA6\u3002");
@@ -4346,13 +4606,15 @@
   $("map").onclick = mapMenu;
   $("inventory").onclick = inventory;
   $("notebook").onclick = notebook;
-  $("save-menu").onclick = saveMenu;
+  $("save-menu").onclick = () => saveMenu();
   $("help").onclick = () => help();
   $("pause").onclick = () => {
     paused = !paused;
     syncPause();
+    renderGuide();
   };
   $("wait").onclick = () => {
+    paused = false;
     fast = !fast;
     path = [];
     syncPause();
@@ -4368,12 +4630,13 @@
     }
   };
   document.addEventListener("keydown", (e) => {
-    if (modal.open || e.repeat) return;
+    if (modal.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.key === "Enter" || e.key === " ") && e.target instanceof HTMLButtonElement) return;
     const key = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", " "].includes(key)) e.preventDefault();
     if (key === "escape") {
       paused = !paused;
       syncPause();
+      renderGuide();
     }
     if (key === "m") mapMenu();
     if (key === "i") inventory();
@@ -4406,10 +4669,17 @@
     requestAnimationFrame(frame);
   }
   renderer.load().then(() => {
+    $("loading").remove();
+    if (matchMedia("(max-width:720px)").matches) {
+      renderer.follow();
+      renderer.setZoom(2.3);
+    }
     renderUI();
     help(true);
     requestAnimationFrame(frame);
-  }).catch((error) => toast(`\u7D20\u6750\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\uFF1A${String(error)}`, true));
+  }).catch((error) => {
+    $("loading").textContent = `\u7D20\u6750\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002 ${String(error)}`;
+  });
 })();
 </script>
 </body></html>

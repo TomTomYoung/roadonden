@@ -7,18 +7,48 @@ function freeze<T>(value: T): T {
   if (value !== null && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
   return value;
 }
+// History entries are append-only. Internal transactions need the same evidence
+// at their boundary, but never mutate an existing event or command. Keep the
+// arrays independent so later events cannot change earlier guard results.
+function checkpoint(s: WorldState): WorldState {
+  const { events, commandLog, ...live } = s;
+  return { ...clone(live), events: events.slice(), commandLog: commandLog.slice() };
+}
+
+type Rules = Content['actors'][number]['rules'];
+function byLocation(rules: Rules) {
+  const common: Rules = [];
+  const local = new Map<string, Rules>();
+  const compare = (a: Rules[number], b: Rules[number]) =>
+    b.priority - a.priority || a.id.localeCompare(b.id, 'en');
+  for (const rule of rules) {
+    const guard = rule.choiceGuard;
+    // Only mandatory positive 'here' terms allow pruning. A disjunction
+    // or a negation can still be true elsewhere; always evaluate it.
+    const here = guard.op === 'here' ? guard :
+      guard.op === 'all' ? guard.conditions.find(c => c.op === 'here') : undefined;
+    if (!here) { common.push(rule); continue; }
+    const group = local.get(here.locationId) ?? [];
+    group.push(rule);
+    local.set(here.locationId, group);
+  }
+  common.sort(compare);
+  for (const group of local.values()) { group.push(...common); group.sort(compare); }
+  return (location: string) => local.get(location) ?? common;
+}
+
 interface Proposal { actionId: string; actorId: string; order: number; ruleId: string | null; retryTicks: number }
 export class Simulation {
   readonly content: Content;
   private state: WorldState;
   private definitions: Map<string, ActionDefinition>;
   private orderedActors: Content['actors'];
-  private orderedRules: Map<string, Content['actors'][number]['rules']>;
+  private orderedRules: Map<string, ReturnType<typeof byLocation>>;
   constructor(input: Content, seed = 1) {
     validateContent(input); this.content = freeze(clone(input));
     this.definitions=new Map(this.content.actions.map(a=>[a.id,a]));
     this.orderedActors=[...this.content.actors].sort((a,b)=>a.id.localeCompare(b.id,'en'));
-    this.orderedRules=new Map(this.content.actors.map(a=>[a.id,[...a.rules].sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id,'en'))]));
+    this.orderedRules=new Map(this.content.actors.map(a=>[a.id,byLocation(a.rules)]));
     requireThat(Number.isSafeInteger(seed) && seed >= 0, '乱数シードが不正です');
     this.state = {
       tick: 0, randomState: seed, nextEventId: 1, nextActionId: 1, nextCommandId: 1,
@@ -199,7 +229,7 @@ export class Simulation {
     }
   }
   private apply(effects: ActionEffect[], a: ActionInstance): void {
-    const candidate = clone(this.state); this.physical(candidate, effects);
+    const candidate = checkpoint(this.state); this.physical(candidate, effects);
     this.state.actors = candidate.actors; this.state.objects = candidate.objects; this.state.facts = candidate.facts; this.state.services = candidate.services; this.state.loans = candidate.loans;
     const definition = this.definition(a.definitionId);
     effects.forEach((e, index) => {
@@ -245,7 +275,7 @@ export class Simulation {
     while (remaining.length > 0) {
       let removed = false;
       for (const a of [...this.state.actions]) {
-        const projected = clone(this.state);
+        const projected = checkpoint(this.state);
         try {
           for (const other of remaining) if (other.id !== a.id) {
             const d = this.definition(other.definitionId); this.physical(projected, other.phase === 'running' ? d.onSuccess : d.recovery!.onSuccess);
@@ -287,8 +317,8 @@ export class Simulation {
     for (const r of resources) this.state.reservations[r] = id;
     this.state.actions.push(a);
   }
-  private completeGoals(firstEventId: number): void {
-    for (const evidence of [...this.state.events].filter(e => e.id >= firstEventId)) {
+  private completeGoals(firstEventIndex: number): void {
+    for (const evidence of this.state.events.slice(firstEventIndex)) {
       for (const id of evidence.actorIds) {
         const d = this.content.actors.find(a => a.id === id)!;
         if (this.state.completions[id] || !d.goalEvidence.includes(evidence.type)) continue;
@@ -301,26 +331,26 @@ export class Simulation {
     }
   }
   private update(): void {
-    const before = clone(this.state);
+    const before = checkpoint(this.state);
     try {
-      this.state.tick++; const firstEventId = this.state.nextEventId; this.refreshDerived(); this.deliver(); this.perceive();
+      this.state.tick++; const firstEventIndex = this.state.events.length; this.refreshDerived(); this.deliver(); this.perceive();
       const proposals: Proposal[] = []; const cancellations = new Set<number>();
       const commands = this.state.pending; this.state.pending = [];
       for (const entry of commands) {
         try { this.process(entry.command, entry.id, proposals, cancellations); }
         catch (error) { this.event('engine.command.rejected', [entry.command.actorId], this.state.actors[entry.command.actorId]!.locationId, { commandId: entry.id, reason: error instanceof Error ? error.message : String(error) }); }
       }
-      const startSnapshot = clone(this.state);
+      const startSnapshot = checkpoint(this.state);
       let order = this.state.nextCommandId;
       for (const d of this.orderedActors) {
         const self = startSnapshot.actors[d.id]!;
         const busy = startSnapshot.actions.some(a => !this.definition(a.definitionId).concurrent && this.definition(a.definitionId).actorIds.includes(d.id));
-        const r = this.orderedRules.get(d.id)!.find(r => ((r.mode ?? 'problem') === self.routineMode || r.mode === 'always') && (!busy || this.definition(r.actionId).concurrent) && !startSnapshot.actions.some(a => a.definitionId === r.actionId) && (self.retryAt[r.id] ?? 0) <= this.state.tick && choose(r.choiceGuard, self));
+        const r = this.orderedRules.get(d.id)!(self.locationId).find(r => ((r.mode ?? 'problem') === self.routineMode || r.mode === 'always') && (!busy || this.definition(r.actionId).concurrent) && !startSnapshot.actions.some(a => a.definitionId === r.actionId) && (self.retryAt[r.id] ?? 0) <= this.state.tick && choose(r.choiceGuard, self));
         if (r) proposals.push({ actorId: d.id, actionId: r.actionId, order: order++, ruleId: r.id, retryTicks: r.retryTicks });
       }
       this.advance(cancellations);
       for (const p of proposals.sort((a, b) => a.order - b.order)) this.start(p, startSnapshot);
-      this.completeGoals(firstEventId);
+      this.completeGoals(firstEventIndex);
       this.refreshDerived();
     } catch (error) { this.state = before; throw error; }
   }

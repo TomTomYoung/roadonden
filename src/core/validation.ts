@@ -111,7 +111,10 @@ export function validateContent(input: unknown): asserts input is Content {
   for (const key of ['places', 'propositions', 'actors', 'objects', 'clues', 'agreements', 'actions'] as const) {
     array(c[key], key); c[key].forEach(x => { record(x, key); str(x.id, `${key}.id`); }); unique(c[key].map(x => x.id), key);
   }
-  strings(c.resources, 'resources'); strings(c.services, 'services'); unique(allResources(c), 'resources');
+  strings(c.resources, 'resources'); strings(c.services, 'services'); const resources = allResources(c);
+  unique(resources, 'resources');
+  const resourceIds = new Set(resources);
+  const actions = new Map(c.actions.map(action => [action.id, action]));
   requireThat(c.actors.filter(a => a.kind === 'player' && a.id === 'player').length === 1, 'playerが一人必要です');
   for (const p of c.places) {
     str(p.name, 'place.name'); requireThat(Number.isFinite(p.x) && Number.isFinite(p.y), '二次元座標が不正です');
@@ -135,7 +138,10 @@ export function validateContent(input: unknown): asserts input is Content {
     if (a.kind === 'resident') requireThat(/^C(00[1-9]|0[1-9]\d|100)$/.test(a.id), '住民IDが不正です');
     array(a.initialBeliefs, 'initialBeliefs'); a.initialBeliefs.forEach(b => { record(b, 'belief'); ref(b.propositionId, c.propositions, 'belief'); stance(b.stance); str(b.reason, 'memory.reason'); });
     array(a.rules, 'rules'); unique(a.rules.map(r => r.id), 'rules');
-    a.rules.forEach(r => { str(r.id, 'rule.id'); int(r.priority, 'priority'); int(r.retryTicks, 'retryTicks', 1); requireThat(r.mode === undefined || ['problem','ordinary','always'].includes(r.mode), '規則の生活モードが不正です'); ref(r.actionId, c.actions, 'rule.action'); requireThat(c.actions.find(x => x.id === r.actionId)!.actorIds.includes(a.id), '他人だけの行為を規則で選択できません'); guard(r.choiceGuard, c, true); });
+    a.rules.forEach(r => { str(r.id, 'rule.id'); int(r.priority, 'priority'); int(r.retryTicks, 'retryTicks', 1); requireThat(r.mode === undefined || ['problem','ordinary','always'].includes(r.mode), '規則の生活モードが不正です'); str(r.actionId, 'rule.action');
+      const action = actions.get(r.actionId);
+      requireThat(action, `rule.action: 未定義の参照 ${r.actionId}`);
+      requireThat(action.actorIds.includes(a.id), '他人だけの行為を規則で選択できません'); guard(r.choiceGuard, c, true); });
     strings(a.goalEvidence, 'goalEvidence'); requireThat(a.goalEvidence.every(t => !t.startsWith('engine.')), '内部イベントを生活の達成に使えません');
     if (a.completionObservation) guard(a.completionObservation,c);
     record(a.postGoalContract, 'postGoalContract'); int(a.postGoalContract.version, 'postGoalContract.version', 1); strings(a.postGoalContract.serviceIds, 'postGoalContract.serviceIds'); a.postGoalContract.serviceIds.forEach(id => requireThat(c.services.includes(id), '未定義の達成後サービス'));
@@ -146,7 +152,7 @@ export function validateContent(input: unknown): asserts input is Content {
   if (c.loans) { array(c.loans, 'loans'); unique(c.loans.map(l => l.id), 'loans'); for (const l of c.loans) { ref(l.objectId, c.objects, 'loan.object'); ref(l.lenderId, c.actors, 'loan.lender'); ref(l.borrowerId, c.actors, 'loan.borrower'); ref(l.returnLocationId, c.places, 'loan.return'); str(l.policy, 'loan.policy'); requireThat(c.objects.find(o => o.id === l.objectId)!.ownerId === l.lenderId, '貸主と所有者が一致しません'); } }
   for (const a of c.actions) {
     str(a.label, 'action.label'); strings(a.actorIds, 'action.actors'); requireThat(a.actorIds.length > 0, '実行者が必要です'); unique(a.actorIds, 'action.actors'); a.actorIds.forEach(id => ref(id, c.actors, 'action.actor'));
-    int(a.durationTicks, 'durationTicks', 1); strings(a.resources, 'action.resources'); a.resources.forEach(r => requireThat(allResources(c).includes(r), `未定義の資源 ${r}`));
+    int(a.durationTicks, 'durationTicks', 1); strings(a.resources, 'action.resources'); a.resources.forEach(r => requireThat(resourceIds.has(r), `未定義の資源 ${r}`));
     [a.startGuard, a.maintainGuard, a.finishGuard].forEach(g => guard(g, c));
     for (const effects of [a.onSuccess, a.onAbort]) { array(effects, 'effects'); effects.forEach(e => effect(e, c)); }
     // Conversation may hold someone's presence while leaving their hands/work available.
@@ -180,11 +186,13 @@ export function validateState(input: unknown, c: Content): asserts input is Worl
   Object.values(s.facts).forEach(v => val(v, 'fact')); Object.values(s.services).forEach(v => bool(v, 'service'));
   sameKeys(s.loans, (c.loans ?? []).map(l => l.id), 'loans');
   for (const [id, l] of Object.entries(s.loans)) { record(l, 'loan'); requireThat(['available','borrowed','returned'].includes(l.status), '貸借状態が不正です'); if (l.borrowedAt !== null) { int(l.borrowedAt, 'borrowedAt'); requireThat(l.borrowedAt <= s.tick, '未来の貸借'); } if (l.returnedAt !== null) { int(l.returnedAt, 'returnedAt'); requireThat(l.borrowedAt !== null && l.returnedAt >= l.borrowedAt && l.returnedAt <= s.tick, '返却時刻が不正です'); } requireThat((l.status === 'available') === (l.borrowedAt === null) && (l.status === 'returned') === (l.returnedAt !== null), '貸借記録が一致しません'); const d = c.loans!.find(x => x.id === id)!; if (l.status === 'returned') requireThat(sameCustody(s.objects[d.objectId]!.custody, {kind:'place',id:d.returnLocationId}) || sameCustody(s.objects[d.objectId]!.custody, {kind:'actor',id:d.lenderId}), '返却先が一致しません'); }
+  const earlierEvents = new Set<number>();
   let previousId = 0; let previousTick = 0;
   for (const e of s.events) {
     record(e, 'event'); int(e.id, 'event.id', previousId + 1); int(e.tick, 'event.tick', previousTick); requireThat(e.tick <= s.tick, '未来のイベント'); previousId = e.id; previousTick = e.tick;
     str(e.type, 'event.type'); strings(e.actorIds, 'event.actors'); e.actorIds.forEach(id => ref(id, c.actors, 'event.actor')); strings(e.subjectIds, 'event.subjects'); ref(e.locationId, c.places, 'event.place'); record(e.payload, 'payload'); Object.values(e.payload).forEach(v => val(v, 'payload'));
-    array(e.causalEventIds, 'event.causes'); e.causalEventIds.forEach(id => requireThat(s.events.some(p => p.id === id && p.id < e.id), '因果元の出来事がありません'));
+    array(e.causalEventIds, 'event.causes'); e.causalEventIds.forEach(id => requireThat(earlierEvents.has(id), '因果元の出来事がありません'));
+    earlierEvents.add(e.id);
   }
   requireThat(s.nextEventId > previousId, '次のイベント番号が重複します');
   const startedInstances = s.events.filter(e => e.type === 'engine.action.started');

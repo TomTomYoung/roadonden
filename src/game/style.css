@@ -5,3 +5,42 @@
 :root{--paper:#f4f0e6;--ink:#304647;--muted:#6c7975;--green:#597b75;--line:#d0d7ce;--accent:#a96043}h1{letter-spacing:.08em}.seal{border-radius:3px}.world{background:#e9e8db;border-color:#c6cec5}.world-caption{position:static;padding:13px 18px;background:#e5e8dd;border-bottom:1px solid #c6cec5}.world-caption p{margin:0;font-family:inherit;font-size:11px}.world-caption span{background:#f4f0e6}.map-key{background:#e5e8dd;gap:12px}.map-key .zoom{display:flex;gap:3px;margin-left:auto}.map-key .zoom button{margin:0;min-width:28px}canvas{min-height:0;max-height:none;aspect-ratio:13 / 9}.place-panel h2{font-size:22px;line-height:1.5}.wait{background:var(--green);border-color:var(--green)}.primary{background:var(--green)}.welcome-note{background:#e4e9dc}a{color:#426e69}.exits button:disabled{opacity:.45}@media(max-width:720px){.world-caption{padding:10px;gap:8px}.world-caption p{font-size:10px}canvas{max-height:none}.map-key{gap:8px;padding:8px 10px}.map-key .zoom{margin-left:auto}.place-panel{padding-top:20px}.world-caption span{white-space:nowrap}}
 
 #town{touch-action:none;image-rendering:pixelated;cursor:grab}#town:active{cursor:grabbing}#districts{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px;background:#d8dfcc}#districts button{font-size:10px;padding:5px 8px;border-radius:2px;background:#f1ecd9}.map-key{flex-wrap:wrap}.mini-wrap{background:#d8dfcc;border-top:1px solid #b9c5ac;padding:9px 16px;display:flex;align-items:center;gap:14px}.mini-wrap canvas{width:52%;height:auto;aspect-ratio:750/240;min-height:0;max-height:none;cursor:crosshair;border:1px solid #95a58c;image-rendering:pixelated}.mini-wrap span{font-size:10px;line-height:1.8;color:#52685b}input[type=search]{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:4px;background:#fffcf1} @media(max-width:720px){#districts button{flex:1;min-width:30%}.map-key .zoom{margin:0}.mini-wrap{padding:8px}.mini-wrap canvas{width:65%}.mini-wrap span{font-size:9px}.map-key>span:nth-child(2){display:none}}
+
+/* The welcome and optional first errand share the town's existing sprites. */
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--paper);color:var(--green);z-index:20}
+.scene{display:flex;align-items:center;gap:16px;margin:14px 0 22px;padding:16px;background:#e5e8dd;border-radius:8px}
+#modal-body .scene p{margin:0;font-size:14px;line-height:1.85}
+.portrait{flex:none;width:64px;height:80px;object-fit:none;object-position:left;image-rendering:pixelated}
+.start{display:block;width:100%;min-height:46px;margin-top:10px;font-size:15px}
+.primary{background:#385e58;border-color:#385e58;color:#fffdf6}
+.primary:hover{background:#294b46}
+.resume{font-size:13px;color:#405d56;margin:6px 0;text-decoration:underline;text-underline-offset:4px;min-height:42px}
+#modal-body .welcome-hint{font-size:12px;color:#526860;border-top:1px solid var(--line);padding-top:12px;margin:0}
+#guide{max-width:1458px;margin:16px auto 0;width:calc(100% - 72px);display:flex;gap:18px;align-items:center;padding:14px 18px;background:#fffaf0;border:1px solid #d6cbb6;border-left:4px solid var(--accent);border-radius:8px}
+.guide-text{flex:1}
+#guide-title{font-size:12px;letter-spacing:.06em;color:#914b32}
+#guide-tip{font-size:14px;line-height:1.65;margin:4px 0 0}
+#guide-action{min-height:44px;min-width:180px}
+#guide-action:disabled{opacity:1;background:#e5e8dd;color:#405d56;border-color:#d0d7ce}
+#guide-stop{background:none;font-size:21px;border:0;padding:4px 10px}
+#modal-body [data-suggested]{font-size:14px;min-height:46px}
+#toast{width:max-content}
+@media(max-width:1000px){#guide{width:calc(100% - 40px)}}
+@media(max-width:720px){
+ header{padding:12px;gap:9px}.brand p{display:none}h1{font-size:21px;margin:0}
+ .clock strong{font-size:21px}nav button{padding:9px 3px;white-space:nowrap}
+ #guide{display:block;position:relative;margin:10px 12px 0;width:auto;padding:12px}
+ #guide-title{display:block;margin-right:23px;font-size:11px}#guide-tip{font-size:13px;margin:8px 0 10px}
+ #guide-action{width:100%}#guide-stop{position:absolute;right:0;top:0}
+ #districts{flex-wrap:nowrap;overflow-x:auto}#districts button{min-width:max-content;padding:8px 10px}
+ .world-caption{padding:6px 9px}.world-caption button{min-width:34px;min-height:34px}
+ .map-key{gap:4px;justify-content:space-between}.map-key button{margin:0;padding:8px 6px}
+ .scene{gap:8px;padding:10px;margin-bottom:16px}#modal-body .scene p{font-size:13px;line-height:1.75}
+ dialog{max-height:92dvh;padding:25px 18px 18px}#close-modal{top:6px;right:7px}
+ #toast{bottom:14px;padding:10px 14px}.stack button,.exits button{min-height:42px;font-size:13px}
+ .eyebrow{letter-spacing:.08em;padding-right:18px}.map-key .zoom button{padding:7px 4px}
+}
+.conversations{margin:12px 0;padding:10px 14px;background:#e5e8dd;border-radius:6px}
+.conversations summary{cursor:pointer;padding:4px 0;font-size:13px}
+.conversations small{color:#435c54;line-height:1.65}
+#guide-action{transition:none}

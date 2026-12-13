@@ -227,3 +227,43 @@ test('schema 1 foundation saves migrate explicitly without mapping fixture peopl
   const s=create();s.step(10);const old=s.save();old.schemaVersion=1;delete old.state.loans;
   const restored=create();restored.load(old);assert.deepEqual(restored.snapshot(),s.snapshot());assert.equal(restored.save().schemaVersion,2);
 });
+
+test('indexed rules preserve priority across mandatory, alternative and negated locations', () => {
+  const here=locationId=>({op:'here',locationId});
+  for(const guard of [
+    {op:'any',conditions:[here('loc.home'),here('loc.works')]},
+    {op:'not',condition:here('loc.store')},
+  ]) {
+    const c=content(), worker=c.actors.find(a=>a.id==='fixture.worker');
+    const rule=(id,priority,choiceGuard,to)=>({
+      id,priority,choiceGuard,actionId:'act.walk.fixture.worker.loc.works.loc.'+to,retryTicks:10,
+    });
+    worker.rules=[
+      rule('elsewhere',4,here('loc.home'),'store'),
+      rule('local',2,{op:'all',conditions:[here('loc.works')]},'store'),
+      rule('common',3,guard,'yard'),
+    ];
+    const sim=new Simulation(c);sim.step();
+    assert.equal(sim.snapshot().actions[0].definitionId,worker.rules[2].actionId);
+    worker.rules[1].priority=5;
+    const local=new Simulation(c);local.step();
+    assert.equal(local.snapshot().actions[0].definitionId,worker.rules[1].actionId);
+  }
+});
+test('validation rejects missing or foreign rule actions and invalid causal history',()=>{
+  const c=content(), rule=c.actors[3].rules[0];
+  rule.actionId='act.unknown';assert.throws(()=>validateContent(c),/未定義/);
+  rule.actionId=c.actions.find(a=>a.actorIds.includes('player')).id;
+  assert.throws(()=>validateContent(c),/他人/);
+  const sim=create();walk(sim,'loc.works');
+  const saved=sim.save(), events=saved.state.events;
+  events[0].causalEventIds=[events.at(-1).id];
+  assert.throws(()=>sim.load(saved),/因果元/);
+  events[0].causalEventIds=[events[0].id];
+  assert.throws(()=>sim.load(saved),/因果元/);
+  const untouched=sim.save();
+  saved.state.commandLog[0].command.actionId='corrupt';
+  sim.step();
+  assert.deepEqual(sim.snapshot().events.slice(0,untouched.state.events.length),untouched.state.events);
+  assert.deepEqual(sim.snapshot().commandLog,untouched.state.commandLog);
+});
