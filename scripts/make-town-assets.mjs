@@ -57,14 +57,14 @@ for(const kind of kinds){const p=new Pixels(32,30);p.rect(0,0,32,30,'#e8d8b5').r
 const shirts=['#658d85','#b5745c','#7c87a4','#b39857','#a07c91','#71875e','#6c99a8','#a48466'];
 const skins=['#d7ab80','#bd8e69','#e5bf95','#b67f5d','#d0a789'];
 for(const [index,id]of ['player',...Array.from({length:100},(_,i)=>`C${String(i+1).padStart(3,'0')}`)].entries()){
- const p=new Pixels(96,20),top=id==='player'?'#b35e48':shirts[index%shirts.length],skin=skins[index%skins.length],hair=['#4d4743','#775b48','#aca392','#353e43'][index%4],child=[3,4,20,35,60,63,64,68].includes(index);
+ const p=new Pixels(96,20),top=id==='player'?'#b35e48':shirts[index%shirts.length],skin=skins[index%skins.length],hair=['#4d4743','#775b48','#aca392','#353e43'][index%4],child=[3,4,20,35,43,60,63,64,68].includes(index);
  for(let frame=0;frame<6;frame++){const x=frame*16,hy=child?6:3,by=hy+5;const leg=frame===4?17:16,step=frame===1?-1:frame===2?1:0;p.rect(x+4,19,9,1,'#52665b55');p.rect(x+5,leg,3,3,'#465764').rect(x+9,leg,3,3,'#465764');if(frame===1||frame===2){p.rect(x+5+step,18,3,1,palette.dark).rect(x+9-step,18,3,1,palette.dark);}p.rect(x+4,by,9,child?6:8,top).rect(x+5,by+1,1,5,'#ffffff22').rect(x+6,hy,5,5,skin).rect(x+5,hy-1,7,2,hair).rect(x+5,hy,1,3,hair).dot(x+9,hy+2,palette.dark);
  if(index%5===0)p.rect(x+6,by+1,5,6,palette.cream);if(index%7===0)p.rect(x+4,hy-1,9,1,top).rect(x+6,hy-3,5,2,top);
  if(frame===3)p.rect(x+3,by+4,3,2,skin).rect(x+11,by+4,3,2,skin).rect(x+6,by+4,5,3,palette.woodLight);else if(frame===5)p.line(x+3,by+2,x+1,hy,skin).line(x+13,by+2,x+15,hy-1,skin);else p.rect(x+3,by+2,2,4,skin).rect(x+13,by+2,2,4,skin);
  if(frame===4)p.rect(x+4,17,4,2,'#465764').rect(x+10,17,4,2,'#465764');if(id==='player')p.rect(x+2,by+3,3,5,palette.gold);
  }
  // Small working details keep the market residents distinct even when they stand together.
- if([27,28,29,30,31,32,33,35,36,48].includes(index))for(let f=0;f<6;f++){
+ if([27,28,29,30,31,32,33,35,36,37,38,39,40,41,42,43,46,47,48].includes(index))for(let f=0;f<6;f++){
   const x=f*16, y=child?11:8;
   if([27,30,33].includes(index)){
    p.rect(x+7,y+1,4,6,palette.light).rect(x+6,y+4,6,3,palette.cream);
@@ -74,6 +74,15 @@ for(const [index,id]of ['player',...Array.from({length:100},(_,i)=>`C${String(i+
   if(index===29)p.rect(x+5,14,8,2,'#535e67').rect(x+7,10,2,3,palette.gold);
   if(index===35)p.rect(x+5,12,8,1,palette.light).rect(x+5,14,8,1,palette.red);
   if(index===32||index===28)p.rect(x+6,y,1,6,palette.dark).rect(x+10,y,1,6,palette.dark).rect(x+6,y+3,5,4,palette.dark);
+  if([37,38,39,40,46].includes(index)){
+    const jacket=index===37?palette.teal:index===40?palette.green:index===46?palette.red:palette.gold;
+    p.rect(x+5,10,2,6,jacket).rect(x+9,10,2,6,jacket).rect(x+5,13,6,1,palette.light);
+    if(index===38||index===40)p.rect(x+4,1,8,3,jacket).rect(x+3,4,10,1,palette.dark);
+  }
+  if(index===41)p.rect(x+4,6,1,4,hair).rect(x+11,6,1,4,hair).rect(x+6,11,4,5,palette.cream);
+  if(index===42)p.rect(x+4,8,8,2,palette.red).rect(x+9,10,2,4,palette.red);
+  if(index===43)p.rect(x+4,11,8,1,palette.cream).rect(x+5,12,6,3,palette.red).rect(x+5,13,6,1,palette.light);
+  if(index===47)p.rect(x+5,9,6,2,'#53859b').rect(x+7,11,2,3,palette.cream);
   if(index===48)p.rect(x+4,9,8,2,palette.red).rect(x+4,11,2,4,palette.red);
  }
  if(id==='C020'){
@@ -183,7 +192,51 @@ for(const id of marketProps){
  }
  await save('props',id,p,'市場通りの小道具 '+id);
 }
-await writeFile(`${root}/manifest.json`,JSON.stringify({version:'town-pixel-0.9.0',notes:'Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.',assets:entries},null,2)+'\n');
+const yardProps=['ball-net','thread-mat','net-roll','striped-cart','blue-bucket','lost-ring','stripe-sign','red-sail','blue-skiff','green-boots','pond-tray','freight-car','motor-cart','wet-leaf'];
+for(const id of yardProps){
+ const {ink,wood,woodLight,cream,light,green,teal,dark,red,gold}=palette,sea='#709fbc',sky='#acd5db';
+ const p=new Pixels(24,18);
+ if(id==='ball-net'){
+  for(const x of [1,21])p.rect(x,1,2,16,wood).rect(x,1,2,2,gold);
+  for(let y=5;y<14;y+=3)p.rect(3,y,18,1,cream);
+  for(let x=3;x<=20;x+=3)p.rect(x,4,1,10,light);
+  p.rect(2,3,20,2,red).rect(2,14,20,1,red).rect(12,7,2,3,'#879a78');
+ }else if(id==='thread-mat'){
+  p.box(1,4,22,12,wood,cream);
+  for(let x=3;x<22;x+=4)p.rect(x,5,2,10,teal).dot(x,16,wood).dot(x,3,wood);
+ }else if(id==='net-roll'){
+  p.box(3,6,18,8,wood,light).rect(4,7,15,2,red).rect(8,5,2,10,gold).rect(15,5,2,10,teal).box(18,7,4,6,wood,cream);
+ }else if(id==='striped-cart'||id==='motor-cart'){
+  for(const x of [5,17])p.box(x,12,4,5,ink,cream);
+  p.rect(2,3,2,10,dark).rect(0,2,5,2,wood).box(2,10,21,4,dark,woodLight);
+  for(let x=4;x<22;x+=4)p.rect(x,11,2,2,gold);
+  if(id==='motor-cart')p.box(5,5,15,6,ink,teal).rect(16,6,3,2,light).rect(7,7,6,1,green);
+ }else if(id==='blue-bucket'){
+  p.box(3,5,18,10,dark,sea).box(1,4,22,4,teal,sky).rect(6,5,6,1,light).rect(6,9,2,5,sky).rect(10,9,6,1,cream);
+ }else if(id==='lost-ring'){
+  p.box(7,5,10,9,wood,gold).box(9,6,6,6,cream,teal).rect(10,3,4,3,light).dot(5,7,cream).rect(18,2,1,5,light).rect(16,4,5,1,light);
+ }else if(id==='stripe-sign'){
+  p.rect(5,8,2,9,wood).rect(17,8,2,9,wood).box(1,3,22,8,ink,cream);
+  for(let x=2;x<19;x+=5)p.line(x,9,x+3,4,red).line(x+1,9,x+4,4,red);
+ }else if(id==='red-sail'||id==='blue-skiff'){
+  p.rect(11,1,1,12,wood).rect(12,1,5,2,gold);
+  for(let y=4;y<12;y++)p.rect(14-y, y,y-3,1,id==='red-sail'?red:sea).rect(12,y,y-3,1,light);
+  p.rect(1,12,22,2,dark).rect(3,14,18,1,wood).rect(5,15,14,1,woodLight).rect(1,17,9,1,light);
+ }else if(id==='green-boots'){
+  for(const x of [2,12])p.box(x,2,7,13,dark,green).rect(x+1,3,5,2,gold).rect(x+3,11,7,4,green).rect(x,15,10,2,dark).rect(x+1,6,1,5,light);
+ }else if(id==='pond-tray'){
+  p.box(0,3,24,14,wood,woodLight).box(1,4,22,11,teal,sky);
+  for(let x=2;x<20;x+=6)p.rect(x,7,4,1,light).rect(x+2,11,3,1,sea);
+ }else if(id==='freight-car'){
+  p.box(0,0,24,18,dark,ink).rect(2,1,20,2,teal).rect(2,14,20,2,gold);
+  for(let x=4;x<21;x+=5)p.rect(x,14,2,2,ink);
+  p.rect(1,3,2,11,woodLight).rect(21,3,2,11,woodLight);
+ }else if(id==='wet-leaf'){
+  p.rect(6,7,12,4,gold).rect(9,5,8,8,gold).line(5,14,18,4,wood).line(9,11,10,7,woodLight);
+ }
+ await save('props',id,p,'工房裏の小道具 '+id);
+}
+await writeFile(`${root}/manifest.json`,JSON.stringify({version:'town-pixel-0.10.0',notes:'Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.',assets:entries},null,2)+'\n');
 let imports='',mapping='';for(const [i,e]of entries.entries()){imports+=`import asset${i} from '../../${root}/${e.file}';\n`;mapping+=`  '${e.id}': {src:asset${i},width:${e.width},height:${e.height}},\n`;}
 await writeFile('src/game/assets.ts',imports+`\nexport const assets:Record<string,{src:string;width:number;height:number}> = {\n${mapping}};\n`);
 console.log(`Generated ${entries.length} pixel assets.`);

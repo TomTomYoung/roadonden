@@ -218,6 +218,20 @@ import asset216 from '../../public/pixel-assets/props/even-scale.svg';
 import asset217 from '../../public/pixel-assets/props/yellow-cover.svg';
 import asset218 from '../../public/pixel-assets/props/market-seat.svg';
 import asset219 from '../../public/pixel-assets/props/hopscotch.svg';
+import asset220 from '../../public/pixel-assets/props/ball-net.svg';
+import asset221 from '../../public/pixel-assets/props/thread-mat.svg';
+import asset222 from '../../public/pixel-assets/props/net-roll.svg';
+import asset223 from '../../public/pixel-assets/props/striped-cart.svg';
+import asset224 from '../../public/pixel-assets/props/blue-bucket.svg';
+import asset225 from '../../public/pixel-assets/props/lost-ring.svg';
+import asset226 from '../../public/pixel-assets/props/stripe-sign.svg';
+import asset227 from '../../public/pixel-assets/props/red-sail.svg';
+import asset228 from '../../public/pixel-assets/props/blue-skiff.svg';
+import asset229 from '../../public/pixel-assets/props/green-boots.svg';
+import asset230 from '../../public/pixel-assets/props/pond-tray.svg';
+import asset231 from '../../public/pixel-assets/props/freight-car.svg';
+import asset232 from '../../public/pixel-assets/props/motor-cart.svg';
+import asset233 from '../../public/pixel-assets/props/wet-leaf.svg';
 
 export const assets:Record<string,{src:string;width:number;height:number}> = {
   'buildings.apartment-a': {src:asset0,width:350,height:630},
@@ -440,4 +454,18 @@ export const assets:Record<string,{src:string;width:number;height:number}> = {
   'props.yellow-cover': {src:asset217,width:64,height:64},
   'props.market-seat': {src:asset218,width:64,height:64},
   'props.hopscotch': {src:asset219,width:64,height:64},
+  'props.ball-net': {src:asset220,width:96,height:72},
+  'props.thread-mat': {src:asset221,width:96,height:72},
+  'props.net-roll': {src:asset222,width:96,height:72},
+  'props.striped-cart': {src:asset223,width:96,height:72},
+  'props.blue-bucket': {src:asset224,width:96,height:72},
+  'props.lost-ring': {src:asset225,width:96,height:72},
+  'props.stripe-sign': {src:asset226,width:96,height:72},
+  'props.red-sail': {src:asset227,width:96,height:72},
+  'props.blue-skiff': {src:asset228,width:96,height:72},
+  'props.green-boots': {src:asset229,width:96,height:72},
+  'props.pond-tray': {src:asset230,width:96,height:72},
+  'props.freight-car': {src:asset231,width:96,height:72},
+  'props.motor-cart': {src:asset232,width:96,height:72},
+  'props.wet-leaf': {src:asset233,width:96,height:72},
 };

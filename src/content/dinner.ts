@@ -4,6 +4,7 @@ import { registerPostalAndPlates, installPostalAndPlates, BEATRICE } from './pos
 import {registerNightwatch,installNightwatch} from './nightwatch-and-routes.ts';
 import {registerQuietNeighbours,installQuietNeighbours} from './quiet-neighbours.ts';
 import {registerSupplies,installSupplies} from './supplies-and-calibration.ts';
+import {registerYard,installYard} from './yard.ts';
 import {registerMarket,installMarket} from './market.ts';
 import {installBorrowedAlternatives} from './borrowed-alternatives.ts';
 import { check } from '../core/conditions.ts';
@@ -34,7 +35,7 @@ const accepted = (agreementId: string): ChoiceGuard => ({ op: 'accepted', agreem
 const agreement = (agreementId: string, actorIds: string[]): Condition => ({ op: 'agreement', agreementId, version: 1, actorIds });
 
 export const dinnerContent: Content = {
-  version: 'town-0.9.0', namespace: 'redesign-v1', tickMs: 100, ticksPerDay: 14400,
+  version: 'town-0.10.0', namespace: 'redesign-v1', tickMs: 100, ticksPerDay: 14400,
   places: blockPlaces, propositions: [], actors: [], objects: [], resources: ['table:home','work:quay','lift:O'], services: ['home.receipt','market.shelf','shoe.box'], clues: [], loans: [], agreements: [], actions: [],
 };
 const c = dinnerContent;
@@ -172,13 +173,14 @@ registerNightwatch({person,object,c,actor,place});
 registerQuietNeighbours({person,object,c,actor,place});
 registerSupplies({person,object,c,actor,place});
 registerMarket({person,object,c,actor,place});
+registerYard({person,object,c,actor,place});
 c.resources.push(...c.actors.map(a=>`presence:${a.id}`));
 // Walks reserve the moving person. No teleporting, no other actor controlled by the UI.
 export function walkId(who:string,from:string,to:string) { return `walk.${who}.${from}.${to}`; }
 for(const who of c.actors.map(a=>a.id).filter(id=>id!==FINN)) for(const from of c.places) for(const toId of from.links) {
   const to=c.places.find(p=>p.id===toId)!;
   const gate = (from.id==='yard'&&toId==='garden')||(from.id==='garden'&&toId==='yard');
-  const guard=all(at(who,from.id),who===P?fact('quay.playerHolding',false):yes,who===O?fact('quay.owenHolding',false):yes,gate?any(fact('garden.open'),fact('dog.settled')):yes,
+  const guard=all(at(who,from.id),toId==='freightWalk'?fact('lane.closed',false):yes,who===P?fact('quay.playerHolding',false):yes,who===O?fact('quay.owenHolding',false):yes,gate?any(fact('garden.open'),fact('dog.settled')):yes,
     [from.id,toId].includes('scaffold')&&[from.id,toId].includes('iris')?fact('iris.returnOpen'):yes,
     who===SAM&&from.id==='scaffold'?fact(toId==='iris'?'iris.returnOpen':'sam.externalReady'):yes,
     toId==='nell'&&(who===P||who===OSCAR)?any(fact('bell.fixed'),agreement('bell.entry',[P,'C013',OSCAR])):yes,
@@ -430,6 +432,7 @@ installNightwatch(chapterTools);
 installQuietNeighbours(chapterTools);
 installSupplies(chapterTools);
 installMarket(chapterTools);
+installYard(chapterTools);
 installRoomsAndSleep(chapterTools);
 installBorrowedAlternatives(chapterTools);
 for(const q of c.clues)if(!q.observerIds)q.observerIds=c.actors.filter(a=>a.id!==FINN).map(a=>a.id);

@@ -1,5 +1,5 @@
 {
-  "version": "town-pixel-0.9.0",
+  "version": "town-pixel-0.10.0",
   "notes": "Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.",
   "assets": [
     {
@@ -3804,6 +3804,216 @@
       "pixelHeight": 16,
       "pixelScale": 4,
       "usage": "市場通りの小道具 hopscotch",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.ball-net",
+      "file": "props/ball-net.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 ball-net",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.thread-mat",
+      "file": "props/thread-mat.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 thread-mat",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.net-roll",
+      "file": "props/net-roll.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 net-roll",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.striped-cart",
+      "file": "props/striped-cart.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 striped-cart",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.blue-bucket",
+      "file": "props/blue-bucket.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 blue-bucket",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.lost-ring",
+      "file": "props/lost-ring.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 lost-ring",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.stripe-sign",
+      "file": "props/stripe-sign.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 stripe-sign",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.red-sail",
+      "file": "props/red-sail.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 red-sail",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.blue-skiff",
+      "file": "props/blue-skiff.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 blue-skiff",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.green-boots",
+      "file": "props/green-boots.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 green-boots",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.pond-tray",
+      "file": "props/pond-tray.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 pond-tray",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.freight-car",
+      "file": "props/freight-car.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 freight-car",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.motor-cart",
+      "file": "props/motor-cart.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 motor-cart",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.wet-leaf",
+      "file": "props/wet-leaf.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房裏の小道具 wet-leaf",
       "states": [
         "static"
       ],

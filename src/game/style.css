@@ -75,3 +75,28 @@
  #modal-body .resume{margin:2px 0;min-height:36px}
  #modal-title{margin:0 0 8px}
 }
+.yard-link{background:#e3eeee;color:#254e56;border-color:#93b9b3}
+.yard-strip{background:linear-gradient(#d9edea 0 43%,#bdc899 43% 67%,#ecd2a8 67% 93%,#ad9879 93%)}
+.yard-walks .market-row:first-child{background:#e7f3f1;border-color:#83b0ac}
+.yard-walks .market-row:first-child:hover{background:#d5ebe8}
+.yard-walks .market-row .walk-tag{color:#316669}
+#nearby .red-signal{border-left:6px solid #ae4535;background:#fff4ee}
+#nearby .blue-signal{border-left:6px solid #326d84;background:#e4f1f4}
+@media(max-height:650px){
+ #modal-body .start{min-height:34px;padding:6px 8px;margin-top:5px;font-size:14px}
+ #modal-body .welcome-hint{font-size:11px;padding-top:5px}
+ #modal-body .scene{padding:5px;margin:3px 0 6px}
+}
+.bonus-fare{background:#fbedd2;border:1px dashed #af7049;color:#854023}
+.fare-card{display:grid;grid-template-columns:minmax(0,1fr) 27%;margin-bottom:20px;background:#fbefd4;border:1px solid #b39263;border-radius:7px;box-shadow:0 3px 0 #d1b88955;color:#364648}
+.fare-card section{min-width:0;padding:15px 16px 12px}.fare-card strong{display:block;margin:5px 0;font-size:clamp(13px,2vw,18px);font-family:serif}
+.fare-water{position:relative;overflow:hidden;height:70px;background:linear-gradient(#fffbeb 0 55%,#9dc7c4 55% 63%,#d8ede2 63% 68%,#78aaa9 68% 84%,#afcfca 84%);margin:8px 0}
+.fare-water img{position:absolute;left:18%;width:76px;bottom:6px;image-rendering:pixelated}
+.fare-water img+img{width:40px;left:75%;bottom:4px}
+.fare-ant{position:absolute;left:calc(18% + 23px);bottom:26px;width:4px;height:4px;background:#2e322e;border-radius:50%;box-shadow:4px 0 #2e322e,8px -1px #2e322e}
+.fare-ant:after{content:'';position:absolute;top:3px;width:2px;height:3px;background:#2e322e;box-shadow:4px 0 #2e322e,8px 0 #2e322e}
+.fare-stub{display:flex;flex-direction:column;align-items:center;justify-content:space-around;text-align:center;gap:7px;padding:8px;border-left:2px dashed #cbb07a}
+.fare-stub b{padding:5px 4px;color:#a54731;border:3px double;border-radius:4px;transform:rotate(-10deg);font-size:clamp(11px,2vw,15px)}
+.fare-card small{font-size:clamp(10px,2vw,13px);letter-spacing:.07em}
+@media(max-width:450px){.fare-card section{padding:9px}.fare-stub{padding:4px}.fare-water img{left:5%}.fare-ant{left:calc(5% + 23px)}}
+.fare-stub small:last-child{white-space:pre-line;line-height:1.6}

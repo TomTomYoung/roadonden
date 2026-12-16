@@ -256,50 +256,50 @@ export const residentPlacements = [
     "id": "C037",
     "name": "アガサ ロック",
     "initialLocation": "freightLow",
-    "destination": "freightHigh",
-    "implemented": false
+    "destination": "freightLow",
+    "implemented": true
   },
   {
     "id": "C038",
     "name": "ルーファス バージ",
     "initialLocation": "cartGarage",
-    "destination": "bakeryShelf",
-    "implemented": false
+    "destination": "cartBay",
+    "implemented": true
   },
   {
     "id": "C039",
     "name": "エイダ ブリッジ",
-    "initialLocation": "partition",
-    "destination": "freightOffice",
-    "implemented": false
+    "initialLocation": "cartWash",
+    "destination": "freightHigh",
+    "implemented": true
   },
   {
     "id": "C040",
     "name": "マーティン レイン",
     "initialLocation": "cross.2",
-    "destination": "back.2",
-    "implemented": false
+    "destination": "cartGarage",
+    "implemented": true
   },
   {
     "id": "C041",
     "name": "エディス リング",
-    "initialLocation": "freightOffice",
-    "destination": "freightOffice",
-    "implemented": false
+    "initialLocation": "cartWash",
+    "destination": "cartWash",
+    "implemented": true
   },
   {
     "id": "C042",
     "name": "ウォルター ネット",
-    "initialLocation": "netDry",
+    "initialLocation": "cartBay",
     "destination": "netDry",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C043",
     "name": "ジューン ボート",
-    "initialLocation": "modelBoat",
-    "destination": "modelBoat",
-    "implemented": false
+    "initialLocation": "N.roof",
+    "destination": "N.roof",
+    "implemented": true
   },
   {
     "id": "C044",
@@ -318,16 +318,16 @@ export const residentPlacements = [
   {
     "id": "C046",
     "name": "クララ コード",
-    "initialLocation": "freightHigh",
-    "destination": "freightHigh",
-    "implemented": false
+    "initialLocation": "freightWalk",
+    "destination": "freightOffice",
+    "implemented": true
   },
   {
     "id": "C047",
     "name": "ダニエル スキフ",
     "initialLocation": "washBoots",
     "destination": "shoe",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C048",
