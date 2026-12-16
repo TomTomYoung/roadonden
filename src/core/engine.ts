@@ -224,6 +224,12 @@ export class Simulation {
           requireThat(!Object.values(s.objects).some(child => child.custody.kind === 'object' && child.custody.id === e.objectId), '中身が入った容器は消費できません');
           o.quantity -= e.quantity; if (o.quantity === 0) o.custody = { kind: 'consumed' }; break;
         }
+        case 'convey': {
+          // Cargo stays inside its carrier. Operators and passengers never move with it.
+          const carrier=s.objects[e.objectId]!;
+          requireThat(carrier.custody.kind==='place'&&carrier.custody.id===e.from,'荷台が出発位置にありません');
+          carrier.custody={kind:'place',id:e.to}; break;
+        }
         case 'transfer': {
           const o = s.objects[e.objectId]!;
           requireThat(sameCustody(o.custody, e.from), '品物はもうその場所にありません');

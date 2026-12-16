@@ -91,6 +91,20 @@ export function extendTown(places:BlockPlace[],names:Record<string,string>){
  link('avenue.1','breadLine');link('breadLine','back.1');link('breadLine','hopscotch');
  link('breadLine','marketBench');link('avenue.1','marketBench');link('avenue.1','pieStand');
  link('drip','back.1');link('drip','drinks');link('drip','pieStand');
+ // The loading lane is a cul-de-sac for traffic when the marked detour is in use.
+ for(const [id,label,x,y,description] of [
+  ['broadDry','風の抜ける物干し',2470,815,'縁の青い寝具を二つ並べられる長い竿。隣の駐車枠と支柱を共用している。'],
+  ['cartBay','白線の台車置き場',2670,815,'白く塗られた長方形。角に四つ、車輪の跡が黒く残っている。'],
+  ['netMat','木陰の繕い台',2670,1350,'プラタナスの下に、乾いた敷物が丸めてある。小さな穴をひと目ずつ拾えそうだ。'],
+  ['cartWash','洗い桶と黄色い線',3150,815,'搬入口の脇の洗い場。床の黄色い線が、荷物を待つ場所を示している。'],
+  ['freightWalk','しま模様の横断路',3370,815,'洗い場から下の荷受けへ。仕切りを切り替える間は、裏通りから廊下へ回れる。'],
+ ] as const)add(id,label,'craft',0,'屋外',x,y,'courtyard',description,'outside');
+ link('broadDry','smallDry');link('broadDry','cartBay');link('cartBay','back.2');link('cartBay','netMat');
+ link('netMat','avenue.2');link('cartWash','back.2');link('cartWash','cartGarage');
+ link('cartWash','freightWalk');link('freightWalk','freightLow');
+ const roof=places.find(p=>p.id==='N.roof')!;
+ roof.name='職人アパートの屋上・小舟の水遊び場';
+ roof.description='青いトレーに黄色い浮き。屋根からこぼれた一枚の葉っぱが、その横をゆっくり流れている。';
  // A second street entrance makes the residential lanes loops rather than dead ends.
  link('back.1','pawn');link('back.1','bakery');link('back.2','freightLow');link('back.3','theatreDoor');link('back.4','postDoor');link('back.4','postSide');link('back.5','shuttle');
  // The passenger lift exists independently of the goods lift and is usable from day one.

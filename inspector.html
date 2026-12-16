@@ -175,6 +175,14 @@
         ref(x.actorId, c2.actors, "effect.actor");
         ref(x.to, c2.places, "effect.place");
         break;
+      case "convey": {
+        ref(x.objectId, c2.objects, "convey.object");
+        ref(x.from, c2.places, "convey.from");
+        ref(x.to, c2.places, "convey.to");
+        const ends = c2.objects.find((o) => o.id === x.objectId).terminals;
+        requireThat(ends && x.from !== x.to && ends.includes(x.from) && ends.includes(x.to), "\u8A2D\u5099\u306E\u5B9A\u3081\u3089\u308C\u305F\u4E8C\u5730\u70B9\u306E\u9593\u3060\u3051\u3092\u79FB\u52D5\u3067\u304D\u307E\u3059");
+        break;
+      }
       case "transfer":
         ref(x.objectId, c2.objects, "effect.object");
         custody(x.from, c2);
@@ -243,6 +251,7 @@
         return [`actor:${e.actorId}`];
       case "transfer":
         return [`object:${e.objectId}`, ...[e.from, e.to].filter((x) => x.kind === "actor").map((x) => `actor:${x.id}`)];
+      case "convey":
       case "consume":
         return [`object:${e.objectId}`];
       case "fact":
@@ -367,6 +376,12 @@
       str(o.unit, "unit");
       bool(o.portable, "portable");
       bool(o.consumable, "consumable");
+      if (o.terminals) {
+        strings(o.terminals, "terminals");
+        unique(o.terminals, "terminals");
+        o.terminals.forEach((id) => ref(id, c2.places, "terminal"));
+        requireThat(o.terminals.length === 2 && !o.portable && !o.consumable && o.custody.kind === "place" && o.terminals.includes(o.custody.id), "\u8A2D\u5099\u306E\u505C\u8ECA\u4F4D\u7F6E\u304C\u4E0D\u6B63\u3067\u3059");
+      }
     }
     for (const a of c2.agreements) {
       int(a.version, "agreement.version", 1);
@@ -410,7 +425,7 @@
         array(effects, "effects");
         effects.forEach((e) => effect(e, c2));
       }
-      if (a.concurrent) requireThat(!a.movement && !a.recovery && a.resources.every((r) => c2.actors.some((actor2) => r === `presence:${actor2.id}`)) && [...a.onSuccess, ...a.onAbort].every((e) => !["move", "transfer", "consume", "loan"].includes(e.op)), "\u540C\u6642\u4F1A\u8A71\u3067\u7269\u7406\u4F5C\u696D\u3092\u884C\u3048\u307E\u305B\u3093");
+      if (a.concurrent) requireThat(!a.movement && !a.recovery && a.resources.every((r) => c2.actors.some((actor2) => r === `presence:${actor2.id}`)) && [...a.onSuccess, ...a.onAbort].every((e) => !["move", "transfer", "convey", "consume", "loan"].includes(e.op)), "\u540C\u6642\u4F1A\u8A71\u3067\u7269\u7406\u4F5C\u696D\u3092\u884C\u3048\u307E\u305B\u3093");
       requireThat(a.designStatus === "provisional", "\u8A66\u4F5C\u5024\u306E\u51FA\u5178\u3092\u6307\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044");
       str(a.rationale, "rationale");
       str(a.presentationId, "presentationId");
@@ -566,6 +581,8 @@
       requireThat(o.ownerId === c2.objects.find((x) => x.id === id).ownerId, "\u6240\u6709\u8005\u304C\u4E0D\u6B63\u3067\u3059");
       custody(o.custody, c2);
       int(o.quantity, "object.quantity");
+      const terminals = c2.objects.find((x) => x.id === id).terminals;
+      if (terminals) requireThat(o.custody.kind === "place" && terminals.includes(o.custody.id), "\u8A2D\u5099\u304C\u505C\u8ECA\u4F4D\u7F6E\u304B\u3089\u5916\u308C\u3066\u3044\u307E\u3059");
       requireThat(o.quantity === 0 === (o.custody.kind === "consumed"), "\u6570\u91CF\u3068\u6D88\u8CBB\u72B6\u614B\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
       const seen = /* @__PURE__ */ new Set([id]);
       let at2 = o.custody;
@@ -1041,6 +1058,12 @@
             requireThat(!Object.values(s.objects).some((child) => child.custody.kind === "object" && child.custody.id === e.objectId), "\u4E2D\u8EAB\u304C\u5165\u3063\u305F\u5BB9\u5668\u306F\u6D88\u8CBB\u3067\u304D\u307E\u305B\u3093");
             o.quantity -= e.quantity;
             if (o.quantity === 0) o.custody = { kind: "consumed" };
+            break;
+          }
+          case "convey": {
+            const carrier = s.objects[e.objectId];
+            requireThat(carrier.custody.kind === "place" && carrier.custody.id === e.from, "\u8377\u53F0\u304C\u51FA\u767A\u4F4D\u7F6E\u306B\u3042\u308A\u307E\u305B\u3093");
+            carrier.custody = { kind: "place", id: e.to };
             break;
           }
           case "transfer": {

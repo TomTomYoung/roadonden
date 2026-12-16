@@ -71,6 +71,16 @@ export class BlockRenderer {
   this.asset('props.flower',1490,1303,.75);
   this.asset('props.pie-stall',2150,1020);
   this.asset('props.tree',1890,1275,1.4);
+  for(const [x,y] of [[2470,815],[2670,815],[2670,1350],[3150,815],[3370,815]] as const){
+   c.fillStyle='#a18d71';c.fillRect(x-91,y-68,182,102);c.fillStyle='#deceac';c.fillRect(x-87,y-64,174,94);
+   for(let dy=-51;dy<32;dy+=13){c.fillStyle='#d2bd98';c.fillRect(x-83,y+dy,166,2);}
+  }
+  c.fillStyle='#899994';c.fillRect(3260,758,198,90);
+  for(let dx=3272;dx<3455;dx+=26){c.fillStyle='#e9e5c9';c.fillRect(dx,768,15,69);}
+  this.asset('props.tree',2548,1252,1.5);
+  for(const [id,title] of [['broadDry','二本の竿'],['cartBay','台車置き場'],['netMat','木陰の繕い台'],['cartWash','洗い場'],['freightWalk','横断路']] as const){
+   const pt=blockPlaceById.get(id)!;this.label(title,pt.x,pt.y+49,16);
+  }
   this.asset('buildings.courtyard',0,750);
   for(const b of townBuildings){
    const kind=b.id==='A'?'apartment-a':b.id==='M'?'mixed-use':b.id==='B'?'apartment-b':`town-${b.skin}`;
@@ -104,10 +114,12 @@ export class BlockRenderer {
  private line(points:number[][],color:string,width:number){const c=this.ctx;c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x!,y!):c.moveTo(x!,y!));c.stroke();}
  position(id:string,s:WorldState,subtick:number){
   const a=s.actors[id]!,p=blockPlaceById.get(a.locationId)!;
-  const movement=s.actions.find(a=>this.definitions.get(a.definitionId)?.movement&&this.definitions.get(a.definitionId)!.actorIds.includes(id));
+  const movement=s.actions.find(a=>a.phase==='running'&&this.definitions.get(a.definitionId)?.movement&&this.definitions.get(a.definitionId)!.actorIds.includes(id));
   let x=p.x,y=p.y;
   if(movement){const def=this.definitions.get(movement.definitionId)!,q=blockPlaceById.get(def.movement!.to)!;const f=Math.min(1,(movement.elapsedTicks+subtick)/def.durationTicks);x+=(q.x-x)*f;y+=(q.y-y)*f;if(def.actorIds.length>1)x+=(def.actorIds.indexOf(id)-(def.actorIds.length-1)/2)*20;}
   else{const locals=content.actors.filter(a=>s.actors[a.id]!.locationId===p.id&&!s.actions.some(r=>this.definitions.get(r.definitionId)?.movement&&this.definitions.get(r.definitionId)!.actorIds.includes(a.id)));x+=(locals.findIndex(a=>a.id===id)-(locals.length-1)/2)*23;
+   if(p.id==='N.roof')x+=28;
+   if(p.id==='cartWash'&&id===P)y+=20;
    if(p.id==='hopscotch'&&id===P)x=p.x-47;
    if(p.id==='hopscotch'&&id==='C035')x=p.x+4;
    if(p.id==='breadLine'&&!s.facts['queue.released']){
@@ -153,6 +165,70 @@ export class BlockRenderer {
   if(s.facts['hester.coatReady']&&!s.facts['hester.pillowHere'])prop('cushion','hester',-27,-48,.5);
   if(s.facts['celia.curtain'])prop('curtain-closed','celia',-39,-70,.65);
   const time=s.tick+subtick;
+  // Follow only the actual location of each object, even during a saved crossing.
+  const isAt=(key:string,where:string)=>s.objects[key]!.custody.kind==='place'&&s.objects[key]!.custody.id===where;
+  const progress=(id:string)=>{
+   const current=s.actions.find(a=>a.definitionId===id&&a.phase==='running');
+   return current?Math.min(1,(current.elapsedTicks+subtick)/this.definitions.get(id)!.durationTicks):0;
+  };
+  const bay=blockPlaceById.get('cartBay')!;
+  c.strokeStyle='#fff9de';c.lineWidth=4;c.strokeRect(bay.x-68,bay.y-56,136,76);
+  for(const dx of [-54,47])for(const dy of [-49,5]){c.fillStyle='#6c796d';c.fillRect(bay.x+dx,bay.y+dy,10,11);}
+  if(isAt('gameNet','cartBay'))prop('ball-net','cartBay',-23,-15,1.4);
+  prop('drying-rack','broadDry',-53,-29,1.1);prop('drying-rack','broadDry',33,-29,1.1);
+  if(s.facts['net.mat'])prop('thread-mat','netMat',-25,4,1.3);
+  if(isAt('gameNet','netMat'))prop(s.facts['net.mend']?'net-roll':'ball-net','netMat',-5,-10,.65);
+  if(s.facts['net.away'])prop('net-roll','netDry',18,-17,.5);
+  if(isAt('towMotor','cross.2'))prop('motor-cart','cross.2',-58,5,.88);
+  if(isAt('towMotor','cartGarage'))prop('motor-cart','cartGarage',0,-30,.56);
+  if(isAt('washTub','cartWash'))prop('blue-bucket','cartWash',-94,-5,.83);
+  if(s.facts['wash.still']&&!s.facts['wash.found']&&Math.floor(time/6)%2===0)prop('lost-ring','cartWash',-78,-42,.32);
+  if(s.facts['wash.clear']){c.fillStyle='#ffdf69';c.fillRect(3226,761,6,88);}
+  if(s.facts['lane.mark'])prop('stripe-sign','cartWash',68,-28,.64);
+  if(s.facts['lane.far'])prop('stripe-sign','freightWalk',45,6,.68);
+  if(s.facts['haul.signal']){
+   c.fillStyle=s.facts['haul.halt']||s.facts['haul.check']?'#b74337':s.facts['lane.closed']?'#326da4':'#eee4b9';
+   c.fillRect(3290,767,18,13);
+  }
+  const cart=s.objects.cartBody!.custody;
+  if(cart.kind!=='consumed'){
+   const {x,y}=cart.kind==='actor'?this.position(cart.id,s,subtick):blockPlaceById.get(cart.id)!;
+   const dx=x+(cart.kind==='actor'?14:-44);
+   this.asset('props.striped-cart',dx,y-32,.75);
+   if(s.objects.paintBox!.custody.kind==='object'&&s.objects.paintBox!.custody.id==='cartBody')this.asset('props.cargo',dx+20,y-46,.52);
+  }
+  const lower=blockPlaceById.get('freightLow')!,upper=blockPlaceById.get('freightHigh')!;
+  let height=isAt('freightCab','freightHigh')?1:0;
+  height+=progress('lift.raise')+progress('lift.paperUp')-progress('lift.normal')-progress('lift.paperEnd');
+  const platform=lower.y+(upper.y-lower.y)*height;
+  this.asset('props.freight-car',lower.x-56,platform-86,.67);
+  for(const [objectId,sprite] of [['paintBox','cargo'],['paperRoll','bedding-folded']] as const){
+   const item=s.objects[objectId]!.custody;
+   if(item.kind==='object'&&item.id==='freightCab')this.asset('props.'+sprite,lower.x-45,platform-76,.46);
+   if(isAt(objectId,'freightHigh'))prop(sprite,'freightHigh',objectId==='paintBox'?21:42,-36,.38);
+  }
+  if(isAt('wetBoots','washBoots'))prop('green-boots','washBoots',20,3,.58);
+  if(isAt('wetBoots','shoe'))prop('green-boots','shoe',60,4,.47);
+  const roof=blockPlaceById.get('N.roof')!;
+  this.asset('props.pond-tray',roof.x-143,roof.y-66,1.62);
+  if(isAt('blueSkiff','modelBoat'))prop('blue-skiff','modelBoat',13,-22,.6);
+  if(isAt('blueSkiff','N.roof'))prop('blue-skiff','N.roof',68,-16,.63);
+  const fromLeft=s.facts['boat.set.launch'],moved=s.facts['boat.set.buoy'];
+  const destX=roof.x-(moved?97:32),destY=roof.y+(moved?6:-23);
+  c.fillStyle='#935f28';c.fillRect(destX-2,destY-3,13,10);c.fillStyle='#ffe264';c.fillRect(destX,destY-4,9,8);
+  if(s.facts['boat.leaf']){
+   const arc=time/13;
+   this.asset('props.wet-leaf',roof.x-81+Math.round(Math.cos(arc)*49),roof.y-16+Math.round(Math.sin(arc)*18),.25);
+  }
+  const race=progress('boat.again'),sailing=progress('boat.arrived');
+  if(isAt('paperBoat','N.roof')||race){
+   const f=race|| (s.facts['boat.arrived']?1:sailing);
+   const missed=!s.facts['boat.sailing']&&!fromLeft&&!moved?Math.sin(progress('boat.retry')*Math.PI):0;
+   const x=(roof.x-(fromLeft?111:47))*(1-f)+destX*f-17+12*missed;
+   const y=(roof.y+5)*(1-f)+destY*f-25-Math.sin(f*Math.PI)*13-15*missed;
+   this.asset('props.red-sail',Math.round(x),Math.round(y),.39);
+  }
+
   if(!s.facts['queue.released']){
    c.strokeStyle='#fff3c9';c.lineWidth=3;
    for(const x of [1630,1670]){c.beginPath();c.ellipse(x,1122,15,7,0,0,Math.PI*2);c.stroke();}
@@ -174,6 +250,9 @@ export class BlockRenderer {
    if(id==='priceCard'&&obj.custody.kind==='place'&&obj.custody.id==='bakery')continue;
    if(id==='privacyCloth'&&s.facts['cloth.mounted'])continue;
    const asset=objectArt(id,s);
+   if(asset&&obj.custody.kind==='place'&&obj.custody.id==='broadDry'){
+    prop(asset,'broadDry',id==='beddingA'?-46:40,-40,.65);continue;
+   }
    if(asset&&obj.custody.kind==='place'&&marketOffsets[id]){
     prop(asset,obj.custody.id,...marketOffsets[id]);continue;
    }

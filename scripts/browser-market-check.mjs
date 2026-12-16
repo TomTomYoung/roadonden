@@ -62,7 +62,7 @@ try{
  await page.click('#help');await pick();await advance('queue.showStub','breadLine');
  await walk();await page.waitForFunction(()=>document.querySelector('#guide-title').textContent.includes('完了'));
  await page.screenshot({path:'test-results/market-hop.png'});
- const save=await exportGame();assert.equal(save.contentVersion,'town-0.9.0');
+ const save=await exportGame();assert.equal(save.contentVersion,'town-0.10.0');
  assert.ok(save.state.completions.C035);assert.ok(!save.state.completions.C029);assert.equal(save.state.objects.lineStub.custody.id,'C035');
  assert.equal(save.state.actors.C035.locationId,'hopscotch');assert.ok(!save.state.facts['bread.baked']);
  assert.deepEqual(errors,[]);

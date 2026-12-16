@@ -34,6 +34,7 @@ export type Condition =
   | { op: 'reserved'; resourceId: string };
 export type Effect =
   | { op: 'move'; actorId: string; to: string }
+  | { op: 'convey'; objectId:string; from:string; to:string }
   | { op: 'transfer'; objectId: string; from: Custody; to: Custody }
   | { op: 'consume'; objectId: string; quantity: number; unit: string }
   | { op: 'fact'; propositionId: string; value: Value }
@@ -68,7 +69,7 @@ export interface Content {
   places: { id: string; name: string; x: number; y: number; links: string[] }[];
   propositions: { id: string; description: string; initialValue: Value; derived?: Condition }[];
   actors: ResidentDefinition[];
-  objects: { id: string; name: string; ownerId: string; custody: Custody; quantity: number; unit: string; portable: boolean; consumable: boolean }[];
+  objects: { id: string; name: string; ownerId: string; custody: Custody; quantity: number; unit: string; portable: boolean; consumable: boolean; terminals?:[string,string] }[];
   resources: string[]; services: string[];
   clues: { id: string; locationId: string; propositionId: string; visible: Condition; description: string; automatic?: boolean; observerIds?: string[] }[];
   loans?: { id: string; objectId: string; lenderId: string; borrowerId: string; returnLocationId: string; policy: string; initiallyBorrowed?: boolean }[];

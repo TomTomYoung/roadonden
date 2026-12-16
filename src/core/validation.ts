@@ -64,6 +64,11 @@ function effect(x: unknown, c: Content) {
   record(x, 'effect');
   switch (x.op) {
     case 'move': ref(x.actorId, c.actors, 'effect.actor'); ref(x.to, c.places, 'effect.place'); break;
+    case 'convey': {
+      ref(x.objectId,c.objects,'convey.object');ref(x.from,c.places,'convey.from');ref(x.to,c.places,'convey.to');
+      const ends=c.objects.find(o=>o.id===x.objectId)!.terminals;
+      requireThat(ends && x.from!==x.to && ends.includes(x.from as string) && ends.includes(x.to as string),'設備の定められた二地点の間だけを移動できます');break;
+    }
     case 'transfer': ref(x.objectId, c.objects, 'effect.object'); custody(x.from, c); custody(x.to, c); requireThat((x.to as Custody).kind !== 'consumed', '消費にはconsumeを使ってください'); break;
     case 'consume': {
       ref(x.objectId, c.objects, 'effect.object'); int(x.quantity, 'quantity', 1); str(x.unit, 'unit');
@@ -85,6 +90,7 @@ export function effectResources(e: ActionEffect): string[] {
   switch (e.op) {
     case 'move': return [`actor:${e.actorId}`];
     case 'transfer': return [`object:${e.objectId}`, ...[e.from, e.to].filter(x => x.kind === 'actor').map(x => `actor:${(x as { id: string }).id}`)];
+    case 'convey':
     case 'consume': return [`object:${e.objectId}`];
     case 'fact': return [`fact:${e.propositionId}`];
     case 'service': return [`service:${e.serviceId}`];
@@ -146,7 +152,12 @@ export function validateContent(input: unknown): asserts input is Content {
     if (a.completionObservation) guard(a.completionObservation,c);
     record(a.postGoalContract, 'postGoalContract'); int(a.postGoalContract.version, 'postGoalContract.version', 1); strings(a.postGoalContract.serviceIds, 'postGoalContract.serviceIds'); a.postGoalContract.serviceIds.forEach(id => requireThat(c.services.includes(id), '未定義の達成後サービス'));
   }
-  for (const o of c.objects) { str(o.name, 'object.name'); ref(o.ownerId, c.actors, 'object.owner'); custody(o.custody, c); int(o.quantity, 'quantity'); str(o.unit, 'unit'); bool(o.portable, 'portable'); bool(o.consumable, 'consumable'); }
+  for (const o of c.objects) { str(o.name, 'object.name'); ref(o.ownerId, c.actors, 'object.owner'); custody(o.custody, c); int(o.quantity, 'quantity'); str(o.unit, 'unit'); bool(o.portable, 'portable'); bool(o.consumable, 'consumable');
+    if(o.terminals){
+      strings(o.terminals,'terminals');unique(o.terminals,'terminals');o.terminals.forEach(id=>ref(id,c.places,'terminal'));
+      requireThat(o.terminals.length===2&&!o.portable&&!o.consumable&&o.custody.kind==='place'&&o.terminals.includes(o.custody.id),'設備の停車位置が不正です');
+    }
+  }
   for (const a of c.agreements) { int(a.version, 'agreement.version', 1); ref(a.proposerId, c.actors, 'proposer'); strings(a.participantIds, 'participants'); unique(a.participantIds, 'participants'); a.participantIds.forEach(id => ref(id, c.actors, 'participant')); requireThat(a.participantIds.includes(a.proposerId), '提案者は参加者である必要があります'); str(a.terms, 'terms'); }
   for (const clue of c.clues) { ref(clue.locationId, c.places, 'clue.place'); ref(clue.propositionId, c.propositions, 'clue.proposition'); str(clue.description, 'clue.description'); guard(clue.visible, c); if (clue.observerIds) clue.observerIds.forEach(id => ref(id, c.actors, 'clue.observer')); }
   if (c.loans) { array(c.loans, 'loans'); unique(c.loans.map(l => l.id), 'loans'); for (const l of c.loans) { ref(l.objectId, c.objects, 'loan.object'); ref(l.lenderId, c.actors, 'loan.lender'); ref(l.borrowerId, c.actors, 'loan.borrower'); ref(l.returnLocationId, c.places, 'loan.return'); str(l.policy, 'loan.policy'); requireThat(c.objects.find(o => o.id === l.objectId)!.ownerId === l.lenderId, '貸主と所有者が一致しません'); } }
@@ -157,7 +168,7 @@ export function validateContent(input: unknown): asserts input is Content {
     for (const effects of [a.onSuccess, a.onAbort]) { array(effects, 'effects'); effects.forEach(e => effect(e, c)); }
     // Conversation may hold someone's presence while leaving their hands/work available.
     // Movement holds the same resource, so an NPC cannot walk away mid-utterance.
-    if (a.concurrent) requireThat(!a.movement && !a.recovery && a.resources.every(r => c.actors.some(actor => r === `presence:${actor.id}`)) && [...a.onSuccess,...a.onAbort].every(e => !['move','transfer','consume','loan'].includes(e.op)), '同時会話で物理作業を行えません');
+    if (a.concurrent) requireThat(!a.movement && !a.recovery && a.resources.every(r => c.actors.some(actor => r === `presence:${actor.id}`)) && [...a.onSuccess,...a.onAbort].every(e => !['move','transfer','convey','consume','loan'].includes(e.op)), '同時会話で物理作業を行えません');
     requireThat(a.designStatus === 'provisional', '試作値の出典を指定してください'); str(a.rationale, 'rationale'); str(a.presentationId, 'presentationId');
     if (a.recovery !== null) { record(a.recovery, 'recovery'); int(a.recovery.durationTicks, 'recovery.durationTicks', 1); strings(a.recovery.retainResources, 'retainResources'); array(a.recovery.onSuccess, 'recovery.effects'); a.recovery.onSuccess.forEach(e => effect(e, c)); a.recovery.retainResources.forEach(r => requireThat(actionResources(a).includes(r), '未確保の資源を復旧時に保持できません')); }
     if (a.movement !== null) { record(a.movement, 'movement'); ref(a.movement.actorId, c.actors, 'movement.actor'); requireThat(a.actorIds.includes(a.movement.actorId), '移動者が実行者に含まれていません'); ref(a.movement.from, c.places, 'movement.from'); ref(a.movement.to, c.places, 'movement.to'); requireThat(c.places.find(p => p.id === a.movement!.from)!.links.includes(a.movement.to), '移動経路が接続されていません'); requireThat(a.actorIds.every(id => a.onSuccess.some(e => e.op === 'move' && e.actorId === id && e.to === a.movement!.to)), '同行者全員の移動終了効果が必要です'); }
@@ -223,6 +234,8 @@ export function validateState(input: unknown, c: Content): asserts input is Worl
   }
   for (const [id, o] of Object.entries(s.objects)) {
     record(o, 'object'); requireThat(o.ownerId === c.objects.find(x => x.id === id)!.ownerId, '所有者が不正です'); custody(o.custody, c); int(o.quantity, 'object.quantity');
+    const terminals=c.objects.find(x=>x.id===id)!.terminals;
+    if(terminals)requireThat(o.custody.kind==='place'&&terminals.includes(o.custody.id),'設備が停車位置から外れています');
     requireThat((o.quantity === 0) === (o.custody.kind === 'consumed'), '数量と消費状態が一致しません');
     const seen = new Set([id]); let at = o.custody;
     while (at.kind === 'object') { requireThat(!seen.has(at.id), '物の収納先が循環しています'); seen.add(at.id); const parent = s.objects[at.id]; requireThat(parent && parent.custody.kind !== 'consumed', '収納先が消費済みです'); at = parent.custody; }
