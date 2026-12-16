@@ -187,49 +187,49 @@ export const residentPlacements = [
     "name": "ウィニー ミル",
     "initialLocation": "mill",
     "destination": "mill",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C028",
     "name": "トム サック",
-    "initialLocation": "bakeryShelf",
+    "initialLocation": "drip",
     "destination": "bakeryShelf",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C029",
     "name": "ヘイゼル ライン",
-    "initialLocation": "avenue.1",
-    "destination": "bakery",
-    "implemented": false
+    "initialLocation": "breadLine",
+    "destination": "martha",
+    "implemented": true
   },
   {
     "id": "C030",
     "name": "ジュード パイ",
-    "initialLocation": "kitchen",
-    "destination": "breadTable",
-    "implemented": false
+    "initialLocation": "pieStand",
+    "destination": "pieStand",
+    "implemented": true
   },
   {
     "id": "C031",
     "name": "ファニー サイン",
-    "initialLocation": "notice",
+    "initialLocation": "avenue.1",
     "destination": "avenue.1",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C032",
     "name": "ヴィクター ケグ",
     "initialLocation": "drinks",
-    "destination": "drinks",
-    "implemented": false
+    "destination": "barrels",
+    "implemented": true
   },
   {
     "id": "C033",
     "name": "グレース フープ",
     "initialLocation": "barrels",
     "destination": "barrels",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C034",
@@ -241,16 +241,16 @@ export const residentPlacements = [
   {
     "id": "C035",
     "name": "ジャック ライン",
-    "initialLocation": "laundry",
-    "destination": "laundry",
-    "implemented": false
+    "initialLocation": "breadLine",
+    "destination": "hopscotch",
+    "implemented": true
   },
   {
     "id": "C036",
     "name": "ニーナ コイン",
-    "initialLocation": "accounts",
-    "destination": "accounts",
-    "implemented": false
+    "initialLocation": "marketBench",
+    "destination": "marketBench",
+    "implemented": true
   },
   {
     "id": "C037",
@@ -333,8 +333,8 @@ export const residentPlacements = [
     "id": "C048",
     "name": "マルサ グレイン",
     "initialLocation": "grain",
-    "destination": "grain",
-    "implemented": false
+    "destination": "mill",
+    "implemented": true
   },
   {
     "id": "C049",

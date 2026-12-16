@@ -1,5 +1,5 @@
 {
-  "version": "town-pixel-0.8.0",
+  "version": "town-pixel-0.9.0",
   "notes": "Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.",
   "assets": [
     {
@@ -3624,6 +3624,186 @@
       "pixelHeight": 16,
       "pixelScale": 4,
       "usage": "ドット絵の小道具: drying-rack",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.ticket-seven",
+      "file": "props/ticket-seven.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 ticket-seven",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.price-card",
+      "file": "props/price-card.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 price-card",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.pie-stall",
+      "file": "props/pie-stall.svg",
+      "width": 128,
+      "height": 100,
+      "pixelWidth": 32,
+      "pixelHeight": 25,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 pie-stall",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.apple-pie",
+      "file": "props/apple-pie.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 apple-pie",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.plum-pie",
+      "file": "props/plum-pie.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 plum-pie",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.green-keg",
+      "file": "props/green-keg.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 green-keg",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.red-keg",
+      "file": "props/red-keg.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 red-keg",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.low-scale",
+      "file": "props/low-scale.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 low-scale",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.even-scale",
+      "file": "props/even-scale.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 even-scale",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.yellow-cover",
+      "file": "props/yellow-cover.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 yellow-cover",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.market-seat",
+      "file": "props/market-seat.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 market-seat",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.hopscotch",
+      "file": "props/hopscotch.svg",
+      "width": 64,
+      "height": 64,
+      "pixelWidth": 16,
+      "pixelHeight": 16,
+      "pixelScale": 4,
+      "usage": "市場通りの小道具 hopscotch",
       "states": [
         "static"
       ],

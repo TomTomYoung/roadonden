@@ -80,6 +80,17 @@ export function extendTown(places:BlockPlace[],names:Record<string,string>){
  add('bakeYard','パン屋裏・排気口と物干し',districts[1]!.id,0,'屋外',1780,830,'courtyard','パン屋の排気口に寝具が寄っている。洗濯屋とパン屋が同じ場所で空気の通りを確かめられる。','outside');
  add('smallDry','パン屋裏・小分けの物干し',districts[1]!.id,0,'屋外',2020,830,'courtyard','排気と人の通路を避けた小さな物干し。一束ずつ掛け、乾きを確かめて取り込む。','outside');
  link('bakeYard','back.1');link('bakeYard','smallDry');link('bakeYard','bakery');
+ // The queue and the ticket counter are separate. A child in line cannot hear the counter.
+ for(const [id,label,x,y,description] of [
+  ['breadLine','パンの列',1650,1120,'石畳に白い輪が二つ。列の先にパン屋、横道の向こうに石けり場が見える。'],
+  ['hopscotch','石けり広場',1460,1350,'石けりの最後の丸だけ、靴底で何度も消されている。'],
+  ['marketBench','市場のベンチ',1830,1380,'菩提樹の下の長椅子。腰を下ろすと、パン屋の値札がちょうど目の高さにくる。'],
+  ['pieStand','赤い屋根のパイ屋台',2250,1120,'赤い縞の屋根。車輪の跡が一歩分ずつ、石畳の上を行ったり来たりしている。'],
+  ['drip','粉袋の荷受け場',2270,830,'軒の継ぎ目から水が落ちる。飲料店の裏口を抜けると、パン屋の受取棚が近い。'],
+ ] as const)add(id,label,'market',0,'屋外',x,y,'courtyard',description,'outside');
+ link('avenue.1','breadLine');link('breadLine','back.1');link('breadLine','hopscotch');
+ link('breadLine','marketBench');link('avenue.1','marketBench');link('avenue.1','pieStand');
+ link('drip','back.1');link('drip','drinks');link('drip','pieStand');
  // A second street entrance makes the residential lanes loops rather than dead ends.
  link('back.1','pawn');link('back.1','bakery');link('back.2','freightLow');link('back.3','theatreDoor');link('back.4','postDoor');link('back.4','postSide');link('back.5','shuttle');
  // The passenger lift exists independently of the goods lift and is usable from day one.

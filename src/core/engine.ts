@@ -11,8 +11,14 @@ function freeze<T>(value: T): T {
 // at their boundary, but never mutate an existing event or command. Keep the
 // arrays independent so later events cannot change earlier guard results.
 function checkpoint(s: WorldState): WorldState {
-  const { events, commandLog, ...live } = s;
-  return { ...clone(live), events: events.slice(), commandLog: commandLog.slice() };
+  // Beliefs and completions are replaced wholesale, never edited in place.
+  // Copy the mutable maps, keeping their immutable evidence just like history.
+  const actors: WorldState['actors'] = {};
+  for (const [id, a] of Object.entries(s.actors)) {
+    actors[id] = {...a, beliefs:{...a.beliefs}, offered:{...a.offered}, accepted:{...a.accepted}, retryAt:{...a.retryAt}};
+  }
+  const {events, commandLog, actors: _actors, completions, ...live} = s;
+  return {...clone(live), actors, completions:{...completions}, events:events.slice(), commandLog:commandLog.slice()};
 }
 
 type Rules = Content['actors'][number]['rules'];
@@ -274,13 +280,23 @@ export class Simulation {
     let remaining = due.filter(a => this.state.actions.includes(a));
     while (remaining.length > 0) {
       let removed = false;
+      // All unfinished actions see the same set of simultaneous effects.
+      // A finishing action must exclude its own effects. Rebuild after any abort.
+      let shared: WorldState | undefined;
       for (const a of [...this.state.actions]) {
-        const projected = checkpoint(this.state);
+        if (a.phase !== 'running') continue;
+        const finishing = remaining.includes(a);
         try {
-          for (const other of remaining) if (other.id !== a.id) {
-            const d = this.definition(other.definitionId); this.physical(projected, other.phase === 'running' ? d.onSuccess : d.recovery!.onSuccess);
+          let projected = finishing ? undefined : shared;
+          if (!projected) {
+            projected = checkpoint(this.state);
+            for (const other of remaining) if (other.id !== a.id) {
+              const d = this.definition(other.definitionId);
+              this.physical(projected, other.phase === 'running' ? d.onSuccess : d.recovery!.onSuccess);
+            }
+            if (!finishing) shared = projected;
           }
-          if (a.phase === 'running' && !check(this.definition(a.definitionId).maintainGuard, projected)) {
+          if (!check(this.definition(a.definitionId).maintainGuard, projected)) {
             this.abort(a, '同じ更新内に持続条件が失われる'); remaining = remaining.filter(x => x.id !== a.id); removed = true; break;
           }
         } catch { /* The owning transaction below reports an invalid effect; it is not committed. */ }
