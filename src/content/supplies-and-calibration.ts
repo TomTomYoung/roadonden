@@ -4,7 +4,7 @@ type Tools=typeof chapterTools;
 export const GILES='C026',ELSIE='C034',LENA='C057';
 export function registerSupplies({person,object,c,place}:Pick<Tools,'person'|'object'|'c'|'actor'|'place'>){
  person(GILES,'ジャイルズ クラスト','bakery','食べられる初釜を焼き、客が受け取って食べたことを確かめる','焼け跡を粉の配合のせいだと思っている',['bread.flourWorry']);
- person(ELSIE,'エルシー リネン','bakeYard','洗った寝具を乾かして畳み、今日の洗濯を終える','排気口へ寝具を寄せて干し直している',['elsie.warmth','cloth.policy']);
+ person(ELSIE,'エルシー リネン','bakeYard','洗った寝具を乾かして畳み、今日の洗濯を終える','排気口へ寝具を寄せて干し直している',['elsie.warmth','cloth.policy','cover.policy']);
  person(LENA,'レナ メジャー','instruments','指定された基準で三つの計器を確認し、返却棚へ分けて試験を終える','三つの時計を互いの基準として合わせ直している',['lena.loop','pad.policy','gauge.policy']);
  for(const [id,name,who,where]of [
   ['beddingA','洗った寝具の一束目',ELSIE,'bakeYard'],['beddingB','洗った寝具の二束目',ELSIE,'bakeYard'],['privacyCloth','貸出用の乾いた目隠し布',ELSIE,'dryCloth'],['coverCloth','貸出用の乾いた覆い布',ELSIE,'dryCloth'],
@@ -18,6 +18,7 @@ export function registerSupplies({person,object,c,place}:Pick<Tools,'person'|'ob
  for(const id of ['breadSample','breadStock'])c.objects.find(o=>o.id===id)!.unit='切れ';
  c.objects.find(o=>o.id==='firstFlour')!.unit='釜分';
  for(const [id,objectId,lenderId,returnLocationId,policy]of [
+  ['cover','coverCloth',ELSIE,'dryCloth','粉袋を運ぶための乾いた覆い布。使ったあとは畳んで予備布の棚へ。'],
   ['privacy','privacyCloth',ELSIE,'dryCloth','目隠しに使う乾いた予備布。使用者の了承を得て設置し、畳んで地上の返却口へ。'],
   ['padding','vibrationPads',LENA,'finished','双方が了承した試奏で確かめる。演奏を止めて取り外し、計器とは別の貸出棚へ。'],
   ['ovenGauge','ovenGauge',LENA,'finished','窯の固定目盛と取付穴を照合する確認具。使用後は貸出棚へ。']
@@ -79,15 +80,16 @@ export function installSupplies(t:Tools){
 
  // These are ordinary loans, available independently of the lenders' unfinished work.
  for(const [key,pid,who,obj,shelf,description,request]of [
+  ['cover','cover.policy',ELSIE,'coverCloth','dryCloth','粉袋には黄色の乾いた覆い布を。パン屋の受取棚で外して、この棚へ返してね。','トムの粉袋用に覆い布を借りる'],
   ['privacy','cloth.policy',ELSIE,'privacyCloth','dryCloth','目隠し用の乾いた予備布は寝具と別。使用者の了承を得て掛け、畳んで地上の返却口へ戻せる。','アイリス用に乾いた予備布を借りる'],
   ['padding','pad.policy',LENA,'vibrationPads','finished','当て物は計器と別の通常貸出。双方の了承のもとで試し、演奏終了後に取り外して貸出棚へ返せる。','ローズ用に防振の当て物を借りる'],
   ['ovenGauge','gauge.policy',LENA,'ovenGauge','finished','固定目盛と取付穴を比べる確認具は通常貸出。時計の比較作業が終わるのを待たず使い、貸出棚へ返せる。','パン屋用に目盛の確認具を借りる']
  ] as const){
-  prop(pid,description,true);clue(pid,shelf,[P]);talk(`talk.loan.${key}`,who,`${key==='privacy'?'予備布':key==='padding'?'当て物':'確認具'}の貸出と返却先を聞く`,[pid],`「${description}」`);
+  prop(pid,description,true);clue(pid,shelf,[P]);talk(`talk.loan.${key}`,who,`${key==='cover'?'覆い布':key==='privacy'?'予備布':key==='padding'?'当て物':'確認具'}の貸出と返却先を聞く`,[pid],`「${description}」`);
   propose(`loan.${key}`,request,[who],{who},description,knows(P,pid));
   const finished=fact(who===ELSIE?'elsie.finished':'lena.finished');
-  interaction(`borrow.${key}`,`貸出台帳に記し、${c.objects.find(o=>o.id===obj)!.name}を預かる`,{location:shelf},all(knows(P,pid),any(agreement(`loan.${key}`,[P,who]),finished),held(obj,place(shelf)),not({op:'loan',loanId:key,status:'borrowed'})),[transfer(obj,place(shelf),actor(P)),{op:'loan',loanId:key,status:'borrowed'}],description);
-  interaction(`return.${key}`,`${c.objects.find(o=>o.id===obj)!.name}を返却口へ戻す`,{location:shelf},all(held(obj,actor(P)),{op:'loan',loanId:key,status:'borrowed'}),[transfer(obj,actor(P),place(shelf)),{op:'loan',loanId:key,status:'returned'}],'現物を返し、返却を記録した。終えた仕事を貸主にやり直してもらう必要はない。');
+  interaction(`borrow.${key}`,`貸出台帳に記し、${c.objects.find(o=>o.id===obj)!.name}を預かる`,{location:shelf},all(...(key==='cover'?[fact('tom.delivered',false),...['tom.single','tom.shortcut'].map(agreementId=>not({op:'offered',actorId:'C028',agreementId,version:1}))]:[]),knows(P,pid),any(agreement(`loan.${key}`,[P,who]),finished),held(obj,place(shelf)),not({op:'loan',loanId:key,status:'borrowed'})),[transfer(obj,place(shelf),actor(P)),{op:'loan',loanId:key,status:'borrowed'}],description);
+  interaction(`return.${key}`,`${c.objects.find(o=>o.id===obj)!.name}を返却口へ戻す`,{location:shelf},all(...(key==='cover'?[not({op:'offered',actorId:'C028',agreementId:'tom.cover',version:1})]:[]),held(obj,actor(P)),{op:'loan',loanId:key,status:'borrowed'}),[transfer(obj,actor(P),place(shelf)),{op:'loan',loanId:key,status:'returned'}],'現物を返し、返却を記録した。終えた仕事を貸主にやり直してもらう必要はない。');
  }
 
  // Giles keeps the first flour batch. A successful oven and an actual eater are separate.

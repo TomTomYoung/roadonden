@@ -1,3 +1,5 @@
+import {townSlots} from '../storage/town-slots.ts';
+import {marketWalks,ticketGuide} from './market-guide.ts';
 import { dinnerGuide, searchKey } from './guide.ts';
 import { assets } from './assets.ts';
 import { Simulation } from '../core/engine.ts';
@@ -16,12 +18,24 @@ const $ = <T extends HTMLElement>(id:string) => document.getElementById(id) as T
 const canvas=$<HTMLCanvasElement>('town'),renderer=new BlockRenderer(canvas);
 const modal=$<HTMLDialogElement>('modal'),body=$('modal-body');
 const sim=new Simulation(content),clock=new FixedClock();
-const saves=new Saves({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},'roadonden:town:v8:');
-let guiding=false;
+const saves=new Saves(townSlots({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)}),'roadonden:town:v9:');
+let guiding=false,marketGuide=false;
+const currentGuide=()=>marketGuide?ticketGuide(state):dinnerGuide(state);
 let state=sim.snapshot(),paused=false,fast=false,path:string[]=[],lastFrame=performance.now(),lastTickTime=lastFrame,seenEvent=0,toastTimer=0,uiSignature='';
 const definitions=new Map(content.actions.map(a=>[a.id,a]));
 const places=new Map(content.places.map(p=>[p.id,p]));
-const completionWords:Record<string,string>={C026:'「初釜を食べてもらえた。残りも受取棚からどうぞ。確認具は使い終わった場所に戻してあります」',C034:'「二束とも乾いて畳めたわ。予備布の貸出と返却は、地上の棚を使ってね」',C057:'「指定の時計で確かめた結果を、計器ごとに残しました。通常の貸出品は別の棚にあります」',C018:'アルフは勤務を引き継ぎ、自分の寝床で静かに眠っている。',C019:'「一巡して帳面に記しました。この道順で、いつもの夜回りを続けます」',C022:'「自分で歩いた目印を図へ足したよ。掲示と当番用の写しを使ってね」',C023:'「一曲を通せたし、隣の休息も確かめられた。今は練習を休む時間よ」',C024:'ノアは掛け直した時計の音を聞きながら、落ち着いて休んでいる。',C044:'「希望の待合まで付き添って戻れました。普段の乗り降りにも使えますよ」',C012:'「二棟の札を本人の住所と照合できた。確認札はそれぞれの廊下に残したよ」',C016:'「本人が自分で開けて通れた。これなら普段の入館でも使えるね」',C090:'「自分の担当を仕分けて送り出せたわ。いつもの受渡し確認に戻りますね」',C013:'「便りを読めたわ。返事に添える刺繍を縫っているところよ」',C014:'「道具も梯子も返せた。返却棚はこれからも使えるよ」',C015:'「落ち着いて着替えて、やっと外へ出られたわ」',C017:'ヘスターは静かに眠っている。戻った品はベッド脇へ置ける。',C020:'フィンは安定して眠っている。ビーがそばで見守っている。',C021:'「眠りが落ち着いたので、私も温かい茶を飲んで休めたわ」',C075:'「舞台の代わりも、持ち主への返却先も整った。借用品は返却棚から運べるよ」',C084:'「内側まで確かめて直せた。黙って帰らず、自分で謝れてよかった」',C009:'「自分の椅子は落ち着くね。鍵があとから戻ったら、玄関の受取口で大丈夫だよ」',C010:'「帰宅が確かめられたので、私も休めます。予備鍵は301号室の返却口へ」',C011:'「受取箱と記録を残しておいてよかった。母とゆっくり話せたわ」',C025:'「顔を見て茶を飲めて、うれしいわ。私たちはここで少し休みますね」',C001:'「三人の話が聞けてよかった。返すものは、いつもの棚でも受け取れるわ」',C002:'「ようやく家族と食べられたよ」',C003:'「紙人形のお話、二人とも聞いてくれた！」',C004:'「追わずに待てばよかったんだね。共用囲いで落ち着いたよ」',C005:'「包みも届いたし、今日の店じまいはおしまい。棚の受渡し口はそのままよ」',C006:'「返して、ちゃんと話せた。磨いているだけでは伝わらなかったね」',C007:'「落ち着いて食べられたわ。ありがとう」',C008:'「これで踊りの練習ができる。返却箱はいつでも使ってね」',C045:'「荷も下りた。機構は空けたし、次の人にも合図が見える」',C054:'「台は安定している。補助具も片付いたよ」',C064:'「見本と違っていても、僕の話は伝わるんだね」'};
+const completionWords:Record<string,string>={
+ C027:'「聞こえる？　さっきまでの、袋を突き返す音よりずっといい音でしょう」',
+ C028:'「両手が空くと、歩くときってこんなに腕を振るもんだったかね」',
+ C029:'「父は端っこが好きでね。私のぶん、残してくれるかしら」',
+ C030:'「売れた場所に、車輪の跡が二本。明日もここだ」',
+ C031:'「今日の札には日付も書いたわ。画鋲がかぶらないよう、少し内側にね」',
+ C032:'「二つ返したよ。今度は蓋を数えずに済んだ」',
+ C033:'「修理待ちが一つ。帳面の空欄は、もう一つもないわ」',
+ C035:'「七のところ、線を一本足したよ。母さんが書くのとおんなじ！」',
+ C036:'「最後の一口、一番かたいところだった。いい音、聞こえた？」',
+ C048:'「一袋、十キロ。受領票は、今度こそ結び目ひとつの袋にしまうよ」',
+ C026:'「初釜を食べてもらえた。残りも受取棚からどうぞ。確認具は使い終わった場所に戻してあります」',C034:'「二束とも乾いて畳めたわ。予備布の貸出と返却は、地上の棚を使ってね」',C057:'「指定の時計で確かめた結果を、計器ごとに残しました。通常の貸出品は別の棚にあります」',C018:'アルフは勤務を引き継ぎ、自分の寝床で静かに眠っている。',C019:'「一巡して帳面に記しました。この道順で、いつもの夜回りを続けます」',C022:'「自分で歩いた目印を図へ足したよ。掲示と当番用の写しを使ってね」',C023:'「一曲を通せたし、隣の休息も確かめられた。今は練習を休む時間よ」',C024:'ノアは掛け直した時計の音を聞きながら、落ち着いて休んでいる。',C044:'「希望の待合まで付き添って戻れました。普段の乗り降りにも使えますよ」',C012:'「二棟の札を本人の住所と照合できた。確認札はそれぞれの廊下に残したよ」',C016:'「本人が自分で開けて通れた。これなら普段の入館でも使えるね」',C090:'「自分の担当を仕分けて送り出せたわ。いつもの受渡し確認に戻りますね」',C013:'「便りを読めたわ。返事に添える刺繍を縫っているところよ」',C014:'「道具も梯子も返せた。返却棚はこれからも使えるよ」',C015:'「落ち着いて着替えて、やっと外へ出られたわ」',C017:'ヘスターは静かに眠っている。戻った品はベッド脇へ置ける。',C020:'フィンは安定して眠っている。ビーがそばで見守っている。',C021:'「眠りが落ち着いたので、私も温かい茶を飲んで休めたわ」',C075:'「舞台の代わりも、持ち主への返却先も整った。借用品は返却棚から運べるよ」',C084:'「内側まで確かめて直せた。黙って帰らず、自分で謝れてよかった」',C009:'「自分の椅子は落ち着くね。鍵があとから戻ったら、玄関の受取口で大丈夫だよ」',C010:'「帰宅が確かめられたので、私も休めます。予備鍵は301号室の返却口へ」',C011:'「受取箱と記録を残しておいてよかった。母とゆっくり話せたわ」',C025:'「顔を見て茶を飲めて、うれしいわ。私たちはここで少し休みますね」',C001:'「三人の話が聞けてよかった。返すものは、いつもの棚でも受け取れるわ」',C002:'「ようやく家族と食べられたよ」',C003:'「紙人形のお話、二人とも聞いてくれた！」',C004:'「追わずに待てばよかったんだね。共用囲いで落ち着いたよ」',C005:'「包みも届いたし、今日の店じまいはおしまい。棚の受渡し口はそのままよ」',C006:'「返して、ちゃんと話せた。磨いているだけでは伝わらなかったね」',C007:'「落ち着いて食べられたわ。ありがとう」',C008:'「これで踊りの練習ができる。返却箱はいつでも使ってね」',C045:'「荷も下りた。機構は空けたし、次の人にも合図が見える」',C054:'「台は安定している。補助具も片付いたよ」',C064:'「見本と違っていても、僕の話は伝わるんだね」'};
 function toast(text:string,error=false){const el=$('toast');(modal.open?modal:document.body).append(el);el.textContent=text;el.className=`show${error?' error':''}`;window.clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>el.classList.remove('show'),6500);}
 function button(label:string,fn:()=>void,className=''){const e=document.createElement('button');e.textContent=label;e.className=className;e.onclick=()=>{try{fn();}catch(error){toast(error instanceof Error?error.message:String(error),true);}};return e;}
 function paragraph(text:string,parent:HTMLElement=body){const e=document.createElement('p');e.textContent=text;parent.append(e);return e;}
@@ -38,9 +52,12 @@ function startAction(actionId:string){
  state=sim.snapshot();renderGuide();
 }
 function talk(who:string){if(moving(P)||moving(who)){toast('歩き終えてから声をかけよう。');return;}const person=content.actors.find(a=>a.id===who)!;open(person.displayName,who==='C020'||(['C017','C018','C024'].includes(who)&&state.completions[who])?'様子を見る':'声をかける');paragraph(state.completions[who]?completionWords[who]??greetings[who]!:greetings[who]??person.normalLife);
+ const quote=body.lastElementChild!;
+ const portrait=new Image();portrait.src=assets['residents.'+(who==='animal.dog.nora'?'dog':who)]!.src;portrait.alt='';portrait.className='portrait';
+ const dialogue=document.createElement('div');dialogue.className='scene';dialogue.append(portrait,quote);body.append(dialogue);
  if(state.completions[who]&&!state.knownCompletions[who])sim.enqueue({kind:person.completionObservation?'observeCompletion':'askCompletion',actorId:P,recipientId:who});
  const options=document.createElement('div');options.className='stack';
- const recommended=guiding?dinnerGuide(state).action:'';
+ const recommended=guiding?currentGuide().action:'';
  for(const i of interactions.filter(i=>i.who===who&&usable(i)&&!(['C017','C018','C024'].includes(who)&&state.completions[who]))){
   const choice=button(i.label,()=>act(i));
   if(i.id===recommended){choice.className='primary';choice.dataset.suggested=i.id;options.prepend(choice);}
@@ -74,7 +91,7 @@ function recentInteractions(){
  }
  if(count)body.append(panel);
 }
-function notebook(){open('暮らしの手帳','見聞きしたこと');recentInteractions();const known=Object.keys(state.knownCompletions);if(known.length){const e=paragraph(`暮らしが進んだと確かめた人：${known.length}人`);e.className='confirmed';for(const id of known)paragraph(`${content.actors.find(a=>a.id===id)!.displayName} — ${content.actors.find(a=>a.id===id)!.goal}`);}
+function notebook(){open('暮らしの手帳','見聞きしたこと');body.append(button('市場通りの寄り道',marketMenu,'market-link'));recentInteractions();const known=Object.keys(state.knownCompletions);if(known.length){const e=paragraph(`暮らしが進んだと確かめた人：${known.length}人`);e.className='confirmed';for(const id of known)paragraph(`${content.actors.find(a=>a.id===id)!.displayName} — ${content.actors.find(a=>a.id===id)!.goal}`);}
  const beliefs=Object.values(state.actors[P]!.beliefs).filter(b=>b.stance==='believe').sort((a,b)=>b.acquiredAt-a.acquiredAt);if(!beliefs.length)paragraph('まだ手掛かりがありません。近くの人に話しかけたり、あたりを見たりしてみましょう。');
  for(const b of beliefs){const row=document.createElement('div');row.className='journal-entry';const source=content.actors.find(a=>a.id===b.sourceId)?.displayName;const small=document.createElement('small');const evidence=state.events.find(e=>b.evidenceEventIds.includes(e.id));const where=evidence?places.get(evidence.locationId)?.name:undefined;small.textContent=`${where?where+' ・ ':''}${b.sourceKind==='testimony'?`${source??'住民'}から聞いたこと`:'その場で確かめたこと'}`;row.append(small);paragraph(content.propositions.find(p=>p.id===b.propositionId)!.description,row);body.append(row);}
 }
@@ -119,7 +136,7 @@ function saveMenu(resumeOnly=false){
  const stack=document.createElement('div');stack.className='stack';for(const slot of ['auto','previous'] as const)stack.append(button(slot==='auto'?'最新の自動保存から再開':'一つ前の自動保存から再開',()=>{saves.read(sim,slot);afterLoad();}));
  if(!resumeOnly)stack.append(button('セーブをJSONファイルで持ち出す',()=>{const blob=new Blob([saves.export(sim)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='roadonden-town-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));body.append(stack);
  const label=document.createElement('label');label.className='file-label';label.textContent='JSONセーブを読み込む';const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{const file=input.files?.[0];if(file){saves.import(sim,await file.text());afterLoad();}}catch(error){toast(`読み込めませんでした：${error instanceof Error?error.message:String(error)}`,true);} };label.append(input);body.append(label);
- paragraph('自動保存は通常速度で約2分遊ぶごと。街の拡張前とは保存枠が別です。以前のセーブは、その版から再開できます。');const blockLegacy=document.createElement('a');blockLegacy.href='legacy/block-0.3.0.html';blockLegacy.textContent='旧・三棟版を開く（block-0.3.0のセーブ用）';const townLegacy=document.createElement('a');townLegacy.href='legacy/town-0.4.0.html';townLegacy.textContent='前の全体マップ版を開く（town-0.4.0のセーブ用）';const previousTown=document.createElement('a');previousTown.href='legacy/town-0.5.0.html';previousTown.textContent='前の全体マップ版を開く（town-0.5.0のセーブ用）';const v6Town=document.createElement('a');v6Town.href='legacy/town-0.6.0.html';v6Town.textContent='前の全体マップ版を開く（town-0.6.0のセーブ用）';const v7Town=document.createElement('a');v7Town.href='legacy/town-0.7.0.html';v7Town.textContent='前の全体マップ版を開く（town-0.7.0のセーブ用）';body.append(v7Town,document.createElement('br'),v6Town,document.createElement('br'),previousTown,document.createElement('br'),townLegacy,document.createElement('br'),blockLegacy,document.createElement('br'));const legacy=document.createElement('a');legacy.href='legacy/dinner-0.2.0.html';legacy.textContent='旧・街歩き版を開く（旧セーブ用）';body.append(legacy);
+ paragraph('自動保存は通常速度で約2分遊ぶごと。街の拡張前とは保存枠が別です。以前のセーブは、その版から再開できます。');const blockLegacy=document.createElement('a');blockLegacy.href='legacy/block-0.3.0.html';blockLegacy.textContent='旧・三棟版を開く（block-0.3.0のセーブ用）';const townLegacy=document.createElement('a');townLegacy.href='legacy/town-0.4.0.html';townLegacy.textContent='前の全体マップ版を開く（town-0.4.0のセーブ用）';const previousTown=document.createElement('a');previousTown.href='legacy/town-0.5.0.html';previousTown.textContent='前の全体マップ版を開く（town-0.5.0のセーブ用）';const v6Town=document.createElement('a');v6Town.href='legacy/town-0.6.0.html';v6Town.textContent='前の全体マップ版を開く（town-0.6.0のセーブ用）';const v7Town=document.createElement('a');v7Town.href='legacy/town-0.7.0.html';v7Town.textContent='前の全体マップ版を開く（town-0.7.0のセーブ用）';const v8Town=document.createElement('a');v8Town.href='legacy/town-0.8.0.html';v8Town.textContent='前の全体マップ版を開く（town-0.8.0のセーブ用）';body.append(v8Town,document.createElement('br'),v7Town,document.createElement('br'),v6Town,document.createElement('br'),previousTown,document.createElement('br'),townLegacy,document.createElement('br'),blockLegacy,document.createElement('br'));const legacy=document.createElement('a');legacy.href='legacy/dinner-0.2.0.html';legacy.textContent='旧・街歩き版を開く（旧セーブ用）';body.append(legacy);
  if(resumeOnly)body.prepend(button('最初の画面に戻る',()=>help(true),'subtle'));
  else body.append(button('最初から歩き直す',()=>{open('最初から歩き直しますか');paragraph('現在の進行だけを初期状態に戻します。保存枠に残した記録は消えません。');body.append(button('最初から始める',()=>{sim.load(new Simulation(content).save());afterLoad(true);},'primary'));}));
 }
@@ -129,7 +146,41 @@ function afterLoad(restart=false){
  toast(restart?'新しい街で歩き始めました。':'保存した街から再開しました。');
 }
 
-function guideMode(on:boolean){
+function marketMenu(){
+ const firstScreen=$('modal-title').textContent==='商店街の向こうへ';
+ open('市場通りの寄り道','四時の鐘が鳴ったら');
+ const strip=document.createElement('div');strip.className='market-strip';strip.setAttribute('aria-hidden','true');
+ for(const [id,left,size] of [['props.tree',-2,74],['residents.C029',12,52],['residents.C035',21,50],
+  ['props.market-seat',38,70],['residents.C036',45,46],['props.pie-stall',65,104],['residents.C030',84,49],['props.flower',94,36]] as const){
+  const im=new Image();im.src=assets[id]!.src;im.alt='';im.style.left=left+'%';im.style.width=size+'px';
+  if(id.startsWith('residents')){im.style.height=size*1.25+'px';im.style.objectFit='cover';im.style.objectPosition='left';}
+  strip.append(im);
+ }
+ body.append(strip);
+ const rows=document.createElement('div');rows.className='market-walks';body.append(rows);
+ for(const walkInfo of marketWalks(state)){
+  const {id,title,tip,to}=walkInfo;
+  const ticket=id==='C035';
+  const row=button('',()=>{
+   const destination=ticket?ticketGuide(state).to:to;
+   if(occupied()){toast('歩き終えてから、行き先を選びましょう。');return;}
+   guideMode(ticket,true);
+   if(destination&&state.actors[P]!.locationId!==destination)walk(destination);
+   else if(!ticket)toast(tip);
+  },'market-row');
+  const portrait=new Image();portrait.src=assets['residents.'+id]!.src;portrait.alt='';
+  const copy=document.createElement('span'),heading=document.createElement('strong'),note=document.createElement('small');
+  heading.textContent=title;note.textContent=tip;copy.append(heading,note);
+  const tag=document.createElement('span');tag.className='walk-tag';
+  tag.textContent=ticket?'案内付き':places.get(to)!.name.split('・').at(-1)!;
+  row.append(portrait,copy,tag);rows.append(row);
+ }
+ body.append(button('戻る',()=>help(firstScreen),'subtle resume'));
+}
+
+function guideMode(on:boolean,market=false){
+ marketGuide=market;
+ $('guide').setAttribute('aria-label',market?'七番の半券':'最初のおつかい');
  guiding=on;$('guide').hidden=!on;
  close();renderGuide();
  if(on)$('guide').scrollIntoView({block:'nearest'});
@@ -146,23 +197,24 @@ function help(welcome=false){
   body.append(scene);
   body.append(button('ノラの部屋へ歩く',()=>{
    guideMode(true);walk('home');
-  },'primary start'),button('街を歩く',close,'start'),button('保存した街から再開',()=>saveMenu(true),'subtle resume'));
+  },'primary start'),button('市場通りの寄り道',marketMenu,'start market-link'),button('街を歩く',close,'start'),button('保存した街から再開',()=>saveMenu(true),'subtle resume'));
   body.querySelector('button')?.focus({preventScroll:true});
-  paragraph('最初のおつかいは案内付き。自由に歩くときも「？」から案内を開けます。').className='welcome-hint';
+  paragraph('ノラのおつかいと、市場の「七番の半券」は案内付き。「？」から再開できます。').className='welcome-hint';
   return;
  }
- body.append(button(guiding?'おつかいの案内を終了':'ノラのおつかいを案内',()=>guideMode(!guiding),'primary start'));
+ body.append(button(guiding&&!marketGuide?'おつかいの案内を終了':'ノラのおつかいを案内',()=>guideMode(!guiding||marketGuide),'primary start'),
+   button('市場通りの寄り道',marketMenu,'start market-link'));
  paragraph('部屋や通りを選ぶと、廊下や階段を通って歩きます。地図では場所や人の名前を検索できます。着いたら「声をかける」から相手を選びましょう。');
  paragraph('相手が返事をしたり、仕事を終えたりするまで少し時間がかかります。会話や手帳を閉じると、街の時間が進みます。');
  paragraph('地図をドラッグして移動、＋−やホイールで拡大・縮小。「全体」で街を見渡し、「あなたへ」で自分に戻ります。');
  paragraph('矢印 / WASD で歩く、E で会話、M で地図、I で持ち物、J で手帳、Esc で一時停止・再開。');
- paragraph('35人と犬の物語を遊べます。残る65人の暮らしとエリア別の探索画面は制作中です。').className='welcome-note';
+ paragraph('45人と犬の物語を遊べます。残る55人の暮らしとエリア別の探索画面は制作中です。').className='welcome-note';
  body.append(button('街を歩く',close,'start'));
 }
 
 function renderGuide(){
  if(!guiding)return;
- const {stage,action,tip,who,to}=dinnerGuide(state);
+ const {stage,action,tip,who,to}=currentGuide();
  const here=state.actors[P]!.locationId===to;
  const target=interactions.find(i=>i.id===action);
  const busy=state.pending.some(c=>c.command.actorId===P&&c.command.kind==='start') ||
@@ -171,7 +223,7 @@ function renderGuide(){
  const cta=$<HTMLButtonElement>('guide-action');
  const title=stage===8?'配達完了':stage===7?'受け取りの報告':stage===6?'野菜の配達':stage>=4?'食品店で注文を確認':'201号室の夕食';
  const setText=(el:HTMLElement,text:string)=>{if(el.textContent!==text)el.textContent=text;};
- setText($('guide-title'),'最初のおつかい　／　'+title);
+ setText($('guide-title'),marketGuide?'市場通り　／　七番の半券'+(stage===8?'　完了':''):'最初のおつかい　／　'+title);
  setText($('guide-tip'),tip);
  cta.dataset.action=action;
  cta.disabled=false;
@@ -183,12 +235,14 @@ function renderGuide(){
  }else if(busy||walking){
   setText(cta,walking?'歩いています…':'行動中…');cta.disabled=true;
  }else if(stage===8){
-  setText(cta,'手帳を開く');cta.onclick=()=>{guiding=false;$('guide').hidden=true;notebook();};
+  setText(cta,marketGuide?'次の寄り道を選ぶ':'手帳を開く');cta.onclick=()=>{guiding=false;$('guide').hidden=true;if(marketGuide)marketMenu();else notebook();};
  }else if(!here){
   setText(cta,(to==='home'?'A棟201号室':to==='market'?'メイベル食品店':places.get(to)!.name)+'へ歩く');
   cta.onclick=()=>walk(to);
  }else if(!target||!usable(target)||(who&&moving(who))){
-  setText(cta,'返事や到着を待っています…');cta.disabled=true;
+  if(marketGuide&&!target){
+   setText(cta,fast?'待つのをやめる':'少し待つ');cta.onclick=()=>$('wait').click();
+  }else{setText(cta,'返事や到着を待っています…');cta.disabled=true;}
  }else{
   setText(cta,who?content.actors.find(a=>a.id===who)!.displayName.split(' ')[0]+'に話す':target.label);
   cta.onclick=()=>who?talk(who):contextAction(target);
@@ -200,9 +254,11 @@ function renderUI(){const where=state.actors[P]!.locationId,location=places.get(
  renderGuide();
  if(signature===uiSignature)return;uiSignature=signature;$('place-name').textContent=location.name;$('place-description').textContent=blockPlaceById.get(where)!.description;$('location-level').textContent=`${buildingNames[blockPlaceById.get(where)!.building]} / ${floorLabel(blockPlaceById.get(where)!.floor)}`;canvas.dataset.location=where;
  $('activity').textContent=task?definitions.get(task.definitionId)!.label+'…':fast?'ここで少し待っています。':'足を止めて、あたりを見渡せます。';
- $('people').replaceChildren();for(const person of people){const e=button(person.displayName,()=>talk(person.id),'person');const working=state.actions.find(a=>definitions.get(a.definitionId)!.actorIds.includes(person.id)&&!definitions.get(a.definitionId)!.concurrent);if(working){const small=document.createElement('small');small.textContent=definitions.get(working.definitionId)!.label;e.append(small);}e.disabled=!!moving(P);$('people').append(e);}if(!people.length)paragraph('今は、そばに話せる人がいません。',$('people')).className='empty';
+ $('people').replaceChildren();for(const person of people){const e=button(person.displayName,()=>talk(person.id),'person');const working=state.actions.find(a=>definitions.get(a.definitionId)!.actorIds.includes(person.id)&&!definitions.get(a.definitionId)!.concurrent);const face=new Image();face.alt='';face.src=assets['residents.'+(person.id==='animal.dog.nora'?'dog':person.id)]!.src;
+ face.className='small-face';e.prepend(face);
+ if(working){const small=document.createElement('small');small.textContent=definitions.get(working.definitionId)!.label;e.append(small);}e.disabled=!!moving(P);$('people').append(e);}if(!people.length)paragraph('今は、そばに話せる人がいません。',$('people')).className='empty';
  $('nearby').replaceChildren();for(const i of available){const e=button(i.label,()=>contextAction(i));e.disabled=!!moving(P);$('nearby').append(e);}if(!available.length)paragraph('道の先を見てみよう。',$('nearby')).className='empty';
- $('observations').replaceChildren();for(const clue of observed.slice(-3))paragraph(clue.description,$('observations')).className='empty';$('exits').replaceChildren();for(const id of location.links){const e=button(`${places.get(id)!.name} →`,()=>walk(id));e.dataset.locationId=id;e.disabled=!!task;$('exits').append(e);}
+ $('observations').replaceChildren();for(const clue of observed.sort((a,b)=>state.actors[P]!.beliefs[b.propositionId]!.acquiredAt-state.actors[P]!.beliefs[a.propositionId]!.acquiredAt).slice(0,3))paragraph(clue.description,$('observations')).className='empty';$('exits').replaceChildren();for(const id of location.links){const e=button(`${places.get(id)!.name} →`,()=>walk(id));e.dataset.locationId=id;e.disabled=!!task;$('exits').append(e);}
  $('wait').textContent=fast?'待つのをやめる':'少し待つ';$('cancel').hidden=!task||task.definitionId===`hold.${P}`;$('cancel').textContent=task&&definitions.get(task.definitionId)!.movement?'次の道へ進まない':'いまの行動を中断';
 }
 function tick(){sim.step();state=sim.snapshot();lastTickTime=performance.now();const events=state.events.filter(e=>e.id>seenEvent);seenEvent=state.nextEventId-1;
@@ -217,7 +273,7 @@ $('zoom-in').onclick=()=>{renderer.setZoom(renderer.getZoom()+.6);};
 $('zoom-out').onclick=()=>{renderer.setZoom(renderer.getZoom()-.6);};
 $('zoom-reset').onclick=()=>renderer.overview();
 $('follow').onclick=()=>renderer.follow();
-for(const d of districts){const e=button(d.name,()=>renderer.focus(d.x,450));e.dataset.district=d.id;$('districts').append(e);}
+for(const d of districts){const e=button(d.name,()=>renderer.focus(d.x,d.id==='market'?1000:450));e.dataset.district=d.id;$('districts').append(e);}
 const mini=$<HTMLCanvasElement>('minimap');mini.onclick=e=>renderer.miniFocus(mini,e);
 $('map').onclick=mapMenu;$('inventory').onclick=inventory;$('notebook').onclick=notebook;$('save-menu').onclick=()=>saveMenu();$('help').onclick=()=>help();
 $('pause').onclick=()=>{paused=!paused;syncPause();renderGuide();};$('wait').onclick=()=>{paused=false;fast=!fast;path=[];syncPause();uiSignature='';renderUI();};

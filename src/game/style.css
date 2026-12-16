@@ -44,3 +44,34 @@
 .conversations summary{cursor:pointer;padding:4px 0;font-size:13px}
 .conversations small{color:#435c54;line-height:1.65}
 #guide-action{transition:none}
+.market-link{background:#f4e5c8;color:#713d2a;border-color:#d4b891}
+.market-link:hover{background:#eed8ad}
+.market-strip{height:96px;position:relative;overflow:hidden;border-radius:5px;background:linear-gradient(#cadbd5 0 46%,#b6c8a3 46% 65%,#f7daa2 65% 68%,#9eae9c 68% 89%,#ecdaac 89% 92%,#b6c8a3 92%);margin-bottom:12px}
+.market-strip img{position:absolute;bottom:11px;image-rendering:pixelated}
+.market-walks{display:grid;gap:7px}
+.market-row{display:grid;grid-template-columns:38px 1fr;position:relative;text-align:left;gap:12px;align-items:center;padding:12px 14px 12px 9px}
+.market-row img,.small-face{width:38px;height:47.5px;object-fit:cover;object-position:left;image-rendering:pixelated}
+.small-face{width:24px;height:30px;flex-shrink:0}
+.market-row strong{display:block;font-weight:600;font-size:14px;padding-right:118px}
+.market-row small{display:block;font-size:12px;line-height:1.7;margin-top:4px;color:#50605c}
+.walk-tag{position:absolute;top:12px;right:14px;color:#46625c;font-size:11px}
+.market-row:first-child{background:#fff2d9;border-color:#cdaa76}
+.market-row:first-child:hover{background:#f8e3c1}
+.market-row:first-child .walk-tag{color:#994832}
+#people .person{padding:7px 9px;line-height:1.6;gap:6px}
+#people .person small{font-size:10px;max-width:45%}
+@media(max-width:520px){
+ .market-row{gap:5px;padding:10px 7px}
+ .market-row strong{padding:0;font-size:13px}
+ .walk-tag{position:static;grid-column:2}
+ .market-strip{height:83px}
+ .market-strip img{max-width:27%}
+ .market-row small{font-size:12px}
+}
+@media(max-height:650px){
+ #modal-body .start{min-height:39px;padding:7px 10px;margin-top:6px}
+ #modal-body .scene{margin:7px 0 10px;padding:8px}
+ #modal-body .welcome-hint{line-height:1.5;padding-top:8px}
+ #modal-body .resume{margin:2px 0;min-height:36px}
+ #modal-title{margin:0 0 8px}
+}

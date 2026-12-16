@@ -740,8 +740,12 @@
     return value;
   }
   function checkpoint(s) {
-    const { events, commandLog, ...live } = s;
-    return { ...clone(live), events: events.slice(), commandLog: commandLog.slice() };
+    const actors2 = {};
+    for (const [id, a] of Object.entries(s.actors)) {
+      actors2[id] = { ...a, beliefs: { ...a.beliefs }, offered: { ...a.offered }, accepted: { ...a.accepted }, retryAt: { ...a.retryAt } };
+    }
+    const { events, commandLog, actors: _actors, completions, ...live } = s;
+    return { ...clone(live), actors: actors2, completions: { ...completions }, events: events.slice(), commandLog: commandLog.slice() };
   }
   function byLocation(rules) {
     const common = [];
@@ -1119,14 +1123,21 @@
       let remaining = due.filter((a) => this.state.actions.includes(a));
       while (remaining.length > 0) {
         let removed = false;
+        let shared;
         for (const a of [...this.state.actions]) {
-          const projected = checkpoint(this.state);
+          if (a.phase !== "running") continue;
+          const finishing = remaining.includes(a);
           try {
-            for (const other of remaining) if (other.id !== a.id) {
-              const d = this.definition(other.definitionId);
-              this.physical(projected, other.phase === "running" ? d.onSuccess : d.recovery.onSuccess);
+            let projected = finishing ? void 0 : shared;
+            if (!projected) {
+              projected = checkpoint(this.state);
+              for (const other of remaining) if (other.id !== a.id) {
+                const d = this.definition(other.definitionId);
+                this.physical(projected, other.phase === "running" ? d.onSuccess : d.recovery.onSuccess);
+              }
+              if (!finishing) shared = projected;
             }
-            if (a.phase === "running" && !check(this.definition(a.definitionId).maintainGuard, projected)) {
+            if (!check(this.definition(a.definitionId).maintainGuard, projected)) {
               this.abort(a, "\u540C\u3058\u66F4\u65B0\u5185\u306B\u6301\u7D9A\u6761\u4EF6\u304C\u5931\u308F\u308C\u308B");
               remaining = remaining.filter((x) => x.id !== a.id);
               removed = true;

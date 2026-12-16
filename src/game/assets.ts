@@ -206,6 +206,18 @@ import asset204 from '../../public/pixel-assets/props/bread-slice.svg';
 import asset205 from '../../public/pixel-assets/props/oven-dial.svg';
 import asset206 from '../../public/pixel-assets/props/exhaust-vent.svg';
 import asset207 from '../../public/pixel-assets/props/drying-rack.svg';
+import asset208 from '../../public/pixel-assets/props/ticket-seven.svg';
+import asset209 from '../../public/pixel-assets/props/price-card.svg';
+import asset210 from '../../public/pixel-assets/props/pie-stall.svg';
+import asset211 from '../../public/pixel-assets/props/apple-pie.svg';
+import asset212 from '../../public/pixel-assets/props/plum-pie.svg';
+import asset213 from '../../public/pixel-assets/props/green-keg.svg';
+import asset214 from '../../public/pixel-assets/props/red-keg.svg';
+import asset215 from '../../public/pixel-assets/props/low-scale.svg';
+import asset216 from '../../public/pixel-assets/props/even-scale.svg';
+import asset217 from '../../public/pixel-assets/props/yellow-cover.svg';
+import asset218 from '../../public/pixel-assets/props/market-seat.svg';
+import asset219 from '../../public/pixel-assets/props/hopscotch.svg';
 
 export const assets:Record<string,{src:string;width:number;height:number}> = {
   'buildings.apartment-a': {src:asset0,width:350,height:630},
@@ -416,4 +428,16 @@ export const assets:Record<string,{src:string;width:number;height:number}> = {
   'props.oven-dial': {src:asset205,width:64,height:64},
   'props.exhaust-vent': {src:asset206,width:64,height:64},
   'props.drying-rack': {src:asset207,width:64,height:64},
+  'props.ticket-seven': {src:asset208,width:64,height:64},
+  'props.price-card': {src:asset209,width:64,height:64},
+  'props.pie-stall': {src:asset210,width:128,height:100},
+  'props.apple-pie': {src:asset211,width:64,height:64},
+  'props.plum-pie': {src:asset212,width:64,height:64},
+  'props.green-keg': {src:asset213,width:64,height:64},
+  'props.red-keg': {src:asset214,width:64,height:64},
+  'props.low-scale': {src:asset215,width:64,height:64},
+  'props.even-scale': {src:asset216,width:64,height:64},
+  'props.yellow-cover': {src:asset217,width:64,height:64},
+  'props.market-seat': {src:asset218,width:64,height:64},
+  'props.hopscotch': {src:asset219,width:64,height:64},
 };

@@ -4,9 +4,17 @@ import { dinnerContent as content, P, D, B } from '../content/dinner.ts';
 import { WORLD_WIDTH, WORLD_HEIGHT, districts, townBuildings } from '../content/town-layout.ts';
 import type { WorldState } from '../core/types.ts';
 
+const marketOffsets:Record<string,[number,number,number]>={
+  greenKeg:[-52,2,.64],redKeg:[32,2,.64],flourOne:[-58,-3,.63],flourTwo:[-25,-3,.63],
+  applePie:[-78,-29,.55],plumPie:[-42,-29,.55],priceCard:[45,-8,.85],grainReceipt:[32,-36,.5],
+  coverCloth:[29,6,.57],fatherLoaf:[26,-40,.45],ninaSlice:[-7,-40,.4]
+};
+
 function objectArt(id:string,s:WorldState){
  if(id==='beddingA'||id==='beddingB'){const key=id.slice(-1);return s.facts[`elsie.${key}.folded`]?'bedding-folded':s.facts[`elsie.${key}.dry`]?'bedding-dry':'bedding-wet';}
- const special:Record<string,string>={privacyCloth:'privacy-cloth',coverCloth:'privacy-cloth',vibrationPads:'vibration-pads',ovenGauge:'oven-gauge',firstFlour:'flour-sack',breadSample:'bread-slice',breadStock:'bread-tray',ovenDial:'oven-dial',breadNotice:'quiet-notice',referenceClock:'clock',clockA:'clock',clockB:'clock',clockC:'clock',postalClock:'clock',repairOrder:'letter',calibrationReport:'address-card',watchBell:'bell',watchLantern:'watch-lantern',watchBook:'watch-book',calebMap:'route-map',patrolCopy:'route-map',rosePiano:'piano',noahClock:'clock',quietNotice:'quiet-notice',plateA:'plate-a',plateH:'plate-h',addressElias:'address-card',addressIris:'address-card',postalBag:'mailbag',postalBundle:'mail-bundle',abelTools:'toolbag',hughBrush:'toolbag',hesterPillow:'pillow',hesterCoat:'coat',stageCushion:'cushion',nellLetter:'letter',samTools:'toolbag',samLadder:'ladder',cradle:'cradle',irisClothes:'coat',eliasCoat:'coat'};
+ const special:Record<string,string>={privacyCloth:'privacy-cloth',coverCloth:'yellow-cover',lineStub:'ticket-seven',priceCard:'price-card',
+   grainSack:'flour-sack',grainReceipt:'address-card',flourOne:'flour-sack',flourTwo:'flour-sack',piePoster:'quiet-notice',
+   applePie:'apple-pie',plumPie:'plum-pie',greenKeg:'green-keg',redKeg:'red-keg',fatherLoaf:'bread-tray',ninaSlice:'bread-slice',vibrationPads:'vibration-pads',ovenGauge:'oven-gauge',firstFlour:'flour-sack',breadSample:'bread-slice',breadStock:'bread-tray',ovenDial:'oven-dial',breadNotice:'quiet-notice',referenceClock:'clock',clockA:'clock',clockB:'clock',clockC:'clock',postalClock:'clock',repairOrder:'letter',calibrationReport:'address-card',watchBell:'bell',watchLantern:'watch-lantern',watchBook:'watch-book',calebMap:'route-map',patrolCopy:'route-map',rosePiano:'piano',noahClock:'clock',quietNotice:'quiet-notice',plateA:'plate-a',plateH:'plate-h',addressElias:'address-card',addressIris:'address-card',postalBag:'mailbag',postalBundle:'mail-bundle',abelTools:'toolbag',hughBrush:'toolbag',hesterPillow:'pillow',hesterCoat:'coat',stageCushion:'cushion',nellLetter:'letter',samTools:'toolbag',samLadder:'ladder',cradle:'cradle',irisClothes:'coat',eliasCoat:'coat'};
  const lower=id.toLowerCase();return special[id]??(lower.includes('puppet')?'puppet':lower.includes('loan')?'loanShoes':lower.includes('pot')?'pot':lower.includes('package')?'package':lower.includes('shoes')?'shoes':lower.includes('key')?'key':undefined);
 }
 
@@ -41,8 +49,28 @@ export class BlockRenderer {
    for(let x=i*1240+80;x<i*1240+1200;x+=180){this.asset('props.tree',x,1000,.75);this.asset('props.lamp',x+80,1000,.75);}
    for(let x=i*1240+140;x<i*1240+1100;x+=245){this.asset('props.bicycle',x,805,.65);this.asset('props.flower',x+64,780,.75);}
    for(let j=0;j<7;j++) {c.fillStyle='#ede5c8';c.fillRect(i*1240+802+j*8,1090,4,60);}
-   this.label(d.name,d.x,1240,30);
+   if(d.id!=='market')this.label(d.name,d.x,1240,30);
   }
+  // Market forecourt, sheltered intake and play square.
+  this.line([[1650,1120],[1650,1350],[1460,1350]],'#b39e80',46);
+  this.line([[1650,1350],[1830,1350],[1830,1380]],'#b39e80',46);
+  this.line([[1650,1120],[1650,1350],[1460,1350]],'#e4d6b4',36);
+  this.line([[1650,1350],[1830,1350],[1830,1380]],'#e4d6b4',36);
+  for(const [x,y] of [[1460,1350],[1830,1380],[2270,830]] as const){
+   c.fillStyle='#b39e80';c.fillRect(x-85,y-49,170,77);
+   c.fillStyle='#dfcba7';c.fillRect(x-81,y-45,162,69);
+   for(let dy=-41;dy<24;dy+=14)for(let dx=-76;dx<75;dx+=26){c.fillStyle='#d2bd99';c.fillRect(x+dx,y+dy,20,2);}
+  }
+  for(const [id,title] of [['breadLine','パンの列'],['marketBench','市場のベンチ'],['hopscotch','石けり広場'],['pieStand','パイ屋台'],['drip','粉袋の荷受け場'],['avenue.1','掲示板']] as const){
+   const spot=blockPlaceById.get(id)!;this.label(title,spot.x,spot.y+43,16);
+  }
+  for(const x of [1360,1520,2100,2320])this.asset('props.tree',x,1210,1.35);
+  this.label(districts[1].name,1855,1230,23);
+  this.asset('props.market-seat',1788,1318,1.25);
+  this.asset('props.hopscotch',1420,1286,1.25);
+  this.asset('props.flower',1490,1303,.75);
+  this.asset('props.pie-stall',2150,1020);
+  this.asset('props.tree',1890,1275,1.4);
   this.asset('buildings.courtyard',0,750);
   for(const b of townBuildings){
    const kind=b.id==='A'?'apartment-a':b.id==='M'?'mixed-use':b.id==='B'?'apartment-b':`town-${b.skin}`;
@@ -80,6 +108,13 @@ export class BlockRenderer {
   let x=p.x,y=p.y;
   if(movement){const def=this.definitions.get(movement.definitionId)!,q=blockPlaceById.get(def.movement!.to)!;const f=Math.min(1,(movement.elapsedTicks+subtick)/def.durationTicks);x+=(q.x-x)*f;y+=(q.y-y)*f;if(def.actorIds.length>1)x+=(def.actorIds.indexOf(id)-(def.actorIds.length-1)/2)*20;}
   else{const locals=content.actors.filter(a=>s.actors[a.id]!.locationId===p.id&&!s.actions.some(r=>this.definitions.get(r.definitionId)?.movement&&this.definitions.get(r.definitionId)!.actorIds.includes(a.id)));x+=(locals.findIndex(a=>a.id===id)-(locals.length-1)/2)*23;
+   if(p.id==='hopscotch'&&id===P)x=p.x-47;
+   if(p.id==='hopscotch'&&id==='C035')x=p.x+4;
+   if(p.id==='breadLine'&&!s.facts['queue.released']){
+    if(id==='C029')x=p.x-20;
+    if(id==='C035')x=p.x+20;
+    if(id===P)x=p.x-58;
+   }
    if((id===D||id===B)&&p.id==='yard'&&s.facts['ben.chasing']){const t=(s.tick+subtick)/12+(id===D?0:1.3);x=p.x+Math.cos(t)*36;y=p.y+Math.sin(t)*12;}}
   return{x,y,moving:!!movement};
  }
@@ -117,13 +152,31 @@ export class BlockRenderer {
   if(s.facts['iris.returnOpen'])prop('flag','iris',-48,-52,.45);
   if(s.facts['hester.coatReady']&&!s.facts['hester.pillowHere'])prop('cushion','hester',-27,-48,.5);
   if(s.facts['celia.curtain'])prop('curtain-closed','celia',-39,-70,.65);
+  const time=s.tick+subtick;
+  if(!s.facts['queue.released']){
+   c.strokeStyle='#fff3c9';c.lineWidth=3;
+   for(const x of [1630,1670]){c.beginPath();c.ellipse(x,1122,15,7,0,0,Math.PI*2);c.stroke();}
+  }
+  if(s.facts['queue.play']){c.fillStyle='#fffaee';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText('7',1460,1348);}
+  if(s.facts['pie.open'])prop('flag','pieStand',15,-66,.55);
+  if(!s.facts['pie.posted'])prop('sign-old','avenue.1',-53,-7,.9);
+  if(s.facts['pie.posted'])prop('sign-new','avenue.1',-53,-7,.9);
+  prop(s.facts['mill.level']?'even-scale':'low-scale','mill',-28,-31,.64);
+  if(!s.facts['tom.delivered']){c.fillStyle='#559aa6';c.fillRect(2314,Math.round(761+time*3%62),4,8);c.fillRect(2301,829,32,4);}
   if(s.facts['mabel.locked']||s.facts['mabel.closed'])prop('shutter-closed','market',0,-22,1.1);
   if(s.facts['leo.closed'])prop('shutter-closed','shoe',0,-22,1.1);
   prop('return-box','shoe',52,10,.55);
   for(const [id,obj]of Object.entries(s.objects)){
    if((id==='breadSample'||id==='breadStock')&&!s.facts['bread.baked'])continue;
+   if((id==='fatherLoaf'||id==='ninaSlice')&&!s.facts['bread.baked'])continue;
+   if(id==='lineStub'&&obj.custody.kind==='place')continue;
+   if(id==='piePoster'&&obj.custody.kind==='place')continue;
+   if(id==='priceCard'&&obj.custody.kind==='place'&&obj.custody.id==='bakery')continue;
    if(id==='privacyCloth'&&s.facts['cloth.mounted'])continue;
    const asset=objectArt(id,s);
+   if(asset&&obj.custody.kind==='place'&&marketOffsets[id]){
+    prop(asset,obj.custody.id,...marketOffsets[id]);continue;
+   }
    if(asset&&obj.quantity>0&&obj.custody.kind==='place'&&blockPlaceById.has(obj.custody.id))prop(asset,obj.custody.id,id==='cradle'?12:(id==='beddingA'||id==='beddingB')&&obj.custody.id==='smallDry'?70:id==='beddingB'?28:id==='clockB'?0:id==='clockC'?35:-35,id==='cradle'?8:id==='noahClock'&&s.facts['noah.clockMounted']?-70:-22,id==='cradle'?.85:.48);
    // Custody remains simulation data; sprites never decide whether an object was delivered.
   }
@@ -141,6 +194,13 @@ export class BlockRenderer {
    if(working?.definitionId.includes('dance')||(actor.id==='C008'&&s.facts['leo.danced']&&s.actors[actor.id]!.locationId==='upstairs'))frame=5;
    if((['C001','C002','C003'].includes(actor.id)&&s.completions[actor.id]&&s.actors[actor.id]!.locationId==='home')||(actor.id==='C007'&&s.facts['celia.ate']))frame=4;
    if(['C009','C010','C011','C025'].includes(actor.id)&&s.completions[actor.id]&&!pos.moving)frame=4;
+   if(actor.id==='C035'&&s.actions.some(a=>a.definitionId==='queue.balance')&&!pos.moving){
+    frame=Math.floor(time/15)%2===0?1:2;pos.y-=Math.max(0,Math.sin(time*.3))*3;
+   }
+   if(actor.id==='C035'&&s.facts['queue.play']&&!pos.moving){
+    const jump=Math.max(0,Math.sin(time*.4));pos.y-=jump*13;pos.x+=Math.sin(time*.2)*11;frame=jump>0?5:0;
+   }
+   if(actor.id==='C036'&&s.facts['nina.eat']&&!pos.moving)frame=4;
    if(actor.id==='C021'&&s.facts['bee.rest'])frame=4;
    if(['C034','C057'].includes(actor.id)&&s.completions[actor.id]&&!pos.moving)frame=4;
    if(actor.id==='C013'&&s.facts['nell.sewing']&&!pos.moving)frame=3;
@@ -154,7 +214,7 @@ export class BlockRenderer {
    if(actor.id===P){c.fillStyle='#ad5f3d';c.fillRect(pos.x-17,pos.y+3,34,4);c.fillStyle='#fff1c9';c.fillRect(pos.x-6,pos.y-52,12,4);c.fillRect(pos.x-3,pos.y-48,6,4);}
    if(!pos.moving&&((actor.id==='C017'&&s.facts['hester.lying'])||(actor.id==='C018'&&s.facts['alf.lying'])||(actor.id==='C024'&&s.facts['noah.lying']))){const bed=blockPlaceById.get(actor.id==='C017'?'hester':actor.id==='C018'?'alfRoom':'martha')!;c.save();c.translate(bed.x-22,bed.y-30);c.rotate(-Math.PI/2);c.drawImage(im,0,0,64,80,-16,-20,32,40);c.restore();}
    else c.drawImage(im,frame*64,0,64,h,pos.x-32*scale,pos.y-(h-7)*scale,64*scale,h*scale);
-   if(actor.id!==D){const priority=['watchLantern','watchBook','calebMap','patrolCopy','noahClock','plateA','plateH','postalBundle','postalBag'];const carried=Object.entries(s.objects).sort(([a],[b])=>(priority.includes(a)?priority.indexOf(a):9)-(priority.includes(b)?priority.indexOf(b):9)).find(([id,o])=>objectArt(id,s)&&o.quantity>0&&o.custody.kind==='actor'&&o.custody.id===actor.id);if(carried){const kind=objectArt(carried[0],s);if(kind)this.asset(`props.${kind}`,pos.x-10,pos.y-24,.42);}}
+   if(actor.id!==D){const priority=['coverCloth','fatherLoaf','ninaSlice','watchLantern','watchBook','calebMap','patrolCopy','noahClock','plateA','plateH','postalBundle','postalBag'];const carried=Object.entries(s.objects).sort(([a],[b])=>(priority.includes(a)?priority.indexOf(a):9)-(priority.includes(b)?priority.indexOf(b):9)).find(([id,o])=>objectArt(id,s)&&o.quantity>0&&o.custody.kind==='actor'&&o.custody.id===actor.id);if(carried&&!(actor.id==='C035'&&s.facts['queue.play'])){const kind=objectArt(carried[0],s);if(kind)this.asset(`props.${kind}`,pos.x-10,pos.y-24,.42);}}
   }
   c.restore();
  }
