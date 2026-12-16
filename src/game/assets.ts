@@ -232,6 +232,24 @@ import asset230 from '../../public/pixel-assets/props/pond-tray.svg';
 import asset231 from '../../public/pixel-assets/props/freight-car.svg';
 import asset232 from '../../public/pixel-assets/props/motor-cart.svg';
 import asset233 from '../../public/pixel-assets/props/wet-leaf.svg';
+import asset234 from '../../public/pixel-assets/props/bird-face.svg';
+import asset235 from '../../public/pixel-assets/props/bird-back.svg';
+import asset236 from '../../public/pixel-assets/props/bird-loom.svg';
+import asset237 from '../../public/pixel-assets/props/bird-roll.svg';
+import asset238 from '../../public/pixel-assets/props/bird-plate.svg';
+import asset239 from '../../public/pixel-assets/props/bird-shut.svg';
+import asset240 from '../../public/pixel-assets/props/jug-leak.svg';
+import asset241 from '../../public/pixel-assets/props/jug-dry.svg';
+import asset242 from '../../public/pixel-assets/props/jug-pair.svg';
+import asset243 from '../../public/pixel-assets/props/cool-mist.svg';
+import asset244 from '../../public/pixel-assets/props/cool-clear.svg';
+import asset245 from '../../public/pixel-assets/props/lid-before.svg';
+import asset246 from '../../public/pixel-assets/props/lid-open.svg';
+import asset247 from '../../public/pixel-assets/props/lid-shut.svg';
+import asset248 from '../../public/pixel-assets/props/hem-drop.svg';
+import asset249 from '../../public/pixel-assets/props/hem-gold.svg';
+import asset250 from '../../public/pixel-assets/props/two-teas.svg';
+import asset251 from '../../public/pixel-assets/props/cue-lamp.svg';
 
 export const assets:Record<string,{src:string;width:number;height:number}> = {
   'buildings.apartment-a': {src:asset0,width:350,height:630},
@@ -468,4 +486,22 @@ export const assets:Record<string,{src:string;width:number;height:number}> = {
   'props.freight-car': {src:asset231,width:96,height:72},
   'props.motor-cart': {src:asset232,width:96,height:72},
   'props.wet-leaf': {src:asset233,width:96,height:72},
+  'props.bird-face': {src:asset234,width:384,height:136},
+  'props.bird-back': {src:asset235,width:384,height:136},
+  'props.bird-loom': {src:asset236,width:96,height:72},
+  'props.bird-roll': {src:asset237,width:96,height:72},
+  'props.bird-plate': {src:asset238,width:96,height:72},
+  'props.bird-shut': {src:asset239,width:96,height:72},
+  'props.jug-leak': {src:asset240,width:96,height:72},
+  'props.jug-dry': {src:asset241,width:96,height:72},
+  'props.jug-pair': {src:asset242,width:96,height:72},
+  'props.cool-mist': {src:asset243,width:96,height:72},
+  'props.cool-clear': {src:asset244,width:96,height:72},
+  'props.lid-before': {src:asset245,width:96,height:72},
+  'props.lid-open': {src:asset246,width:96,height:72},
+  'props.lid-shut': {src:asset247,width:96,height:72},
+  'props.hem-drop': {src:asset248,width:96,height:72},
+  'props.hem-gold': {src:asset249,width:96,height:72},
+  'props.two-teas': {src:asset250,width:96,height:72},
+  'props.cue-lamp': {src:asset251,width:96,height:72},
 };

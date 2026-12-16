@@ -85,6 +85,14 @@ for(const [index,id]of ['player',...Array.from({length:100},(_,i)=>`C${String(i+
   if(index===47)p.rect(x+5,9,6,2,'#53859b').rect(x+7,11,2,3,palette.cream);
   if(index===48)p.rect(x+4,9,8,2,palette.red).rect(x+4,11,2,4,palette.red);
  }
+ if([49,50,51,52,53,55,56,58,71,72].includes(index))for(let f=0;f<6;f++){
+   const x=f*16,trim=[51,53,55,71].includes(index)?'#305771':'#8b5042';
+   p.rect(x+5,9,7,1,trim).rect(x+6,10,5,6,[50,55,56,58,72].includes(index)?palette.cream:trim);
+   if([50,56,58].includes(index))p.rect(x+7,12,4,3,palette.wood).rect(x+9,10,1,4,palette.gold);
+   if([51,53,72].includes(index))p.rect(x+4,5,2,4,hair).line(x+6,10,x+9,14,palette.gold).dot(x+10,11,palette.light);
+   if([49,52,71].includes(index))p.rect(x+9,10,2,2,palette.gold).rect(x+6,14,6,1,palette.dark);
+   if(index===55)p.rect(x+6,12,6,2,palette.teal);
+ }
  if(id==='C020'){
   p.rows=Array.from({length:20},()=>Array(96).fill(null));
   for(let f=0;f<6;f++){const x=f*16;p.rect(x+3,11,10,6,palette.cream).rect(x+6,10,6,7,palette.teal).rect(x+8,12,5,3,palette.light).rect(x+2,10,5,5,skin).rect(x+3,9,3,1,hair).rect(x+4,12,f===4?2:1,1,palette.dark);if(f<3)p.dot(x+4,14,palette.red);p.rect(x+11,15,3,1,palette.cream);}
@@ -236,7 +244,94 @@ for(const id of yardProps){
  }
  await save('props',id,p,'工房裏の小道具 '+id);
 }
-await writeFile(`${root}/manifest.json`,JSON.stringify({version:'town-pixel-0.10.0',notes:'Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.',assets:entries},null,2)+'\n');
+// One pattern for the working face, the sample book and the theatre border.
+function swallows(reverse){
+ const p=new Pixels(96,34),indigo='#1f4866',aqua='#4e98a2',ivory='#fff0c9',gold='#be7f32',scarlet='#b14735';
+ p.rect(2,1,92,32,'#d6b377').rect(3,2,90,30,ivory);
+ for(let x=0;x<96;x+=4){
+   p.rect(x,3,4,2,indigo).rect(x,29,4,2,indigo).rect(x+1,3,2,1,aqua).rect(x+1,30,2,1,aqua);
+   p.rect(x+1,0,1,3,'#d4ac75').rect(x+1,31,1,x%8?2:3,'#d4ac75');
+   if(x>2&&x<90)p.dot(x+2,6,gold).dot(x+2,27,gold);
+ }
+ p.rect(3,2,1,30,indigo).rect(91,1,2,32,scarlet).rect(89,2,1,30,scarlet);
+ const bird=[
+ '      BB                     ',
+ '       BBBA                  ',
+ '        BBBAA                ',
+ '         BBBAAA              ',
+ '          BBAAAA             ',
+ '           BBAAAAB     BBBB  ',
+ 'BBBB       BBBAAABBBBBBBBWBB ',
+ '    BBBBBBBBBBBBBBBBBBBBBBBGG',
+ '        BBBBBAAAAAAABBBBRRR  ',
+ '       BBBBBBBBBBBBBWWWWRR   ',
+ '   BBBB   AAAAABBWWWWWWW     ',
+ ' BB      BAAAAABBWWWW        ',
+ '        BAAAABB              ',
+ '       BAAABB                ',
+ '      BAABB                  ',
+ '     BABB                    ',
+ '    BBB                      ',
+ '   B                         '];
+ for(const [y,row] of bird.entries())for(const [x,ch] of [...row].entries()){
+   const color=({B:indigo,A:aqua,R:scarlet,W:'#edce94',G:gold})[ch];
+   if(color)p.dot(10+x,8+y,color).dot(85-x,8+y,color);
+ }
+ p.rect(47,10,2,16,gold).rect(47,7,2,5,'#e2ae49');
+ for(let i=0;i<3;i++)for(const d of [-1,1]){
+   const x=47+(d===1?1:0),y=10+i*4;
+   p.line(x+d*4,y-1,x,y+3,gold).line(x+d*4,y,x+d,y+3,'#e2ae49').line(x+d*4,y+1,x+d*2,y+3,gold);
+ }
+ for(const x of [7,88,39,56])p.rect(x-1,20,3,1,gold).rect(x,19,1,3,gold);
+ if(reverse){
+   for(let y=8;y<27;y+=2){
+     const x=6+(y*7%13);
+     p.rect(x,y,93-x*2,1,y%4?indigo:aqua).rect(30+y%5,y+1,33,1,'#d8ad69');
+   }
+   for(let x=8;x<=86;x+=6)p.rect(x,7,1,20,'#edded0');
+ }
+ return p;
+}
+for(const back of [false,true])await save('props',back?'bird-back':'bird-face',swallows(back),back?'渡り糸が長い裏面':'麦一穂とツバメ二羽の見本');
+for(const id of ['bird-loom','bird-roll','bird-plate','bird-shut','jug-leak','jug-dry','jug-pair','cool-mist','cool-clear','lid-before','lid-open','lid-shut','hem-drop','hem-gold','two-teas','cue-lamp']){
+ const p=new Pixels(24,18),{dark,light,cream,wood,woodLight,red,gold,ink,teal}=palette,sea='#376785';
+ if(id==='bird-loom'){
+   p.box(1,1,22,16,ink,wood).box(4,3,16,11,dark,light);
+   for(let x=5;x<20;x+=2)p.rect(x,3,1,10,teal);
+   p.rect(0,10,24,2,woodLight).rect(3,15,18,1,gold);
+ }else if(id==='bird-roll'){
+   p.box(2,5,20,9,ink,cream).rect(3,6,17,2,light).box(1,5,6,9,sea,teal).rect(3,7,2,5,ink).rect(14,5,2,9,red).line(14,11,11,16,red);
+ }else if(id==='bird-plate'||id==='bird-shut'){
+   p.box(2,2,20,14,wood,id==='bird-plate'?light:teal);
+   for(let i=0;i<3;i++)p.rect(5,5+i*3,13-i*3,1,id==='bird-plate'?sea:light);
+   p.rect(16,10,3,3,red);
+ }else if(id==='jug-pair'||id==='two-teas'){
+   for(const x of [2,13]){
+    const fill=x===2?light:teal;
+    p.box(x+5,9,5,5,ink,cream).box(x,8,8,8,ink,fill).rect(x+1,9,6,1,id==='jug-pair'?sea:wood);
+    if(id==='jug-pair')p.box(x+2,3,5,6,ink,fill).rect(x,3,8,1,sea);
+    else p.line(x+3,6,x+4,3,light).line(x+4,3,x+3,1,light);
+   }
+ }else if(id.startsWith('jug-')){
+   p.box(4,0,16,9,ink,null).box(3,4,18,10,ink,woodLight).rect(4,5,16,2,sea).rect(4,10,16,2,dark);
+   if(id==='jug-leak')p.rect(16,13,1,3,sea).rect(14,16,6,1,teal);else p.box(14,9,5,4,ink,gold);
+ }else if(id.startsWith('cool-')){
+   p.box(2,0,20,17,dark,wood).box(4,2,16,11,ink,id==='cool-mist'?'#b7c5c4':teal).rect(7,14,8,1,gold);
+   if(id==='cool-mist'){for(let i=0;i<3;i++)p.line(6+i*4,9,9+i*4,5,light);}
+   else p.rect(5,9,14,3,sea).rect(13,4,4,4,cream).dot(14,3,cream);
+ }else if(id.startsWith('lid-')){
+   p.box(2,9,20,8,ink,wood).rect(3,10,18,2,woodLight).rect(10,10,4,4,gold);
+   if(id==='lid-open')p.box(2,1,20,9,ink,woodLight).rect(4,8,16,3,ink).rect(5,8,3,1,gold).rect(16,8,3,1,gold);
+   else for(let i=0;i<22;i++)p.rect(1+i,5-(id==='lid-before'?Math.floor(i/5):0),4,4,ink).rect(2+i,6-(id==='lid-before'?Math.floor(i/5):0),2,2,woodLight);
+   p.dot(17,12,ink);
+ }else if(id.startsWith('hem-')){
+   for(let x=0;x<24;x++)p.rect(x,0,1,18,['#742f40','#a24c50','#b95852','#8b3540'][x%4]);
+   p.rect(0,1,24,1,gold).rect(0,16,24,1,gold);
+   if(id==='hem-gold')for(let x=1;x<24;x+=4)p.rect(x,13,3,1,cream).rect(x+1,12,1,3,gold);
+ }else p.box(7,1,10,13,ink,gold).rect(9,3,6,8,light).rect(10,14,4,4,wood);
+ await save('props',id,p,'工房と舞台の小道具 '+id);
+}
+await writeFile(`${root}/manifest.json`,JSON.stringify({version:'town-pixel-0.11.0',notes:'Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.',assets:entries},null,2)+'\n');
 let imports='',mapping='';for(const [i,e]of entries.entries()){imports+=`import asset${i} from '../../${root}/${e.file}';\n`;mapping+=`  '${e.id}': {src:asset${i},width:${e.width},height:${e.height}},\n`;}
 await writeFile('src/game/assets.ts',imports+`\nexport const assets:Record<string,{src:string;width:number;height:number}> = {\n${mapping}};\n`);
 console.log(`Generated ${entries.length} pixel assets.`);

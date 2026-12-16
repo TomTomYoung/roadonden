@@ -1,3 +1,4 @@
+import {loomGuide,loomStories,type LoomStory} from './loom-guide.ts';
 import {fareUnlocked,yardGuide,yardStories,type YardStory} from './yard-guide.ts';
 import {townSlots} from '../storage/town-slots.ts';
 import {marketWalks,ticketGuide} from './market-guide.ts';
@@ -19,14 +20,25 @@ const $ = <T extends HTMLElement>(id:string) => document.getElementById(id) as T
 const canvas=$<HTMLCanvasElement>('town'),renderer=new BlockRenderer(canvas);
 const modal=$<HTMLDialogElement>('modal'),body=$('modal-body');
 const sim=new Simulation(content),clock=new FixedClock();
-const saves=new Saves(townSlots({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)}),'roadonden:town:v10:');
+const saves=new Saves(townSlots({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)}),'roadonden:town:v11:');
 let guiding=false,marketGuide=false;
 let yardStory:YardStory|null=null;
-const currentGuide=()=>yardStory?yardGuide(state,yardStory):marketGuide?ticketGuide(state):dinnerGuide(state);
+let loomStory:LoomStory|null=null;
+const currentGuide=()=>loomStory?loomGuide(state,loomStory):yardStory?yardGuide(state,yardStory):marketGuide?ticketGuide(state):dinnerGuide(state);
 let state=sim.snapshot(),paused=false,fast=false,path:string[]=[],lastFrame=performance.now(),lastTickTime=lastFrame,seenEvent=0,toastTimer=0,uiSignature='';
 const definitions=new Map(content.actions.map(a=>[a.id,a]));
 const places=new Map(content.places.map(p=>[p.id,p]));
 const completionWords:Record<string,string>={
+ C049:'「きみの分も、カップを出そうか」',
+ C050:'「あの印が合ったとき、もう昼飯を食ってよかったんだなあ」',
+ C051:'「尾が二つに分かれるところが好きなんだ」',
+ C052:'「あの人ね、必ず二つ入れたか聞くの」',
+ C053:'「今日の絵は一枚。紙くずは籠いっぱい」',
+ C055:'「久しぶりに階段の窓から海が見えたよ」',
+ C056:'「あの鉛筆の線、わしより細かったよ」',
+ C058:'「箱をもうひとつ作るの。今度は贈り物」',
+ C071:'「三つ数えるの、やっぱり好きだな」',
+ C072:'「一度だけ私も客席で見たかったんだ」',
  C027:'「聞こえる？　さっきまでの、袋を突き返す音よりずっといい音でしょう」',
  C028:'「両手が空くと、歩くときってこんなに腕を振るもんだったかね」',
  C029:'「父は端っこが好きでね。私のぶん、残してくれるかしら」',
@@ -76,7 +88,14 @@ function talk(who:string){if(moving(P)||moving(who)){toast('歩き終えてか�
  }
  if(!options.children.length)paragraph('今は、様子を見守ろう。');body.append(options,button('話を終える',close,'subtle'));
 }
-function contextAction(i:Interaction){open(i.label,'あたりを見る');paragraph(i.text.startsWith('「')?'相手に声をかけてみよう。':`ここで「${i.label}」を試せます。`);body.append(button('やってみる',()=>act(i),'primary'));}
+function contextAction(i:Interaction){open(i.label,'あたりを見る');
+ if(['bird.flip','bird.turn','bird.compare'].includes(i.id)){
+   const display=document.createElement('div');display.className='loom-panel';
+   const image=cloth(!state.facts['bird.face']);
+   if(state.facts['bird.face']&&!state.facts['bird.right']){image.style.transform='rotate(180deg)';image.alt='赤い耳が左にある逆さの見本';}
+   display.append(image);body.append(display);
+ }
+ paragraph(i.text.startsWith('「')?'相手に声をかけてみよう。':`ここで「${i.label}」を試せます。`);body.append(button('やってみる',()=>act(i),'primary'));}
 function walk(to:string){if(state.facts['quay.playerHolding']){toast('荷を支えている。受け台へ下ろすまでは離れられない。');return;}if(occupied()||state.pending.some(p=>p.command.kind==='start'&&p.command.actorId===P)){toast('いまの行動が終わってから歩こう。');return;}path=playerRoute(state.actors[P]!.locationId,to,state);fast=false;renderer.follow();if(path.length){paused=false;syncPause();startNextWalk();}else if(to!==state.actors[P]!.locationId)toast('戸が閉じている。入口や側窓で用件を伝えよう。');}
 function startNextWalk(){if(!path.length||occupied())return;const from=state.actors[P]!.locationId,to=path[0]!,id=walkId(P,from,to),a=definitions.get(id)!;if(a.resources.some(r=>state.reservations[r]!==undefined))return;if(!check(a.startGuard,state)){path=[];toast('戸が閉じている。入口でできることを探してみよう。');return;}path.shift();startAction(id);}
 function inventory(){open('持ち物');const held=content.objects.filter(o=>state.objects[o.id]!.custody.kind==='actor'&&(state.objects[o.id]!.custody as {id:string}).id===P);if(!held.length)paragraph('いま、預かっているものはありません。');for(const o of held){const row=document.createElement('div');row.className='journal-entry';paragraph(o.name,row);const owner=content.actors.find(a=>a.id===o.ownerId)!.displayName;const sub=document.createElement('small');sub.textContent=`持ち主：${owner}　数量：${state.objects[o.id]!.quantity}`;row.append(sub);body.append(row);}for(const l of content.loans??[])if(l.id==='shoes'&&state.loans[l.id]?.status==='borrowed'&&state.actors[P]!.accepted['loan.leo'])paragraph(`貸出の約束：${l.policy}`);paragraph('手渡しや返却は、相手や返却場所のそばで行えます。');}
@@ -121,7 +140,7 @@ function fareTicket(){
  panel.append(left,stub);body.append(panel);
 }
 
-function notebook(){open('暮らしの手帳','見聞きしたこと');if(state.facts['fare.pocket'])fareTicket();body.append(button('工房裏の午後',yardMenu,'market-link'),button('市場通りの寄り道',marketMenu,'market-link'));recentInteractions();const known=Object.keys(state.knownCompletions);if(known.length){const e=paragraph(`暮らしが進んだと確かめた人：${known.length}人`);e.className='confirmed';for(const id of known)paragraph(`${content.actors.find(a=>a.id===id)!.displayName} — ${content.actors.find(a=>a.id===id)!.goal}`);}
+function notebook(){open('暮らしの手帳','見聞きしたこと');sampleBook();body.append(button('工房の青い鳥',loomMenu,'loom-link'));if(state.facts['fare.pocket'])fareTicket();body.append(button('工房裏の午後',yardMenu,'market-link'),button('市場通りの寄り道',marketMenu,'market-link'));recentInteractions();const known=Object.keys(state.knownCompletions);if(known.length){const e=paragraph(`暮らしが進んだと確かめた人：${known.length}人`);e.className='confirmed';for(const id of known)paragraph(`${content.actors.find(a=>a.id===id)!.displayName} — ${content.actors.find(a=>a.id===id)!.goal}`);}
  const beliefs=Object.values(state.actors[P]!.beliefs).filter(b=>b.stance==='believe').sort((a,b)=>b.acquiredAt-a.acquiredAt);if(!beliefs.length)paragraph('まだ手掛かりがありません。近くの人に話しかけたり、あたりを見たりしてみましょう。');
  for(const b of beliefs){const row=document.createElement('div');row.className='journal-entry';const source=content.actors.find(a=>a.id===b.sourceId)?.displayName;const small=document.createElement('small');const evidence=state.events.find(e=>b.evidenceEventIds.includes(e.id));const where=evidence?places.get(evidence.locationId)?.name:undefined;small.textContent=`${where?where+' ・ ':''}${b.sourceKind==='testimony'?`${source??'住民'}から聞いたこと`:'その場で確かめたこと'}`;row.append(small);paragraph(content.propositions.find(p=>p.id===b.propositionId)!.description,row);body.append(row);}
 }
@@ -166,7 +185,7 @@ function saveMenu(resumeOnly=false){
  const stack=document.createElement('div');stack.className='stack';for(const slot of ['auto','previous'] as const)stack.append(button(slot==='auto'?'最新の自動保存から再開':'一つ前の自動保存から再開',()=>{saves.read(sim,slot);afterLoad();}));
  if(!resumeOnly)stack.append(button('セーブをJSONファイルで持ち出す',()=>{const blob=new Blob([saves.export(sim)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='roadonden-town-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));body.append(stack);
  const label=document.createElement('label');label.className='file-label';label.textContent='JSONセーブを読み込む';const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{const file=input.files?.[0];if(file){saves.import(sim,await file.text());afterLoad();}}catch(error){toast(`読み込めませんでした：${error instanceof Error?error.message:String(error)}`,true);} };label.append(input);body.append(label);
- paragraph('自動保存は通常速度で約2分遊ぶごと。街の拡張前とは保存枠が別です。以前のセーブは、その版から再開できます。');const blockLegacy=document.createElement('a');blockLegacy.href='legacy/block-0.3.0.html';blockLegacy.textContent='旧・三棟版を開く（block-0.3.0のセーブ用）';const townLegacy=document.createElement('a');townLegacy.href='legacy/town-0.4.0.html';townLegacy.textContent='前の全体マップ版を開く（town-0.4.0のセーブ用）';const previousTown=document.createElement('a');previousTown.href='legacy/town-0.5.0.html';previousTown.textContent='前の全体マップ版を開く（town-0.5.0のセーブ用）';const v6Town=document.createElement('a');v6Town.href='legacy/town-0.6.0.html';v6Town.textContent='前の全体マップ版を開く（town-0.6.0のセーブ用）';const v7Town=document.createElement('a');v7Town.href='legacy/town-0.7.0.html';v7Town.textContent='前の全体マップ版を開く（town-0.7.0のセーブ用）';const v8Town=document.createElement('a');v8Town.href='legacy/town-0.8.0.html';v8Town.textContent='前の全体マップ版を開く（town-0.8.0のセーブ用）';const v9Town=document.createElement('a');v9Town.href='legacy/town-0.9.0.html';v9Town.textContent='市場通り版を開く（town-0.9.0のセーブ用）';body.append(v9Town,document.createElement('br'),v8Town,document.createElement('br'),v7Town,document.createElement('br'),v6Town,document.createElement('br'),previousTown,document.createElement('br'),townLegacy,document.createElement('br'),blockLegacy,document.createElement('br'));const legacy=document.createElement('a');legacy.href='legacy/dinner-0.2.0.html';legacy.textContent='旧・街歩き版を開く（旧セーブ用）';body.append(legacy);
+ paragraph('自動保存は通常速度で約2分遊ぶごと。街の拡張前とは保存枠が別です。以前のセーブは、その版から再開できます。');const blockLegacy=document.createElement('a');blockLegacy.href='legacy/block-0.3.0.html';blockLegacy.textContent='旧・三棟版を開く（block-0.3.0のセーブ用）';const townLegacy=document.createElement('a');townLegacy.href='legacy/town-0.4.0.html';townLegacy.textContent='前の全体マップ版を開く（town-0.4.0のセーブ用）';const previousTown=document.createElement('a');previousTown.href='legacy/town-0.5.0.html';previousTown.textContent='前の全体マップ版を開く（town-0.5.0のセーブ用）';const v6Town=document.createElement('a');v6Town.href='legacy/town-0.6.0.html';v6Town.textContent='前の全体マップ版を開く（town-0.6.0のセーブ用）';const v7Town=document.createElement('a');v7Town.href='legacy/town-0.7.0.html';v7Town.textContent='前の全体マップ版を開く（town-0.7.0のセーブ用）';const v8Town=document.createElement('a');v8Town.href='legacy/town-0.8.0.html';v8Town.textContent='前の全体マップ版を開く（town-0.8.0のセーブ用）';const v9Town=document.createElement('a');v9Town.href='legacy/town-0.9.0.html';v9Town.textContent='市場通り版を開く（town-0.9.0のセーブ用）';const v10Town=document.createElement('a');v10Town.href='legacy/town-0.10.0.html';v10Town.textContent='工房裏の午後を開く（town-0.10.0のセーブ用）';body.append(v10Town,document.createElement('br'),v9Town,document.createElement('br'),v8Town,document.createElement('br'),v7Town,document.createElement('br'),v6Town,document.createElement('br'),previousTown,document.createElement('br'),townLegacy,document.createElement('br'),blockLegacy,document.createElement('br'));const legacy=document.createElement('a');legacy.href='legacy/dinner-0.2.0.html';legacy.textContent='旧・街歩き版を開く（旧セーブ用）';body.append(legacy);
  if(resumeOnly)body.prepend(button('最初の画面に戻る',()=>help(true),'subtle'));
  else body.append(button('最初から歩き直す',()=>{open('最初から歩き直しますか');paragraph('現在の進行だけを初期状態に戻します。保存枠に残した記録は消えません。');body.append(button('最初から始める',()=>{sim.load(new Simulation(content).save());afterLoad(true);},'primary'));}));
 }
@@ -245,10 +264,69 @@ function yardMenu(){
  body.append(button('戻る',()=>help(firstScreen),'subtle resume'));
 }
 
-function guideMode(on:boolean,market=false,story:YardStory|null=null){
+function cloth(back=false){
+ const image=new Image();
+ image.className='loom-cloth';image.alt=back?'青い糸が長く渡る裏側':'赤い耳が右にある布。向かい合うツバメ二羽と麦一穂';
+ image.src=assets[back?'props.bird-back':'props.bird-face']!.src;
+ return image;
+}
+function sampleBook(){
+ if(state.actors[P]!.beliefs['bird.shelf']?.stance!=='believe')return;
+ const page=document.createElement('section');page.className='sample-book';
+ const header=document.createElement('strong');header.textContent='見本帖　／　飛ばない二羽';
+ const view=document.createElement('div');view.className='loom-panel';view.append(cloth());
+ let back=false;
+ const flip=button('裏返す',()=>{
+   back=!back;view.replaceChildren(cloth(back));flip.textContent=back?'表に戻す':'裏返す';
+ });
+ const legend=document.createElement('small');
+ legend.textContent=state.actors[P]!.beliefs['hem.blue.sew']?.stance==='believe'?'ウィルとサイリル　／　小劇場の幕に採用':'ウィルとサイリル　／　受取棚に一枚';
+ page.append(header,view,legend,flip);body.append(page);
+}
+function loomMenu(){
+ const firstScreen=$('modal-title').textContent==='商店街の向こうへ';
+ open('工房の青い鳥','織りと機械の共同工房　／　街の小劇場');
+ const hero=document.createElement('div');hero.className='loom-panel';hero.append(cloth());body.append(hero);
+ const rows=document.createElement('div');rows.className='market-walks loom-walks';body.append(rows);
+ for(const [key,who,title,synopsis] of loomStories){
+   const next=loomGuide(state,key);
+   const row=button('',()=>{
+     if(occupied()){toast('今の動作を終えてから行き先を選びましょう。');return;}
+     guideMode(true,false,null,key);
+     if(next.to&&next.to!==state.actors[P]!.locationId)walk(next.to);
+   },'market-row loom-row');row.dataset.story=key;
+   const portrait=new Image();portrait.src=assets['residents.'+who]!.src;portrait.alt='';
+   const copy=document.createElement('span'),heading=document.createElement('strong'),note=document.createElement('small');
+   heading.textContent=title;note.textContent=next.stage===8?next.tip:synopsis;copy.append(heading,note);
+   const tag=document.createElement('span');tag.className='walk-tag';
+   tag.textContent=next.stage===8?'見届けました':key==='close'?'連作　／　案内付き':key==='curtain'?'小劇場　／　案内付き':'案内付き';
+   row.append(portrait,copy,tag);rows.append(row);
+ }
+ body.append(button('戻る',()=>help(firstScreen),'subtle resume'));
+}
+function detailView(){
+ const el=$('loom-detail'),where=state.actors[P]!.locationId;
+ const knows=(k:string)=>state.actors[P]!.beliefs[k]?.stance==='believe';
+ // The player physically turns this cloth. Draw that change in the very same tick
+ // as the completed action, before delivery of the room's observation.
+ const face=state.facts['bird.face'],right=state.facts['bird.right'];
+ const visible=!!loomStory&&((where==='loom'&&state.facts['bird.back']&&!state.facts['bird.cut'])||(where==='finished'&&knows('bird.shelf')&&loomStory==='bird'));
+ el.hidden=!visible;
+ if(!visible)return;
+ const kind=right?'front':face?'turned':'back';
+ if(el.dataset.side!==kind){
+   el.dataset.side=kind;
+   const swatch=cloth(!face);
+   if(kind==='turned')swatch.alt='赤い耳は左。麦の穂先が下を向いている';
+   el.replaceChildren(swatch);
+ }
+}
+
+function guideMode(on:boolean,market=false,story:YardStory|null=null,loom:LoomStory|null=null){
+ loomStory=loom;
  yardStory=story;
  marketGuide=market;
- $('guide').setAttribute('aria-label',story?'工房裏の午後':market?'七番の半券':'最初のおつかい');
+ $('guide').setAttribute('aria-label',loom?'工房の青い鳥':story?'工房裏の午後':market?'七番の半券':'最初のおつかい');
  guiding=on;$('guide').hidden=!on;
  close();renderGuide();
  if(on)$('guide').scrollIntoView({block:'nearest'});
@@ -265,18 +343,18 @@ function help(welcome=false){
   body.append(scene);
   body.append(button('ノラの部屋へ歩く',()=>{
    guideMode(true);walk('home');
-  },'primary start'),button('市場通りの寄り道',marketMenu,'start market-link'),button('工房裏の午後',yardMenu,'start yard-link'),button('街を歩く',close,'start'),button('保存した街から再開',()=>saveMenu(true),'subtle resume'));
+  },'primary start'),button('市場通りの寄り道',marketMenu,'start market-link'),button('工房裏の午後',yardMenu,'start yard-link'),button('工房の青い鳥',loomMenu,'start loom-link'),button('街を歩く',close,'start'),button('保存した街から再開',()=>saveMenu(true),'subtle resume'));
   body.querySelector('button')?.focus({preventScroll:true});
   paragraph('「？」から案内を選び直せます。続きは手帳からも。').className='welcome-hint';
   return;
  }
- body.append(button(guiding&&!marketGuide&&!yardStory?'おつかいの案内を終了':'ノラのおつかいを案内',()=>guideMode(!guiding||marketGuide||!!yardStory),'primary start'),
-   button('市場通りの寄り道',marketMenu,'start market-link'),button('工房裏の午後',yardMenu,'start yard-link'));
+ body.append(button(guiding&&!marketGuide&&!yardStory&&!loomStory?'おつかいの案内を終了':'ノラのおつかいを案内',()=>guideMode(!guiding||marketGuide||!!yardStory||!!loomStory),'primary start'),
+   button('市場通りの寄り道',marketMenu,'start market-link'),button('工房裏の午後',yardMenu,'start yard-link'),button('工房の青い鳥',loomMenu,'start loom-link'));
  paragraph('部屋や通りを選ぶと、廊下や階段を通って歩きます。地図では場所や人の名前を検索できます。着いたら「声をかける」から相手を選びましょう。');
  paragraph('相手が返事をしたり、仕事を終えたりするまで少し時間がかかります。会話や手帳を閉じると、街の時間が進みます。');
  paragraph('地図をドラッグして移動、＋−やホイールで拡大・縮小。「全体」で街を見渡し、「あなたへ」で自分に戻ります。');
  paragraph('矢印 / WASD で歩く、E で会話、M で地図、I で持ち物、J で手帳、Esc で一時停止・再開。');
- paragraph('54人と犬の物語を遊べます。残る46人の暮らしとエリア別の探索画面は制作中です。').className='welcome-note';
+ paragraph('64人と犬の物語を遊べます。残る36人の暮らしとエリア別の探索画面は制作中です。').className='welcome-note';
  body.append(button('街を歩く',close,'start'));
 }
 
@@ -292,7 +370,9 @@ function renderGuide(){
  const title=stage===8?'配達完了':stage===7?'受け取りの報告':stage===6?'野菜の配達':stage>=4?'食品店で注文を確認':'201号室の夕食';
  const setText=(el:HTMLElement,text:string)=>{if(el.textContent!==text)el.textContent=text;};
  const yardName=yardStory==='fare'?'赤い帆のきっぷ':yardStory?yardStories.find(story=>story[0]===yardStory)![2]:'';
- setText($('guide-title'),yardStory?'工房裏　／　'+yardName+(stage===8?'　完了':''):marketGuide?'市場通り　／　七番の半券'+(stage===8?'　完了':''):'最初のおつかい　／　'+title);
+ const loomName=loomStory?loomStories.find(story=>story[0]===loomStory)![2]:'';
+ detailView();
+ setText($('guide-title'),loomStory?'青い鳥　／　'+loomName+(stage===8?'　完了':''):yardStory?'工房裏　／　'+yardName+(stage===8?'　完了':''):marketGuide?'市場通り　／　七番の半券'+(stage===8?'　完了':''):'最初のおつかい　／　'+title);
  setText($('guide-tip'),tip);
  cta.dataset.action=action;
  cta.disabled=false;
@@ -304,12 +384,12 @@ function renderGuide(){
  }else if(busy||walking){
   setText(cta,walking?'歩いています…':'行動中…');cta.disabled=true;
  }else if(stage===8){
-  setText(cta,marketGuide||(yardStory&&yardStory!=='fare')?'次の寄り道を選ぶ':'手帳を開く');cta.onclick=()=>{guiding=false;$('guide').hidden=true;if(yardStory==='fare')notebook();else if(yardStory)yardMenu();else if(marketGuide)marketMenu();else notebook();};
+  setText(cta,loomStory||marketGuide||(yardStory&&yardStory!=='fare')?'次の寄り道を選ぶ':'手帳を開く');cta.onclick=()=>{guiding=false;$('guide').hidden=true;if(loomStory)loomMenu();else if(yardStory==='fare')notebook();else if(yardStory)yardMenu();else if(marketGuide)marketMenu();else notebook();};
  }else if(!here){
   setText(cta,(to==='home'?'A棟201号室':to==='market'?'メイベル食品店':places.get(to)!.name)+'へ歩く');
   cta.onclick=()=>walk(to);
  }else if(!target||!usable(target)||(who&&moving(who))){
-  if((marketGuide||yardStory)&&!target){
+  if((marketGuide||yardStory||loomStory)&&!target){
    setText(cta,fast?'待つのをやめる':'少し待つ');cta.onclick=()=>$('wait').click();
   }else{setText(cta,'返事や到着を待っています…');cta.disabled=true;}
  }else{

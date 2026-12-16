@@ -41,7 +41,9 @@ test('old block and dinner saves keep separate slots and fail import without rep
  const v7={...old,contentVersion:'town-0.7.0'};data.set('roadonden:town:v7:manual:1',JSON.stringify(v7));
  const v8={...old,contentVersion:'town-0.8.0'};data.set('roadonden:town:v8:manual:1',JSON.stringify(v8));
  const v9={...old,contentVersion:'town-0.9.0'};data.set('roadonden:town:v9:manual:1',JSON.stringify(v9));
- const saves=new Saves(store,'roadonden:town:v10:');saves.write(s,1);const before=s.save();
+ const v10={...old,contentVersion:'town-0.10.0'};data.set('roadonden:town:v10:manual:1',JSON.stringify(v10));
+ const saves=new Saves(store,'roadonden:town:v11:');saves.write(s,1);const before=s.save();
+ assert.throws(()=>saves.import(s,JSON.stringify(v10)));assert.deepEqual(JSON.parse(data.get('roadonden:town:v10:manual:1')),v10);
  assert.throws(()=>saves.import(s,JSON.stringify(v9)));assert.equal(JSON.parse(data.get('roadonden:town:v9:manual:1')).contentVersion,'town-0.9.0');assert.match(readFileSync('legacy/town-0.9.0.html','utf8'),/roadonden:town:v9:/);
  assert.throws(()=>saves.import(s,JSON.stringify(v8)));assert.equal(JSON.parse(data.get('roadonden:town:v8:manual:1')).contentVersion,'town-0.8.0');assert.match(readFileSync('legacy/town-0.8.0.html','utf8'),/roadonden:town:v8:/);
  assert.throws(()=>saves.import(s,JSON.stringify(v7)));assert.equal(JSON.parse(data.get('roadonden:town:v7:manual:1')).contentVersion,'town-0.7.0');assert.match(readFileSync('legacy/town-0.7.0.html','utf8'),/roadonden:town:v7:/);
@@ -51,7 +53,7 @@ test('old block and dinner saves keep separate slots and fail import without rep
  assert.throws(()=>saves.import(s,JSON.stringify(oldBlock)));assert.throws(()=>saves.import(s,JSON.stringify(old)));assert.deepEqual(s.save(),before);
  assert.equal(JSON.parse(data.get('roadonden:dinner:v2:manual:1')).contentVersion,'dinner-0.2.0');
  assert.equal(JSON.parse(data.get('roadonden:block:v3:manual:1')).contentVersion,'block-0.3.0');
- assert.equal(JSON.parse(data.get('roadonden:town:v10:manual:1')).contentVersion,'town-0.10.0');
+ assert.equal(JSON.parse(data.get('roadonden:town:v11:manual:1')).contentVersion,'town-0.11.0');
  assert.match(readFileSync('legacy/block-0.3.0.html','utf8'),/roadonden:block:v3:/);
  assert.match(readFileSync('legacy/dinner-0.2.0.html','utf8'),/roadonden:dinner:v2:/);
 });
