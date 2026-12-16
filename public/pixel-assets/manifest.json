@@ -1,5 +1,5 @@
 {
-  "version": "town-pixel-0.10.0",
+  "version": "town-pixel-0.11.0",
   "notes": "Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.",
   "assets": [
     {
@@ -4014,6 +4014,276 @@
       "pixelHeight": 18,
       "pixelScale": 4,
       "usage": "工房裏の小道具 wet-leaf",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.bird-face",
+      "file": "props/bird-face.svg",
+      "width": 384,
+      "height": 136,
+      "pixelWidth": 96,
+      "pixelHeight": 34,
+      "pixelScale": 4,
+      "usage": "麦一穂とツバメ二羽の見本",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.bird-back",
+      "file": "props/bird-back.svg",
+      "width": 384,
+      "height": 136,
+      "pixelWidth": 96,
+      "pixelHeight": 34,
+      "pixelScale": 4,
+      "usage": "渡り糸が長い裏面",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.bird-loom",
+      "file": "props/bird-loom.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 bird-loom",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.bird-roll",
+      "file": "props/bird-roll.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 bird-roll",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.bird-plate",
+      "file": "props/bird-plate.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 bird-plate",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.bird-shut",
+      "file": "props/bird-shut.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 bird-shut",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.jug-leak",
+      "file": "props/jug-leak.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 jug-leak",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.jug-dry",
+      "file": "props/jug-dry.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 jug-dry",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.jug-pair",
+      "file": "props/jug-pair.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 jug-pair",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.cool-mist",
+      "file": "props/cool-mist.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 cool-mist",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.cool-clear",
+      "file": "props/cool-clear.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 cool-clear",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.lid-before",
+      "file": "props/lid-before.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 lid-before",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.lid-open",
+      "file": "props/lid-open.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 lid-open",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.lid-shut",
+      "file": "props/lid-shut.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 lid-shut",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.hem-drop",
+      "file": "props/hem-drop.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 hem-drop",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.hem-gold",
+      "file": "props/hem-gold.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 hem-gold",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.two-teas",
+      "file": "props/two-teas.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 two-teas",
+      "states": [
+        "static"
+      ],
+      "source": "scripts/make-town-assets.mjs",
+      "license": "Project original"
+    },
+    {
+      "id": "props.cue-lamp",
+      "file": "props/cue-lamp.svg",
+      "width": 96,
+      "height": 72,
+      "pixelWidth": 24,
+      "pixelHeight": 18,
+      "pixelScale": 4,
+      "usage": "工房と舞台の小道具 cue-lamp",
       "states": [
         "static"
       ],

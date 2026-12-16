@@ -341,35 +341,35 @@ export const residentPlacements = [
     "name": "フランシス シフト",
     "initialLocation": "machine",
     "destination": "workRest",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C050",
     "name": "サイラス ベルト",
     "initialLocation": "machine",
     "destination": "workRest",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C051",
     "name": "ウィル ウィーブ",
     "initialLocation": "loom",
     "destination": "finished",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C052",
     "name": "モイラ スチーム",
     "initialLocation": "heated",
     "destination": "workRest",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C053",
     "name": "サイリル パターン",
     "initialLocation": "pattern",
     "destination": "finished",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C054",
@@ -383,14 +383,14 @@ export const residentPlacements = [
     "name": "アーサー ウォーター",
     "initialLocation": "water",
     "destination": "water",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C056",
     "name": "イヴォ ジョイント",
     "initialLocation": "wood",
     "destination": "wood",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C057",
@@ -404,7 +404,7 @@ export const residentPlacements = [
     "name": "クイン ボックス",
     "initialLocation": "finished",
     "destination": "tools",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C059",
@@ -495,14 +495,14 @@ export const residentPlacements = [
     "name": "オーレン ロープ",
     "initialLocation": "curtain",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C072",
     "name": "アルマ ヘム",
     "initialLocation": "costume",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C073",

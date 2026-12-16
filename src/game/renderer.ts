@@ -171,6 +171,36 @@ export class BlockRenderer {
    const current=s.actions.find(a=>a.definitionId===id&&a.phase==='running');
    return current?Math.min(1,(current.elapsedTicks+subtick)/this.definitions.get(id)!.durationTicks):0;
   };
+  // The stage border and the loose roll are different views of the very same item.
+  const loom=blockPlaceById.get('loom')!,stage=blockPlaceById.get('stage')!;
+  this.asset('props.bird-loom',loom.x-49,loom.y-99,1);
+  if(isAt('birdSample','loom')){
+    const up=s.facts['bird.right'],face=s.facts['bird.face'];
+    c.save();c.translate(loom.x,loom.y-62+(s.facts['bird.stop']?0:Math.round(Math.sin(time*.5)*2)));
+    if(face&&!up)c.rotate(Math.PI);
+    this.asset(face?'props.bird-face':'props.bird-back',-41,-15,.215);c.restore();
+  }
+  if(isAt('birdChart','pattern'))prop('bird-plate','pattern',-41,-47,.65);
+  if(isAt('birdSample','finished')){
+    const shelf=blockPlaceById.get('finished')!;
+    this.asset('props.bird-face',shelf.x-49,shelf.y-98,.23);
+    if(isAt('hemCloth','finished'))prop('bird-roll','finished',12,-30,.46);
+  }
+  prop(s.facts['cool.lock']?'bird-shut':'bird-plate','machine',-39,-49,.57);
+  prop(s.facts['cool.wait']?'cool-clear':'cool-mist','heated',-45,-63,.74);
+  if(s.facts['cool.tea'])prop('two-teas','workRest',-18,-20,.65);
+  if(isAt('jugPail','water'))prop(s.facts['jug.fill.repair']||s.facts['jug.split']?'jug-dry':'jug-leak','water',-44,-34,.55);
+  if(isAt('jugA','water'))prop('jug-pair','water',8,-42,.57);
+  if(isAt('firstBox','finished'))prop('lid-before','finished',-51,-10,.6);
+  if(isAt('firstBox','tools'))prop(s.facts['lid.pack']?'lid-shut':s.facts['lid.fix']?'lid-open':'lid-before','tools',-40,-42,.7);
+  const rise=(s.facts['hem.rise']&&!s.facts['hem.down']?1:0)+progress('hem.rise')+progress('hem.encoreUp')-progress('hem.encoreDown');
+  const y=stage.y-106-Math.round(69*rise);
+  c.save();c.beginPath();c.rect(stage.x-56,stage.y-106,112,84);c.clip();
+  this.asset(s.facts['hem.rust.sew']?'props.hem-gold':'props.hem-drop',stage.x-56,y,1.17);
+  if(s.facts['hem.blue.sew'])this.asset('props.bird-face',stage.x-56,y+44,.292);
+  c.restore();
+  if(s.facts['hem.wings'])prop('cue-lamp','wings',-29,-59,.53);
+  if(s.facts['hem.start'])for(const dx of [-51,27])prop('cue-lamp','stage',dx,-60,.43);
   const bay=blockPlaceById.get('cartBay')!;
   c.strokeStyle='#fff9de';c.lineWidth=4;c.strokeRect(bay.x-68,bay.y-56,136,76);
   for(const dx of [-54,47])for(const dy of [-49,5]){c.fillStyle='#6c796d';c.fillRect(bay.x+dx,bay.y+dy,10,11);}
@@ -279,6 +309,8 @@ export class BlockRenderer {
    if(actor.id==='C035'&&s.facts['queue.play']&&!pos.moving){
     const jump=Math.max(0,Math.sin(time*.4));pos.y-=jump*13;pos.x+=Math.sin(time*.2)*11;frame=jump>0?5:0;
    }
+   if(['C049','C050','C052'].includes(actor.id)&&s.actors[actor.id]!.locationId==='workRest'&&!pos.moving)frame=4;
+   if(actor.id==='C072'&&s.facts['hem.free']&&!s.facts['hem.rise'])frame=5;
    if(actor.id==='C036'&&s.facts['nina.eat']&&!pos.moving)frame=4;
    if(actor.id==='C021'&&s.facts['bee.rest'])frame=4;
    if(['C034','C057'].includes(actor.id)&&s.completions[actor.id]&&!pos.moving)frame=4;
