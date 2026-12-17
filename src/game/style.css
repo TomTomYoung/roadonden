@@ -120,3 +120,6 @@
  #modal-body .resume{min-height:31px;padding:4px}
  #modal-body .welcome-hint{font-size:10.5px}
 }
+
+.school-link{background:#f9e4d4;border-color:#c58c74;color:#813b30}
+.school-link:hover{background:#f7d7be}

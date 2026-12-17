@@ -411,35 +411,35 @@ export const residentPlacements = [
     "name": "アイダ ベル",
     "initialLocation": "clubExit",
     "destination": "clubExit",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C060",
     "name": "バート ペーパー",
     "initialLocation": "clubCraft",
     "destination": "clubStage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C061",
     "name": "オリーブ カップ",
     "initialLocation": "clubDrink",
     "destination": "clubExit",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C062",
     "name": "フィリップ ゲート",
     "initialLocation": "clubExit",
-    "destination": "pickupFront",
-    "implemented": false
+    "destination": "T.hall1",
+    "implemented": true
   },
   {
     "id": "C063",
     "name": "ミナ ブラシ",
     "initialLocation": "clubDry",
     "destination": "clubDry",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C064",
@@ -452,29 +452,29 @@ export const residentPlacements = [
     "id": "C065",
     "name": "ソフィー ドア",
     "initialLocation": "pickupFront",
-    "destination": "pickupBack",
-    "implemented": false
+    "destination": "south.3",
+    "implemented": true
   },
   {
     "id": "C066",
     "name": "グレアム ホーム",
     "initialLocation": "pickupBack",
-    "destination": "pickupFront",
-    "implemented": false
+    "destination": "south.3",
+    "implemented": true
   },
   {
     "id": "C067",
     "name": "ルーシー スパイン",
     "initialLocation": "clubBooks",
     "destination": "reading",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C068",
     "name": "アーチー マーブル",
     "initialLocation": "playRoom",
     "destination": "playRoom",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C069",

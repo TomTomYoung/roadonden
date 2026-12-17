@@ -57,11 +57,24 @@ for(const kind of kinds){const p=new Pixels(32,30);p.rect(0,0,32,30,'#e8d8b5').r
 const shirts=['#658d85','#b5745c','#7c87a4','#b39857','#a07c91','#71875e','#6c99a8','#a48466'];
 const skins=['#d7ab80','#bd8e69','#e5bf95','#b67f5d','#d0a789'];
 for(const [index,id]of ['player',...Array.from({length:100},(_,i)=>`C${String(i+1).padStart(3,'0')}`)].entries()){
- const p=new Pixels(96,20),top=id==='player'?'#b35e48':shirts[index%shirts.length],skin=skins[index%skins.length],hair=['#4d4743','#775b48','#aca392','#353e43'][index%4],child=[3,4,20,35,43,60,63,64,68].includes(index);
+ const p=new Pixels(96,20),top=id==='player'?'#b35e48':shirts[index%shirts.length],skin=skins[index%skins.length],hair=['#4d4743','#775b48','#aca392','#353e43'][index%4],child=[3,4,20,35,43,60,64,65,68].includes(index);
  for(let frame=0;frame<6;frame++){const x=frame*16,hy=child?6:3,by=hy+5;const leg=frame===4?17:16,step=frame===1?-1:frame===2?1:0;p.rect(x+4,19,9,1,'#52665b55');p.rect(x+5,leg,3,3,'#465764').rect(x+9,leg,3,3,'#465764');if(frame===1||frame===2){p.rect(x+5+step,18,3,1,palette.dark).rect(x+9-step,18,3,1,palette.dark);}p.rect(x+4,by,9,child?6:8,top).rect(x+5,by+1,1,5,'#ffffff22').rect(x+6,hy,5,5,skin).rect(x+5,hy-1,7,2,hair).rect(x+5,hy,1,3,hair).dot(x+9,hy+2,palette.dark);
  if(index%5===0)p.rect(x+6,by+1,5,6,palette.cream);if(index%7===0)p.rect(x+4,hy-1,9,1,top).rect(x+6,hy-3,5,2,top);
  if(frame===3)p.rect(x+3,by+4,3,2,skin).rect(x+11,by+4,3,2,skin).rect(x+6,by+4,5,3,palette.woodLight);else if(frame===5)p.line(x+3,by+2,x+1,hy,skin).line(x+13,by+2,x+15,hy-1,skin);else p.rect(x+3,by+2,2,4,skin).rect(x+13,by+2,2,4,skin);
  if(frame===4)p.rect(x+4,17,4,2,'#465764').rect(x+10,17,4,2,'#465764');if(id==='player')p.rect(x+2,by+3,3,5,palette.gold);
+ }
+ // The stage shoes and the red satchel are also clues in the after-school stories.
+ if(index>=59&&index<=68&&index!==64)for(let f=0;f<6;f++){
+  const x=16*f,y=child?11:8;
+  if(index===59)p.rect(x+5,y,7,2,palette.cream).rect(x+8,y+1,2,4,palette.teal).dot(x+8,y+6,palette.gold);
+  if(index===60)p.rect(x+5,18,3,1,palette.red).rect(x+9,18,3,1,palette.red).rect(x+6,y+1,6,2,palette.cream);
+  if(index===61)p.rect(x+6,y+1,5,6,palette.cream).rect(x+5,y+4,7,3,palette.light).rect(x+7,y+4,3,1,palette.red);
+  if(index===62)p.rect(x+3,y+2,2,2,palette.gold).rect(x+7,y+1,4,1,palette.cream).rect(x+6,y+6,6,1,palette.dark);
+  if(index===63)p.rect(x+5,y+2,7,6,palette.cream).dot(x+6,y+4,palette.red).rect(x+8,y+5,2,2,palette.teal).dot(x+10,y+3,palette.gold);
+  if(index===65)p.line(x+11,y,x+5,y+5,palette.wood).rect(x+2,y+3,6,5,palette.red).rect(x+2,y+3,6,1,'#e18768').dot(x+5,y+5,palette.gold);
+  if(index===66)p.rect(x+4,y,9,2,palette.teal).rect(x+5,y+2,2,5,palette.teal).rect(x+5,6,5,1,hair);
+  if(index===67)p.rect(x+4,3,2,6,hair).rect(x+7,4,5,2,palette.teal).dot(x+9,4,palette.cream).rect(x+7,y+1,3,2,palette.gold);
+  if(index===68)p.rect(x+5,y+1,8,1,palette.cream).rect(x+5,y+3,8,1,palette.cream).rect(x+5,y+5,8,1,palette.cream);
  }
  // Small working details keep the market residents distinct even when they stand together.
  if([27,28,29,30,31,32,33,35,36,37,38,39,40,41,42,43,46,47,48].includes(index))for(let f=0;f<6;f++){
@@ -331,7 +344,7 @@ for(const id of ['bird-loom','bird-roll','bird-plate','bird-shut','jug-leak','ju
  }else p.box(7,1,10,13,ink,gold).rect(9,3,6,8,light).rect(10,14,4,4,wood);
  await save('props',id,p,'工房と舞台の小道具 '+id);
 }
-await writeFile(`${root}/manifest.json`,JSON.stringify({version:'town-pixel-0.11.0',notes:'Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.',assets:entries},null,2)+'\n');
+await writeFile(`${root}/manifest.json`,JSON.stringify({version:'town-pixel-0.12.0',notes:'Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.',assets:entries},null,2)+'\n');
 let imports='',mapping='';for(const [i,e]of entries.entries()){imports+=`import asset${i} from '../../${root}/${e.file}';\n`;mapping+=`  '${e.id}': {src:asset${i},width:${e.width},height:${e.height}},\n`;}
 await writeFile('src/game/assets.ts',imports+`\nexport const assets:Record<string,{src:string;width:number;height:number}> = {\n${mapping}};\n`);
 console.log(`Generated ${entries.length} pixel assets.`);
