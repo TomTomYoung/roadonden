@@ -43,7 +43,7 @@ async function play(key){
  assert.equal(await guide.innerText(),key==='fare'?'手帳を開く':'次の寄り道を選ぶ');await screen(key+'-end');
  await page.click('#save-menu');const pending=page.waitForEvent('download');await button('セーブをJSONファイルで持ち出す').click();
  const file=dir+'/'+key+'.json';await(await pending).saveAs(file);const save=JSON.parse(await readFile(file,'utf8'));
- assert.equal(save.contentVersion,'town-0.11.0');assert.ok(save.state.completions[completed]);
+ assert.equal(save.contentVersion,'town-0.12.0');assert.ok(save.state.completions[completed]);
  if(key==='haul'){
   for(const who of ['C037','C038','C039','C042','C046'])assert.ok(save.state.completions[who]);
   assert.equal(save.state.objects.paintBox.custody.id,'freightHigh');assert.equal(save.state.objects.cartBody.custody.id,'cartBay');

@@ -51,7 +51,7 @@ async function play(key){
  assert.equal(await guide.innerText(),'次の寄り道を選ぶ');await screen(key+'-end');
  await page.click('#save-menu');const pending=page.waitForEvent('download');await button('セーブをJSONファイルで持ち出す').click();
  const file=dir+'/'+key+'.json';await(await pending).saveAs(file);const save=JSON.parse(await readFile(file,'utf8'));
- assert.equal(save.contentVersion,'town-0.11.0');assert.ok(save.state.completions[completed]);
+ assert.equal(save.contentVersion,'town-0.12.0');assert.ok(save.state.completions[completed]);
  if(key==='bird'||key==='close'){
    assert.ok(save.state.completions.C050&&save.state.completions.C053);
    assert.equal(save.state.objects.birdSample.custody.id,'finished');
