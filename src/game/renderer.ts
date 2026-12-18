@@ -1,3 +1,4 @@
+import {drawTheatre} from './theatre-art.ts';
 import {drawSchool} from './school-art.ts';
 import {along,passage} from '../content/walkways.ts';
 import { assets } from './assets.ts';
@@ -260,6 +261,7 @@ export class BlockRenderer {
   c.restore();
   if(s.facts['hem.wings'])prop('cue-lamp','wings',-29,-59,.53);
   if(s.facts['hem.start'])for(const dx of [-51,27])prop('cue-lamp','stage',dx,-60,.43);
+  drawTheatre(c,s,progress);
   const bay=blockPlaceById.get('cartBay')!;
   c.strokeStyle='#fff9de';c.lineWidth=4;c.strokeRect(bay.x-68,bay.y-56,136,76);
   for(const dx of [-54,47])for(const dy of [-49,5]){c.fillStyle='#6c796d';c.fillRect(bay.x+dx,bay.y+dy,10,11);}
@@ -378,6 +380,12 @@ export class BlockRenderer {
     const jump=Math.max(0,Math.sin(time*.4));pos.y-=jump*13;pos.x+=Math.sin(time*.2)*11;frame=jump>0?5:0;
    }
    if(['C049','C050','C052'].includes(actor.id)&&s.actors[actor.id]!.locationId==='workRest'&&!pos.moving)frame=4;
+   if(actor.id==='C072'&&s.actors.C072!.locationId==='audience'&&!pos.moving)frame=4;
+   if(working&&/^(trial|show)\./.test(working.definitionId)){
+    if(actor.id==='C069'&&working.definitionId.endsWith('.line')&&working.elapsedTicks>=28)frame=4;
+    if(actor.id==='C070')frame=working.elapsedTicks>38?4:0;
+    if(actor.id==='C071')frame=5;
+   }
    if(actor.id==='C072'&&s.facts['hem.free']&&!s.facts['hem.rise'])frame=5;
    if(actor.id==='C036'&&s.facts['nina.eat']&&!pos.moving)frame=4;
    if(actor.id==='C021'&&s.facts['bee.rest'])frame=4;

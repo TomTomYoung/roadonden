@@ -76,6 +76,19 @@ for(const [index,id]of ['player',...Array.from({length:100},(_,i)=>`C${String(i+
   if(index===67)p.rect(x+4,3,2,6,hair).rect(x+7,4,5,2,palette.teal).dot(x+9,4,palette.cream).rect(x+7,y+1,3,2,palette.gold);
   if(index===68)p.rect(x+5,y+1,8,1,palette.cream).rect(x+5,y+3,8,1,palette.cream).rect(x+5,y+5,8,1,palette.cream);
  }
+ // Vera's red waist sash and Julian's folded pages.
+ if(index===69||index===70)for(let f=0;f<6;f++){
+   const x=f*16;
+   if(index===69){
+     p.rect(x+4,8,9,8,'#853952').rect(x+3,14,11,2,'#702942').rect(x+5,11,7,1,'#eda763')
+       .rect(x+4,4,2,6,hair).rect(x+6,8,5,1,palette.cream).dot(x+8,9,palette.gold);
+     if(f===3)p.rect(x+6,12,5,3,palette.cream).rect(x+7,12,3,1,palette.wood);
+   }else{
+     p.rect(x+4,8,9,8,'#315468').rect(x+7,8,3,6,palette.light).rect(x+8,9,1,4,palette.red)
+       .rect(x+8,5,4,1,palette.ink).dot(x+9,5,palette.light).rect(x+10,11,5,5,palette.cream)
+       .rect(x+11,12,3,1,palette.wood).rect(x+11,14,2,1,palette.red);
+   }
+ }
  // Small working details keep the market residents distinct even when they stand together.
  if([27,28,29,30,31,32,33,35,36,37,38,39,40,41,42,43,46,47,48].includes(index))for(let f=0;f<6;f++){
   const x=f*16, y=child?11:8;
@@ -344,7 +357,7 @@ for(const id of ['bird-loom','bird-roll','bird-plate','bird-shut','jug-leak','ju
  }else p.box(7,1,10,13,ink,gold).rect(9,3,6,8,light).rect(10,14,4,4,wood);
  await save('props',id,p,'工房と舞台の小道具 '+id);
 }
-await writeFile(`${root}/manifest.json`,JSON.stringify({version:'town-pixel-0.12.0',notes:'Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.',assets:entries},null,2)+'\n');
+await writeFile(`${root}/manifest.json`,JSON.stringify({version:'town-pixel-0.13.0',notes:'Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.',assets:entries},null,2)+'\n');
 let imports='',mapping='';for(const [i,e]of entries.entries()){imports+=`import asset${i} from '../../${root}/${e.file}';\n`;mapping+=`  '${e.id}': {src:asset${i},width:${e.width},height:${e.height}},\n`;}
 await writeFile('src/game/assets.ts',imports+`\nexport const assets:Record<string,{src:string;width:number;height:number}> = {\n${mapping}};\n`);
 console.log(`Generated ${entries.length} pixel assets.`);
