@@ -123,3 +123,25 @@
 
 .school-link{background:#f9e4d4;border-color:#c58c74;color:#813b30}
 .school-link:hover{background:#f7d7be}
+.theatre-link{background:#f2dde0;color:#702844;border-color:#bd8691}
+.theatre-link:hover{background:#eccbd2}
+.playbill{display:flex;align-items:flex-end;justify-content:center;position:relative;gap:56px;padding:12px 0 36px;border:4px double #dbb66e;background:radial-gradient(ellipse at 50% 95%,#af7161,#52323f 65%);color:#fff2d5}
+.playbill:before,.playbill:after{content:'';position:absolute;top:0;bottom:0;left:0;width:15%;background:repeating-linear-gradient(90deg,#732b41 0 10px,#8c3950 10px 16px,#63243b 16px 24px);border-right:2px solid #dcac62}
+.playbill:after{left:auto;right:0;transform:scaleX(-1)}
+.playbill img{width:52px;height:65px;object-fit:cover;object-position:left;image-rendering:pixelated}
+.playbill span{position:absolute;bottom:12px;font-size:12px;z-index:1}
+.script-page{border-left:4px solid #a45155;margin:14px 0;padding:14px;background:#fff9e8;color:#3a443f;box-shadow:0 2px 4px #7548331d}
+.script-page strong{font-family:serif;color:#793047}
+.script-page div{display:grid;grid-template-columns:3em 1fr;font-size:13px;line-height:1.65;padding:7px 0;border-bottom:1px solid #e8deca}
+.script-page b{color:#924032}
+#stage-clock{color:#2e5c56;font-variant-numeric:tabular-nums;font-weight:bold;font-size:13px}
+#stage-clock[data-over=true]{color:#a7362a}
+@media(max-height:650px){#modal-body .start{margin-top:3px;padding:4px 7px;min-height:32px}}
+/* Keep the first walk and the save menu in view on shorter screens. */
+#modal-body:has(.welcome-hint){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
+#modal-body:has(.welcome-hint)>:is(.scene,.primary,.resume,.welcome-hint){grid-column:1/-1}
+#modal-body:has(.welcome-hint)>.scene{margin-bottom:8px}
+@media(max-width:440px){
+ #modal-body:has(.welcome-hint){column-gap:5px}
+ #modal-body:has(.welcome-hint) .start{font-size:13px;padding-inline:3px;letter-spacing:0}
+}

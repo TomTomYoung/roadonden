@@ -61,7 +61,7 @@ try{
  await page.click('#close-modal');await page.click('#save-menu');
  const pending=page.waitForEvent('download');await click('セーブをJSONファイルで持ち出す');
  const file=dir+'/finished.json';await(await pending).saveAs(file);
- const save=JSON.parse(await readFile(file,'utf8'));assert.equal(save.contentVersion,'town-0.12.0');
+ const save=JSON.parse(await readFile(file,'utf8'));assert.equal(save.contentVersion,'town-0.13.0');
  for(const n of [59,60,61,62,63,65,66,67,68])assert.ok(save.state.completions['C0'+n]);
  await page.locator('a[href="legacy/town-0.11.0.html"]').click();
  await button('工房の青い鳥').waitFor();

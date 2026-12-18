@@ -479,16 +479,16 @@ export const residentPlacements = [
   {
     "id": "C069",
     "name": "ヴェラ ステージ",
-    "initialLocation": "stage",
+    "initialLocation": "dressing",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C070",
     "name": "ジュリアン スクリプト",
     "initialLocation": "script",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C071",
