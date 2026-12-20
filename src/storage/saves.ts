@@ -1,7 +1,7 @@
 import type { Simulation } from '../core/engine.ts';
 import { requireThat } from '../core/validation.ts';
 
-export interface Store { getItem(key: string): string | null; setItem(key: string, value: string): void }
+export interface Store { getItem(key: string): string | null; setItem(key: string, value: string): void; rotate?(prefix: string, value: string): void }
 export class Saves {
   private store: Store;
   private prefix: string;
@@ -15,6 +15,7 @@ export class Saves {
     requireThat(data !== null, 'この枠にはセーブがありません'); this.import(simulation, data);
   }
   autosave(simulation: Simulation): void {
+    if (this.store.rotate) { this.store.rotate(this.prefix, this.export(simulation)); return; }
     const previous = this.store.getItem(`${this.prefix}auto`);
     if (previous !== null) this.store.setItem(`${this.prefix}previous`, previous);
     this.store.setItem(`${this.prefix}auto`, this.export(simulation));

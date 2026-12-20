@@ -1,6 +1,14 @@
 # ハンドオフ
 
-2026年12月20日更新　TomTomYoung/roadonden　0.14.1
+2026年12月20日更新　TomTomYoung/roadonden　0.14.2
+
+## 歩行・住民の記録・共用設備
+
+地図と手帳からの訪問、移動中の行き先変更、進行中の区間と未着手の道順の区別は `src/game/outing.ts` と `src/game/main.ts` にあります。進行中と開始待ちの移動はシミュレーションが保持します。続きの道はその移動の終点から組み直します。保存時に次のコマンドを重ねて登録しないでください。
+
+`src/core/passenger-lift.ts` は直近の乗降からかごの位置を求めます。反対階からの迎えは14ティック。乗場で開扉2、乗車2、閉扉2、移動14、到着後の開扉2、降車2の計24ティックです。乗客の位置と物理的なかごの位置は別々に求めます。共用資源の予約は呼び出しから降車までです。旧版の乗車中の記録では呼び出し済みと扱います。案内係は利用者が同じ乗場にいる間は空の往復に出ません。
+
+`tests/systems.test.mjs` に乗降の7段階の復元、壊れた記録の拒否、容量不足時の世代保護、移動中の行き先と案内の保存を収録しました。二通りの通し試験と実ブラウザーでの試験は [百人の夕暮れ](10-evenings.md) を参照してください。
 
 ## 郵便坂から東口まで
 
@@ -46,7 +54,7 @@
 
 30棟・339地点の全体マップを維持し、同じ世界の中庭と劇場周辺を近景で描いています。描画はCanvas、音はWeb Audioです。
 
-市場にパンの列、石けり広場、市場のベンチ、パイ屋台、粉袋の荷受け場を追加しました。建物は必要なら増やせます。O棟の共用エレベーターと荷物用昇降機は独立しています。共用エレベーターの往復案内は動きますが、完全な呼出し・開閉扉・定員の設備モデルは未実装です。
+市場にパンの列、石けり広場、市場のベンチ、パイ屋台、粉袋の荷受け場を追加しました。建物は必要なら増やせます。O棟の共用エレベーターと荷物用昇降機は独立しています。共用エレベーターの呼び出しから降車までは一組2人までです。
 
 ## 戸口を経由する歩行
 
@@ -98,7 +106,7 @@ C037〜C043・C046〜C047の9人、屋外5地点、小道具14点を追加しま
 
 市場の登録は `src/content/market.ts`、計量・粉袋・返却樽は `src/content/market-deliveries.ts`、窯との接続は `src/content/supplies-and-calibration.ts` です。歩行カタログを作る前に全員を登録し、一般観測を設定するときに乳児を除外します。案内は `src/game/market-guide.ts`、描画は `src/game/renderer.ts` を参照してください。ドット絵252点を `npm run assets` で再生成できます。
 
-保存は `schemaVersion: 2`、`contentVersion: town-0.14.0`、`roadonden:town:v14.1:`。空き枠は旧 `roadonden:town:v14:` を参照します。長い履歴は `src/storage/history.ts` で重複をまとめ、保存時刻やイベント番号の差を記録します。手動3枠と自動2世代を `src/storage/town-slots.ts` で圧縮し、短い記録はそのまま書きます。書出し用JSONは可読なままです。空き容量の上限はブラウザーに依存します。旧版は保存画面から該当する版を開いてください。小劇場版はJSONまたは読める旧保存枠から引き継げます。
+世界の記録は `schemaVersion: 2`、`contentVersion: town-0.14.0`。ゲーム画面からの保存では最上位に `outing` が加わり、TownSaves が読み分けます。保存先は `roadonden:town:v14.2:`。空き枠は旧 `v14.1`、`v14` の順に参照します。長い履歴は `src/storage/history.ts` で重複をまとめ、保存時刻やイベント番号の差を記録します。手動3枠と自動2世代を `src/storage/town-slots.ts` で圧縮し、短い記録はそのまま書きます。書出し用JSONは可読なままです。空き容量の上限はブラウザーに依存します。旧版は保存画面から該当する版を開いてください。小劇場版はJSONまたは読める旧保存枠から引き継げます。
 
 前版は `legacy/town-0.13.0.html` に保存し、旧版を指す相対リンクを調整しました。
 
@@ -108,6 +116,6 @@ Node.js 24以上で `npm ci`、`npm run verify`。`npm run test:town` は長時�
 
 ブラウザー検査は `scripts/browser-theatre-check.mjs`、`scripts/browser-school-check.mjs`、`browser-loom-check.mjs`、`browser-yard-check.mjs`、`browser-market-check.mjs`、`browser-welcome-check.mjs`、`browser-dinner-check.mjs`、`browser-rooms-check.mjs`、`browser-postal-check.mjs`、`browser-nightwatch-check.mjs`、`browser-supplies-check.mjs`、`browser-check.mjs` を個別に実行します。必要に応じて `PLAYWRIGHT_MODULE` と `CHROMIUM_EXECUTABLE` を設定してください。
 
-## 次の作業
+## 残る検査
 
-別解を選ぶ順番を変えて同じ街を通すこと、移動中の保存と再開を実ブラウザーで確認することが残っています。次の近景の候補は市場通りと共同工房です。
+解決順の全組合せ、スマートフォン実機でのタッチ入力、ゲームパッド、ブラウザーごとの保存容量上限は未検証です。

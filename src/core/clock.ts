@@ -11,7 +11,8 @@ export class FixedClock {
     this.remainderMs += milliseconds;
     const steps = Math.floor((this.remainderMs + 1e-8) / 100);
     this.remainderMs = Math.max(0, this.remainderMs - steps * 100);
-    for (let i = 0; i < steps; i++) tick();
-    return steps;
+    let advanced = 0;
+    while (advanced < steps && !this.paused) { tick(); advanced++; }
+    return advanced;
   }
 }

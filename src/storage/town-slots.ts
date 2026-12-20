@@ -83,17 +83,73 @@ export function townSlots(storage:Store):Store{
   };
 }
 
-// The original v14 reader cannot decode the new event table. Share the save
-// format for import/export but never write the table into an older game's slot.
-export const currentSlots='roadonden:town:v14.1:';
-const priorSlots='roadonden:town:v14:';
-export function streetSlots(storage:Store):Store{
- return townSlots({
-  getItem(key){
-   const current=storage.getItem(key);
-   if(current!==null||!key.startsWith(currentSlots))return current;
-   return storage.getItem(priorSlots+key.slice(currentSlots.length));
+// New outings include the rest of a route. Earlier clients must never write
+// over a route they cannot read. Previous generations remain read-only.
+export const currentSlots='roadonden:town:v14.2:';
+const priorSlots=['roadonden:town:v14.1:','roadonden:town:v14:'];
+type Summary={tick:number;place:string;count:number};
+const marker='RD142:';
+type Slot={generation:number;summary:Summary|null;body:string};
+function documentSlot(json:string,generation:number){
+ const s=JSON.parse(json).state;
+ const summary=s?.actors?.player?{tick:s.tick,place:s.actors.player.locationId,count:Object.keys(s.completions).length}:null;
+ const body=pack(json);
+ return marker+JSON.stringify({generation,summary,length:body.length})+'\n'+body;
+}
+function readSlot(raw:string):Slot{
+ const invalid=()=>new Error('保存枠の記録が壊れています。');
+ const i=raw.indexOf('\n');
+ if(!raw.startsWith(marker)||i<0||i>512)throw invalid();
+ const meta=JSON.parse(raw.slice(marker.length,i));
+ if(!Number.isSafeInteger(meta?.generation)||meta.generation<0||meta.length!==raw.length-i-1)throw invalid();
+ return {generation:meta.generation,summary:meta.summary,body:raw.slice(i+1)};
+}
+
+export function streetSlots(storage:Store){
+ function banks(){
+  return ['a','b'].map(name=>{
+   const key=currentSlots+'auto.'+name,value=storage.getItem(key);
+   let slot:Slot|null=null;
+   if(value!==null)try{slot=readSlot(value)}catch{/* A torn header cannot supersede the valid bank. */}
+   return {key,slot};
+  }).sort((a,b)=>(b.slot?.generation??-1)-(a.slot?.generation??-1));
+ }
+ function find(suffix:string):Slot|null{
+  if(suffix==='auto'||suffix==='previous'){
+   const [latest,older]=banks();
+   const slot=suffix==='auto'?latest!.slot:older!.slot;
+   if(slot)return slot;
+   if(latest!.slot)suffix='auto';
+  }else{
+   const value=storage.getItem(currentSlots+suffix);
+   if(value!==null)return readSlot(value);
+  }
+  for(const prefix of priorSlots){
+   const body=storage.getItem(prefix+suffix);
+   if(body!==null)return {generation:0,summary:null,body};
+  }
+  return null;
+ }
+ return {
+  summary(suffix:string){
+   const slot=find(suffix);
+   return !slot?null:slot.summary??'legacy';
   },
-  setItem(key,value){storage.setItem(key,value)}
- });
+  getItem(key:string){
+   if(!key.startsWith(currentSlots))return townSlots(storage).getItem(key);
+   const value=find(key.slice(currentSlots.length));
+   return value===null?null:unpack(value.body);
+  },
+  setItem(key:string,value:string){
+   if(!key.startsWith(currentSlots))throw new Error('旧版の保存枠は変更できません。');
+   storage.setItem(key,documentSlot(value,0));
+  },
+  rotate(prefix:string,value:string){
+   if(prefix!==currentSlots)throw new Error('自動保存先が違います。');
+   // Replace only the older bank. If compression or a quota check fails,
+   // neither generation has changed. Loading an old game may decrease ticks.
+   const [latest,older]=banks();
+   storage.setItem(older!.key,documentSlot(value,(latest!.slot?.generation??0)+1));
+  }
+ };
 }

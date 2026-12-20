@@ -87,6 +87,8 @@ export interface EventRecord {
   locationId: string; payload: Record<string, Value>; causalEventIds: number[];
 }
 export interface ActionInstance {
+  /** Only the passenger lift may reserve an empty pickup before boarding. */
+  pickupTicks?: number;
   id: number; definitionId: string; startedAt: number; elapsedTicks: number;
   phase: 'running' | 'recovering'; resources: string[]; abortReason: string | null;
   startEventId: number; appliedEffectIds: string[];

@@ -1,3 +1,4 @@
+import {isLiftLeg,passengerLift,pickupTime,rideTicks} from './passenger-lift.ts';
 import type { ActionDefinition, ActionEffect, Command, Content, Custody, SaveFile, WorldState } from './types.ts';
 
 export function requireThat(ok: unknown, message: string): asserts ok {
@@ -15,7 +16,24 @@ function val(x: unknown, path: string) { requireThat(typeof x === 'string' || ty
 function stance(x: unknown) { requireThat(['believe', 'deny', 'uncertain'].includes(x as string), '認識の stance が不正です'); }
 function strings(x: unknown, path: string): asserts x is string[] { array(x, path); x.forEach(v => str(v, path)); }
 function unique(xs: string[], label: string) { requireThat(new Set(xs).size === xs.length, `${label}: IDが重複しています`); }
-function ref(id: unknown, xs: { id: string }[], label: string) { str(id, label); requireThat(xs.some(x => x.id === id), `${label}: 未定義の参照 ${id}`); }
+// Each check gets its own indexes. Rechecking edited input must see new
+// names and removed actions even when the same arrays are reused.
+type CatalogRows={id:string}[];
+let scope:WeakMap<CatalogRows,Set<string>>|undefined;
+function withLookup(check:()=>void){
+  const previous=scope;
+  scope=new WeakMap();
+  try { check(); } finally { scope=previous; }
+}
+function ref(id:unknown,xs:CatalogRows,label:string){
+  str(id,label);
+  let keys=scope?.get(xs);
+  if(scope&&!keys){
+    keys=new Set(xs.map(x=>x.id));
+    scope.set(xs,keys);
+  }
+  if(!(keys?keys.has(id):xs.some(x=>x.id===id)))throw new Error(label+': 未定義の参照 '+id);
+}
 function bool(x: unknown, label: string) { requireThat(typeof x === 'boolean', `${label}: 真偽値が必要です`); }
 function sameKeys(x: Record<string, unknown>, keys: string[], label: string) {
   requireThat(Object.keys(x).sort().join('|') === [...keys].sort().join('|'), `${label}: フィールドが不足または未知です`);
@@ -111,6 +129,9 @@ export function allResources(c: Content): string[] {
     ...c.objects.map(o => `object:${o.id}`), ...c.propositions.map(p => `fact:${p.id}`), ...c.services.map(id => `service:${id}`), ...(c.loans ?? []).map(l => `loan:${l.id}`)];
 }
 export function validateContent(input: unknown): asserts input is Content {
+  withLookup(()=>checkContent(input));
+}
+function checkContent(input:unknown){
   record(input, 'content'); const c = input as unknown as Content;
   requireThat(c.namespace === 'redesign-v1' && c.tickMs === 100, '名前空間または固定時計が不正です');
   str(c.version, 'content.version'); int(c.ticksPerDay, 'ticksPerDay', 1);
@@ -121,6 +142,7 @@ export function validateContent(input: unknown): asserts input is Content {
   unique(resources, 'resources');
   const resourceIds = new Set(resources);
   const actions = new Map(c.actions.map(action => [action.id, action]));
+  const places = new Map(c.places.map(place => [place.id, place]));
   requireThat(c.actors.filter(a => a.kind === 'player' && a.id === 'player').length === 1, 'playerが一人必要です');
   for (const p of c.places) {
     str(p.name, 'place.name'); requireThat(Number.isFinite(p.x) && Number.isFinite(p.y), '二次元座標が不正です');
@@ -164,14 +186,21 @@ export function validateContent(input: unknown): asserts input is Content {
   for (const a of c.actions) {
     str(a.label, 'action.label'); strings(a.actorIds, 'action.actors'); requireThat(a.actorIds.length > 0, '実行者が必要です'); unique(a.actorIds, 'action.actors'); a.actorIds.forEach(id => ref(id, c.actors, 'action.actor'));
     int(a.durationTicks, 'durationTicks', 1); strings(a.resources, 'action.resources'); a.resources.forEach(r => requireThat(resourceIds.has(r), `未定義の資源 ${r}`));
-    [a.startGuard, a.maintainGuard, a.finishGuard].forEach(g => guard(g, c));
+    guard(a.startGuard,c);
+    if(a.maintainGuard!==a.startGuard)guard(a.maintainGuard,c);
+    if(a.finishGuard!==a.startGuard&&a.finishGuard!==a.maintainGuard)guard(a.finishGuard,c);
     for (const effects of [a.onSuccess, a.onAbort]) { array(effects, 'effects'); effects.forEach(e => effect(e, c)); }
     // Conversation may hold someone's presence while leaving their hands/work available.
     // Movement holds the same resource, so an NPC cannot walk away mid-utterance.
     if (a.concurrent) requireThat(!a.movement && !a.recovery && a.resources.every(r => c.actors.some(actor => r === `presence:${actor.id}`)) && [...a.onSuccess,...a.onAbort].every(e => !['move','transfer','convey','consume','loan'].includes(e.op)), '同時会話で物理作業を行えません');
     requireThat(a.designStatus === 'provisional', '試作値の出典を指定してください'); str(a.rationale, 'rationale'); str(a.presentationId, 'presentationId');
     if (a.recovery !== null) { record(a.recovery, 'recovery'); int(a.recovery.durationTicks, 'recovery.durationTicks', 1); strings(a.recovery.retainResources, 'retainResources'); array(a.recovery.onSuccess, 'recovery.effects'); a.recovery.onSuccess.forEach(e => effect(e, c)); a.recovery.retainResources.forEach(r => requireThat(actionResources(a).includes(r), '未確保の資源を復旧時に保持できません')); }
-    if (a.movement !== null) { record(a.movement, 'movement'); ref(a.movement.actorId, c.actors, 'movement.actor'); requireThat(a.actorIds.includes(a.movement.actorId), '移動者が実行者に含まれていません'); ref(a.movement.from, c.places, 'movement.from'); ref(a.movement.to, c.places, 'movement.to'); requireThat(c.places.find(p => p.id === a.movement!.from)!.links.includes(a.movement.to), '移動経路が接続されていません'); requireThat(a.actorIds.every(id => a.onSuccess.some(e => e.op === 'move' && e.actorId === id && e.to === a.movement!.to)), '同行者全員の移動終了効果が必要です'); }
+    requireThat(isLiftLeg(a.movement)===a.resources.includes(passengerLift.resource),'共用エレベーターの区間と予約が一致しません');
+    if (isLiftLeg(a.movement)) {
+      requireThat(a.actorIds.length<=passengerLift.capacity,'共用エレベーターの定員を超えています');
+      requireThat(a.durationTicks===rideTicks&&!a.recovery,'共用エレベーターの乗降時間が不正です');
+    }
+    if (a.movement !== null) { record(a.movement, 'movement'); ref(a.movement.actorId, c.actors, 'movement.actor'); requireThat(a.actorIds.includes(a.movement.actorId), '移動者が実行者に含まれていません'); ref(a.movement.from, c.places, 'movement.from'); ref(a.movement.to, c.places, 'movement.to'); requireThat(places.get(a.movement.from)!.links.includes(a.movement.to), '移動経路が接続されていません'); requireThat(a.actorIds.every(id => a.onSuccess.some(e => e.op === 'move' && e.actorId === id && e.to === a.movement!.to)), '同行者全員の移動終了効果が必要です'); }
   }
 }
 export function validateCommand(x: unknown, c: Content): asserts x is Command {
@@ -188,6 +217,9 @@ export function validateCommand(x: unknown, c: Content): asserts x is Command {
   }
 }
 export function validateState(input: unknown, c: Content): asserts input is WorldState {
+  withLookup(()=>checkState(input,c));
+}
+function checkState(input:unknown,c:Content){
   record(input, 'state'); const s = input as unknown as WorldState;
   sameKeys(input, ['tick','randomState','nextEventId','nextActionId','nextCommandId','actors','objects','facts','services','actions','reservations','deliveries','events','completions','knownCompletions','commandLog','pending','loans'], 'state');
   for (const k of ['tick','randomState','nextEventId','nextActionId','nextCommandId'] as const) int(s[k], k, k.startsWith('next') ? 1 : 0);
@@ -207,6 +239,8 @@ export function validateState(input: unknown, c: Content): asserts input is Worl
     record(e, 'event'); int(e.id, 'event.id', previousId + 1); int(e.tick, 'event.tick', previousTick); requireThat(e.tick <= s.tick, '未来のイベント'); previousId = e.id; previousTick = e.tick;
     str(e.type, 'event.type'); strings(e.actorIds, 'event.actors'); e.actorIds.forEach(id => ref(id, c.actors, 'event.actor')); strings(e.subjectIds, 'event.subjects'); ref(e.locationId, c.places, 'event.place'); record(e.payload, 'payload'); Object.values(e.payload).forEach(v => val(v, 'payload'));
     array(e.causalEventIds, 'event.causes'); e.causalEventIds.forEach(id => requireThat(earlierEvents.has(id), '因果元の出来事がありません'));
+    if(e.payload.liftStop!==undefined)requireThat(e.type==='engine.action.aborted'&&
+      (e.payload.liftStop===passengerLift.lower||e.payload.liftStop===passengerLift.upper),'共用エレベーターの停止階が不正です');
     earlierEvents.set(e.id,e);
     if(e.type==='engine.information.received'&&typeof e.payload.sourceEventId==='number'){
       for(const id of e.actorIds){
@@ -260,13 +294,19 @@ export function validateState(input: unknown, c: Content): asserts input is Worl
     while (at.kind === 'object') { requireThat(!seen.has(at.id), '物の収納先が循環しています'); seen.add(at.id); const parent = s.objects[at.id]; requireThat(parent && parent.custody.kind !== 'consumed', '収納先が消費済みです'); at = parent.custody; }
   }
   const locked: Record<string, number> = {}; const instanceIds = new Set<number>();
+  let liftDefs:Map<string,ActionDefinition>|undefined;
   for (const a of s.actions) {
     record(a, 'action'); int(a.id, 'instance.id', 1); requireThat(!instanceIds.has(a.id) && a.id < s.nextActionId, '行為の採番が不正です'); instanceIds.add(a.id); ref(a.definitionId, c.actions, 'action.definition');
     const d = c.actions.find(x => x.id === a.definitionId)!;
-    requireThat(a.phase === 'running' || (a.phase === 'recovering' && d.recovery), '行為の段階が不正です'); int(a.startedAt, 'startedAt'); requireThat(a.startedAt <= s.tick, '未来の行為'); int(a.elapsedTicks, 'elapsedTicks'); requireThat(a.elapsedTicks < (a.phase === 'running' ? d.durationTicks : d.recovery!.durationTicks), '終了済み行為が残っています');
+    if(a.pickupTicks!==undefined){
+      liftDefs??=new Map(c.actions.map(x=>[x.id,x]));
+      requireThat(isLiftLeg(d.movement)&&a.pickupTicks===pickupTime(d.movement!.from,s.events,liftDefs,a.startEventId),'共用エレベーターの呼出時間が不正です');
+    }
+    if(d.movement)requireThat(d.actorIds.every(id=>s.actors[id]!.locationId===d.movement!.from),'移動者が出発地点にいません');
+    requireThat(a.phase === 'running' || (a.phase === 'recovering' && d.recovery), '行為の段階が不正です'); int(a.startedAt, 'startedAt'); requireThat(a.startedAt <= s.tick, '未来の行為'); int(a.elapsedTicks, 'elapsedTicks'); requireThat(a.elapsedTicks < (a.phase === 'running' ? d.durationTicks+(a.pickupTicks??0) : d.recovery!.durationTicks), '終了済み行為が残っています');
     strings(a.resources, 'action.resources'); unique(a.resources, 'action.resources'); requireThat([...a.resources].sort().join('|') === (a.phase === 'running' ? actionResources(d) : recoveryResources(d)).join('|'), '予約が行為定義と一致しません');
     const begin=earlierEvents.get(a.startEventId);
-    requireThat(begin?.tick === a.startedAt && begin.type === 'engine.action.started' && begin.payload.instanceId === a.id && begin.payload.actionId === a.definitionId, '行為開始の証拠がありません');
+    requireThat(begin?.tick === a.startedAt && begin.type === 'engine.action.started' && begin.payload.instanceId === a.id && begin.payload.actionId === a.definitionId && begin.payload.pickupTicks===a.pickupTicks, '行為開始の証拠がありません');
     strings(a.appliedEffectIds, 'appliedEffectIds'); requireThat(a.abortReason === null || typeof a.abortReason === 'string', '中断理由が不正です');
     if (a.phase === 'running') requireThat(a.abortReason === null && a.appliedEffectIds.length === 0 && a.elapsedTicks === s.tick - a.startedAt, '実行中行為の進行が不正です');
     else requireThat(typeof a.abortReason === 'string' && JSON.stringify(a.appliedEffectIds) === JSON.stringify(d.onAbort.map((_, i) => `${a.id}:running:abort:${i}`)) && s.events.some(e => e.type === 'engine.action.aborted' && e.payload.instanceId === a.id && Math.min(s.tick - e.tick, d.recovery!.durationTicks - 1) === a.elapsedTicks), '復旧の進行または適用済み効果が不正です');
