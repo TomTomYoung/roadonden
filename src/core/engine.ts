@@ -1,3 +1,4 @@
+import {upgradeTheatre} from './upgrade.ts';
 import type { ActionDefinition, ActionEffect, ActionInstance, Command, Content, Custody, Delivery, EventRecord, SaveFile, Value, WorldState } from './types.ts';
 import { check, choose } from './conditions.ts';
 import { actionResources, recoveryResources, requireThat, sameCustody, validateCommand, validateContent, validateSave, validateState } from './validation.ts';
@@ -47,6 +48,7 @@ interface Proposal { actionId: string; actorId: string; order: number; ruleId: s
 export class Simulation {
   readonly content: Content;
   private state: WorldState;
+  private readonly initial: WorldState;
   private definitions: Map<string, ActionDefinition>;
   private orderedActors: Content['actors'];
   private orderedRules: Map<string, ReturnType<typeof byLocation>>;
@@ -71,11 +73,15 @@ export class Simulation {
       loans: Object.fromEntries((input.loans ?? []).map(l => [l.id, { status: l.initiallyBorrowed ? 'borrowed' : 'available', borrowedAt: l.initiallyBorrowed ? 0 : null, returnedAt: null }])),
     };
     this.refreshDerived(); validateState(this.state, this.content);
+    this.initial=clone(this.state);
   }
+  // Never mutate this snapshot from a renderer. History and beliefs are append-only.
+  frameState(): WorldState { return checkpoint(this.state); }
   snapshot(): WorldState { return clone(this.state); }
   save(): SaveFile { return { schemaVersion: 2, contentVersion: this.content.version, designNamespace: this.content.namespace, state: this.snapshot() }; }
   load(input: unknown): void {
     const candidate = clone(input);
+    if(this.content.version==='town-0.14.0')upgradeTheatre(candidate,this.initial);
     if (candidate && typeof candidate === 'object' && 'schemaVersion' in candidate && candidate.schemaVersion === 1 && 'contentVersion' in candidate && candidate.contentVersion === 'foundation-0.1.0' && 'state' in candidate && candidate.state && typeof candidate.state === 'object' && !('loans' in candidate.state)) {
       candidate.schemaVersion = 2; Object.assign(candidate.state, { loans: {} });
     }
@@ -119,13 +125,23 @@ export class Simulation {
     }
   }
   private perceive(): void {
-    for (const clue of this.content.clues.filter(x => x.automatic)) {
+    const present=new Map<string,Set<string>>();
+    for(const [id,actor] of Object.entries(this.state.actors)){
+      if(this.moving(id))continue;
+      let group=present.get(actor.locationId);
+      if(!group){group=new Set();present.set(actor.locationId,group)}
+      group.add(id);
+    }
+    for (const clue of this.content.clues) {
+      const group=present.get(clue.locationId);
+      if(!clue.automatic||!group)continue;
       if (!check(clue.visible, this.state)) continue;
       const value = this.state.facts[clue.propositionId]; if (typeof value !== 'boolean') continue;
       const stance = value ? 'believe' : 'deny';
-      for (const id of clue.observerIds ?? this.content.actors.map(a => a.id)) {
+      for (const id of (clue.observerIds ?? this.content.actors.map(a => a.id))) {
+        if(!group.has(id))continue;
         const actor = this.state.actors[id]!;
-        if (actor.locationId !== clue.locationId || this.moving(id) || actor.beliefs[clue.propositionId]?.stance === stance || this.state.deliveries.some(d => d.recipientId === id && d.propositionId === clue.propositionId && d.stance === stance)) continue;
+        if (actor.beliefs[clue.propositionId]?.stance === stance || this.state.deliveries.some(d => d.recipientId === id && d.propositionId === clue.propositionId && d.stance === stance)) continue;
         const e = this.event('engine.observed', [id], actor.locationId, { clueId: clue.id, propositionId: clue.propositionId, value });
         this.queue(e.id, id, { propositionId: clue.propositionId, stance, sourceId: clue.id });
       }
