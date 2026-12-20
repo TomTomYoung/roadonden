@@ -145,3 +145,88 @@
  #modal-body:has(.welcome-hint){column-gap:5px}
  #modal-body:has(.welcome-hint) .start{font-size:13px;padding-inline:3px;letter-spacing:0}
 }
+
+/* The same street remains live underneath the neighbourhood and map views. */
+[hidden],.near :is(.mini-wrap,.map-key,#districts){display:none!important}
+:root{--paper:#f8f2e3;--ink:#273c43;--line:#d9d1bd;--muted:#5e6c66;--night:#20353f;--lamp:#ffd591}
+body{background:linear-gradient(165deg,#fff8eb,#ede4d0) fixed}
+header{background:var(--night);color:#fff5dd;border-bottom:3px solid #c88a55;padding-block:15px}
+header .brand p,header .clock small{color:#e2d7bf}
+header .seal{background:var(--lamp);color:var(--night);border-radius:50%}
+header button,header nav button{color:#fff8e8;background:#ffffff09;border-color:#ffffff35}
+header nav button:hover{background:#ffffff24}
+header kbd{color:var(--lamp)}
+#wanders{background:#984c35;color:white}
+#wanders:hover{background:#b96043}
+main{padding-block:17px;gap:20px}
+.world{background:#fff9eb;border-color:#cabfa7;box-shadow:0 8px 28px #563d2215}
+.world-caption{background:var(--night);color:#fff4d5}
+.world-caption #location-level,.world-caption span,.world-caption #help{color:#ffdaa0}
+.world-caption #help{background:#ffffff0d}
+.view-switch,#scene-tools{display:flex;align-items:center;padding:7px 10px;gap:6px}
+.view-switch button,#scene-tools button{font-size:13px;padding:7px 13px}
+.view-switch [aria-pressed=true]{background:#315d59;color:#fff6df;border-color:#315d59}
+#sound{margin-left:auto}
+#scene-tools{justify-content:space-between;color:#56605b;font-size:12px}
+#scene,.sunset canvas{display:block;width:100%;min-height:0;max-height:none;height:auto;aspect-ratio:1672/940;object-fit:fill;image-rendering:auto;background:#3b2b32}
+#scene{cursor:pointer}
+#modal.opening{padding:0;width:min(900px,96vw,calc(129dvh - 160px));max-height:95dvh;border-color:#ba9560;border-radius:14px;scrollbar-width:thin}
+#modal.opening::backdrop{background:#0c1d27dc;backdrop-filter:blur(6px)}
+.opening :is(#modal-title,#modal-kicker){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+#modal.opening #modal-body{display:block}
+.opening #close-modal{z-index:3;background:#1d303abf;color:white}
+.sunset{position:relative;isolation:isolate}
+.sunset>div{position:absolute;inset:0;color:#fff3d8;text-shadow:0 2px 7px #2d1910,0 1px 14px #170e0d9e;background:linear-gradient(#1d1a28c9,transparent 50%);display:flex;align-items:center;flex-direction:column;padding-top:4%;font-family:'Yu Mincho','Hiragino Mincho ProN',serif}
+.sunset strong{font-size:clamp(26px,min(6vw,7.9dvh),66px);line-height:1.36;letter-spacing:.15em;text-indent:.15em}
+.sunset small,.sunset span{letter-spacing:.4em;text-indent:.4em;font-size:clamp(10px,1.65vw,16px)}
+.sunset span{font-weight:600;color:#ffe1a4}
+.arrival{padding:0 20px}
+#modal .arrival p{font-family:serif;font-size:15px;text-align:center;margin:12px 0}
+.start-links,.start-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.opening .start-links{padding:12px 20px}
+#modal .start-links button{padding:9px 4px;min-height:36px;margin:0;font-size:13px}
+#modal .start-links .primary{color:#345850;background:#e8efdf;border-color:#adbea3}
+#modal .start-links .primary:hover{background:#d6e3c9}
+#modal .start-actions button{font-size:15px;padding:12px 5px;margin:0;font-weight:600}
+#modal .start-actions .primary{background:#993f2a;border-color:#993f2a}
+#modal .start-actions .primary:hover{background:#ae4c33}
+#modal.opening .welcome-hint{padding:8px;text-align:center}
+.walk-note{display:grid;grid-template-columns:45px auto;column-gap:10px;row-gap:4px;align-items:center;text-align:left;width:100%;margin-top:7px}
+.walk-note .small-face{grid-row:1/3;width:40px;height:50px;object-position:left;object-fit:cover}
+.walk-note small{font-size:12px;line-height:1.6;color:#485d58}
+#lead{position:relative;margin-bottom:18px;padding:14px 15px;border-radius:6px;background:#f9e6bd;border-left:3px solid #b16536}
+#lead strong{display:block;padding-right:24px;font-family:serif;font-size:16px}
+#lead p{font-size:13px;line-height:1.65;margin:.5em 0}
+#lead .dismiss{position:absolute;right:5px;top:4px;background:none;border:0;font-size:18px;padding:3px 8px}
+#lead .lead-go{width:100%;color:#fffaf0;background:#405e56;padding:9px 5px}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.shelf>div{background:#fff9e8;border:1px solid #dfc393;text-align:center;padding:12px;box-shadow:1px 4px 0 #8b6745}
+.shelf img{display:block;width:68px;height:68px;object-fit:contain;margin:auto;image-rendering:pixelated}
+#modal .shelf p{font-size:12px;margin:6px 0;text-align:left}
+@media(min-width:901px){.place-panel{padding:6px 9px 20px 0;max-height:calc(100dvh - 125px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bcb092 transparent}}
+@media(max-width:900px){header{flex-wrap:wrap;gap:9px;padding:11px 15px}header nav{width:100%;justify-content:flex-start}header nav button{padding:8px 10px}}
+@media(max-width:600px){
+ #modal.opening{width:96vw}
+ .arrival{padding:0 10px}
+ #modal .arrival p{text-align:left;font-size:13px}
+ .opening .start-links{padding:12px 10px}
+ .start-links,.start-actions{grid-template-columns:1fr 1fr}
+ .start-actions .primary{grid-column:1/-1}
+ #modal .start-actions button{font-size:13px}
+ .view-switch button,#scene-tools button{font-size:12px;padding:8px 5px;flex-shrink:0}
+ .view-switch,#scene-tools{gap:4px;padding:6px}
+ .view-switch{flex-wrap:wrap}
+ header nav{display:flex;flex-wrap:wrap;gap:4px}
+ header nav button{font-size:12px;padding:8px 5px}
+ #modal .start-links button{font-size:12px}
+ .shelf{gap:8px}
+ .shelf>div{padding:7px}
+ .opening #close-modal{top:4px;right:4px}
+}
+#modal canvas.postcard{display:block;min-height:0;max-height:none;width:100%;height:auto;aspect-ratio:1672/940;border:5px solid #fffdf4;box-shadow:0 3px 8px #5c412331}
+@media(max-width:360px) and (max-height:610px){
+ #modal .arrival p{margin:7px 0;line-height:1.55}
+ #modal .start-actions button{padding-block:8px}
+ #modal .start-links button{padding:6px 1px}
+ #modal.opening .welcome-hint{font-size:10px;padding:4px}
+}

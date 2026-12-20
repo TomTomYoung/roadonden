@@ -62,7 +62,7 @@ function checkEnd(id){
 
 test('without help the crossed-out page and the extra cup stay apart, even after opening',()=>{
   sim.step(250);
-  assert.equal(c.actors.filter(a=>a.kind==='resident').length,75);
+  assert.equal(c.actors.filter(a=>a.kind==='resident').length,100);
   assert.ok(read().facts['cup.china']&&read().facts['cup.pencil']);
   assert.equal(read().actors[J].beliefs['cup.assumed'].stance,'believe');
   assert.equal(read().actors[V].beliefs['cup.slight'].stance,'believe');
@@ -106,7 +106,9 @@ test('rehearsal first, costume hem, pause and the first spectator, then home and
   const before=read().completions;sim.step(240);
   assert.equal(where(V),'actorHome');assert.equal(where(J),'script');assert.equal(where(H),'costume');
   assert.equal(read().objects.cupSet.custody.id,'dressing');
-  go('actorHome');act('cup.after');go('script');act('cup.copy.pause');act('cup.copy.line',true);
+  go('actorHome');act('cup.after');act('teaScene.line',true);act('teaScene.pause');reload();
+  assert.ok(read().facts['teaScene.served']);act('teaScene.pause',true);
+  go('script');act('cup.copy.pause');act('cup.copy.line',true);
   go('stage');act('hem.encoreDown');act('hem.encoreUp');reload();
   for(const id of [V,J,H,O])assert.deepEqual(read().completions[id],before[id]);
   checkEnd('pause');
@@ -120,6 +122,8 @@ test('closed workshop, blue curtain, late arrival after an encore and a short li
   assert.equal(read().objects.hemCloth.custody.id,'theatreDrop');
   for(const key of ['birdChart','birdSample'])assert.equal(read().objects[key].custody.id,'finished');
   assert.ok(read().facts['cool.lock']);assert.equal(read().facts['hem.down'],false);
+  sim.step(240);go('actorHome');act('teaScene.pause',true);act('teaScene.line');
+  assert.ok(read().facts['teaScene.served']);
 });
 
 test('old blackout, missing cue and a lowered curtain delay the show. The spectator can finish offscreen',()=>{

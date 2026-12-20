@@ -189,5 +189,7 @@ function installShow(t:Tools){
     b('cup.played'),held('cupSet',actor(V)),[transfer('cupSet',actor(V),place('dressing'))]);
   travel(V,'actorHome',b('cup.wash'));
   step(J,'cup.file','script','明日の読み合わせ用に正本へ栞を挟む','十二頁に栞。赤鉛筆はもう引き出しの中。',b('cup.review'),held('cupMaster',actor(J)));
+  t.local('teaScene.served','ヴェラの部屋で、今度は本当のお茶を飲んだ。','actorHome');
+  for(const {id} of endings)t.interaction('teaScene.'+id,'向かいの椅子を引く',{who:V},all(at(V,'actorHome'),fact('show.'+id),fact('teaScene.served',false)),[t.set('teaScene.served')],id==='pause'?'今度はあなたが取っ手に手を伸ばした。':'「うん、今度は私と」。ヴェラが椅子を寄せた。',60);
   talk('cup.after',V,'明日も同じところで待つ？',['cup.wash'],'「相手が傘を置くまで。……ところで、お茶、飲んでいかない？」',at(V,'actorHome'));
 }

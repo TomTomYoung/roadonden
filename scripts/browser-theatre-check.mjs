@@ -47,9 +47,13 @@ async function play(variant){
     }
     if(label.endsWith('に話す')){
       const choice=page.locator('#modal-body [data-suggested]');
-      assert.equal(await choice.getAttribute('data-suggested'),id);
-      if(id==='choose.pause'&&variant==='line')await click('「私と」と言われて、傘を置きたくなった');
-      else await choice.click();
+      if(id==='choose.pause'){
+        assert.equal(await choice.count(),0);
+        await page.locator('#modal-body [data-opinion="choose.'+variant+'"]').click();
+      }else{
+        assert.equal(await choice.getAttribute('data-suggested'),id);
+        await choice.click();
+      }
     }else await click('やってみる');
     await page.waitForTimeout(290);
   }
@@ -78,7 +82,7 @@ try{
     await click('セーブをJSONファイルで持ち出す');
     const file=dir+'/'+variant+'.json';await(await pending).saveAs(file);
     const save=JSON.parse(await readFile(file,'utf8'));
-    assert.equal(save.contentVersion,'town-0.13.0');assert.equal(save.schemaVersion,2);
+    assert.equal(save.contentVersion,'town-0.14.0');assert.equal(save.schemaVersion,2);
     for(const n of [69,70,71,72])assert.ok(save.state.completions['C0'+n]);
     assert.equal(save.state.objects['leaf.'+variant].custody.id,'cupMaster');
     assert.ok(save.state.facts['show.'+variant]);
