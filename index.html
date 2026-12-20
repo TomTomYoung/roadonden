@@ -2511,7 +2511,7 @@ main{padding-block:17px;gap:20px}
       prop2("voice." + id, line2, true);
       talk3("ask." + id, id, "\u3082\u3046\u5C11\u3057\u8A71\u3092\u805E\u304F", ["voice." + id], greetings2[id], all2(at2(id, home(id)), { op: "not", condition: knows2(P2, "voice." + id) }));
     }
-    function plan(w, look, options) {
+    function plan2(w, look, options) {
       walks.push(w);
       const k = w.key, where = home(w.lead);
       inspect(k + ".look", w.spot, w.tip, look);
@@ -2535,12 +2535,12 @@ main{padding-block:17px;gap:20px}
     function move(id, to, when, until) {
       travel2(id, to, ca2(b2(when), cn2(b2(until))));
     }
-    function group(ids, where, when, k, action2, words, effects, ticks = 28, guard2 = t.yes) {
+    function group(ids2, where, when, k, action2, words, effects, ticks = 28, guard2 = t.yes) {
       const ready = k + ".together";
-      local2(ready, "\u7686\u304C\u305D\u306E\u5834\u306B\u305D\u308D\u3063\u305F\u3002", where, false, all2(...ids.map((id) => at2(id, where)), fact2(when), fact2(k, false)));
-      step(ids, k, where, action2, words, ca2(b2(when), b2(ready)), all2(fact2(when), fact2(ready), guard2), effects, ticks);
+      local2(ready, "\u7686\u304C\u305D\u306E\u5834\u306B\u305D\u308D\u3063\u305F\u3002", where, false, all2(...ids2.map((id) => at2(id, where)), fact2(when), fact2(k, false)));
+      step(ids2, k, where, action2, words, ca2(b2(when), b2(ready)), all2(fact2(when), fact2(ready), guard2), effects, ticks);
     }
-    plan(
+    plan2(
       { key: "beam", title: "\u8FFD\u3044\u304B\u3051\u3066\u304F\u308B\u5149", lead: "C073", partner: "C074", hint: "\u9774\u306E\u5148\u3092\u8FFD\u3046\u5149\u304C\u3001\u3044\u3064\u3082\u534A\u6B69\u3076\u3093\u9045\u308C\u308B\u3002", spot: "stage", tip: "\u5E8A\u306E\u5370\u306B\u7ACB\u3063\u3066\u5BA2\u5E2D\u3092\u898B\u308B", end: "stage" },
       "\u6B63\u9762\u306E\u706F\u304C\u76EE\u306B\u523A\u3055\u308B\u3002\u5C11\u3057\u659C\u3081\u306B\u7ACB\u3064\u3068\u5BA2\u5E2D\u306E\u5965\u307E\u3067\u898B\u901A\u305B\u305F\u3002",
       [
@@ -2552,7 +2552,7 @@ main{padding-block:17px;gap:20px}
     group(["C073", "C074"], "rehearsal", "beam.plan", "beam.agree", "\u5E8A\u306E\u5370\u3068\u5149\u306E\u89D2\u5EA6\u3092\u76F8\u8AC7\u3059\u308B", "\u30B0\u30A6\u30A7\u30F3\u304C\u9837\u3044\u305F\u3002\u300C\u4E00\u5EA6\u3001\u5BA2\u5E2D\u304B\u3089\u898B\u3066\u304F\u308C\u308B\uFF1F\u300D", []);
     for (const id of ["C073", "C074"]) move(id, "stage", "beam.agree", "beam.done");
     group(["C073", "C074"], "stage", "beam.agree", "beam.done", "\u8DB3\u5143\u3092\u898B\u306A\u304C\u3089\u4E00\u66F2\u8E0A\u308B", "\u6700\u5F8C\u306E\u4E00\u6B69\u307E\u3067\u9854\u3092\u4E0A\u3052\u3089\u308C\u305F\u3002\u8E0A\u308A\u7D42\u3048\u305F\u30B0\u30A6\u30A7\u30F3\u304C\u7167\u660E\u5E2D\u306B\u4E00\u793C\u3057\u305F\u3002", [life("C073", "stage"), life("C074", "stage")], 88);
-    plan(
+    plan2(
       { key: "view", title: "\u4E00\u756A\u3044\u3044\u5E2D", lead: "C076", partner: "C077", hint: "\u6700\u524D\u5217\u306E\u771F\u3093\u4E2D\u306B\u3001\u9784\u304C\u4E00\u3064\u3002", spot: "audience", tip: "\u6700\u524D\u5217\u3068\u659C\u3081\u5F8C\u308D\u3067\u624B\u306E\u898B\u3048\u65B9\u3092\u6BD4\u3079\u308B", end: "audience" },
       "\u6700\u524D\u5217\u304B\u3089\u306F\u821E\u53F0\u306E\u7E01\u304C\u624B\u5143\u3092\u96A0\u3059\u3002\u659C\u3081\u5F8C\u308D\u306A\u3089\u5F79\u8005\u306E\u6307\u5148\u307E\u3067\u898B\u3048\u305F\u3002",
       [
@@ -2562,7 +2562,7 @@ main{padding-block:17px;gap:20px}
     );
     group(["C076", "C077"], "audience", "view.plan", "view.seated", "\u672C\u4EBA\u304C\u9078\u3093\u3060\u5E2D\u3078\u6848\u5185\u3059\u308B", "\u9784\u306F\u819D\u306E\u4E0A\u306B\u3002\u30A8\u30A4\u30E2\u30B9\u304C\u8170\u3092\u4E0B\u308D\u3057\u305F\u3002", [life("C076", "audience")]);
     step("C077", "view.done", "audience", "\u5E55\u9593\u5287\u300C\u6905\u5B50\u300D\u3092\u89B3\u308B", "\u6905\u5B50\u3092\u5F15\u3044\u305F\u5C0F\u3055\u306A\u624B\u3092\u3001\u30A8\u30A4\u30E2\u30B9\u304C\u771F\u4F3C\u3066\u7B11\u3063\u305F\u3002", b2("view.seated"), fact2("view.seated"), [life("C077", "audience")], 64);
-    plan(
+    plan2(
       { key: "cue", title: "\u4E00\u6B69\u76EE\u306E\u5408\u56F3", lead: "C079", partner: "C078", hint: "\u8896\u3067\u56C1\u304F\u4EBA\u3068\u3001\u6700\u521D\u306E\u4E00\u6B69\u3092\u5F85\u3064\u5B50\u3002", spot: "wings", tip: "\u67F1\u306E\u9670\u3067\u5408\u56F3\u3092\u53D7\u3051\u3066\u307F\u308B", end: "stage" },
       "\u53E3\u5143\u306F\u67F1\u306E\u9670\u3002\u624B\u9996\u304B\u3089\u5148\u3060\u3051\u304C\u660E\u304B\u308A\u306E\u4E2D\u306B\u51FA\u3066\u3044\u308B\u3002",
       [
@@ -2574,7 +2574,7 @@ main{padding-block:17px;gap:20px}
     group(["C079", "C078"], "theatreDoor", "cue.plan", "cue.agree", "\u30C7\u30A4\u30B8\u30FC\u306B\u5408\u56F3\u3092\u9078\u3093\u3067\u3082\u3089\u3046", "\u30C7\u30A4\u30B8\u30FC\u304C\u540C\u3058\u5408\u56F3\u3092\u8FD4\u3057\u3001\u8896\u3078\u99C6\u3051\u51FA\u3057\u305F\u3002", []);
     for (const id of ["C078", "C079"]) move(id, "stage", "cue.agree", "cue.done");
     group(["C078", "C079"], "stage", "cue.agree", "cue.done", "\u5408\u56F3\u3092\u53D7\u3051\u3066\u300C\u6905\u5B50\u300D\u3092\u6F14\u3058\u308B", "\u300C\u3053\u3053\u3001\u7A7A\u3044\u3066\u307E\u3059\u3088\u300D\u3002\u5973\u306E\u5B50\u304C\u6905\u5B50\u3092\u5F15\u304F\u3002\u898B\u3048\u306A\u3044\u5BA2\u304C\u5EA7\u308B\u3068\u3001\u6905\u5B50\u306E\u811A\u304C\u9CF4\u3063\u305F\u3002", [life("C078", "stage"), life("C079", "stage")], 82);
-    plan(
+    plan2(
       { key: "sweep", title: "\u8DB3\u8DE1\u3072\u3068\u3064", lead: "C080", hint: "\u5A18\u306E\u51FA\u756A\u304C\u6765\u3066\u3082\u3001\u5BA2\u5E2D\u306B\u5EA7\u308C\u306A\u3044\u6BCD\u3002", spot: "theatreDoor", tip: "\u5165\u53E3\u3067\u958B\u6F14\u524D\u306E\u6E05\u6383\u8868\u3092\u8AAD\u3080", end: "audience" },
       "\u8CAC\u4EFB\u8005\u306E\u7F72\u540D\u306E\u4E0B\u306B\u300C\u5165\u5834\u5F8C\u306E\u8DB3\u8DE1\u306F\u7D42\u6F14\u5F8C\u306B\u300D\u3068\u3042\u308B\u3002",
       [
@@ -2584,7 +2584,7 @@ main{padding-block:17px;gap:20px}
     move("C080", "audience", "sweep.plan", "sweep.done");
     clue2("cue.done", "audience", ["C080", P2], fact2("cue.done"));
     step("C080", "sweep.done", "audience", "\u6B21\u306E\u56DE\u3067\u5A18\u306E\u829D\u5C45\u3092\u89B3\u308B", "\u6700\u5F8C\u306E\u4E00\u62CD\u3001\u6BCD\u306E\u62CD\u624B\u3060\u3051\u304C\u5C11\u3057\u9045\u308C\u3066\u805E\u3053\u3048\u305F\u3002", ca2(b2("sweep.plan"), b2("cue.done")), fact2("cue.done"), [life("C080", "audience")], 84);
-    plan(
+    plan2(
       { key: "postbag", title: "\u7A7A\u3063\u307D\u306E\u9784", lead: "C081", hint: "\u4F55\u5EA6\u3082\u540C\u3058\u5B9B\u5148\u3092\u305F\u3069\u308B\u914D\u9054\u4EBA\u3002", spot: "nellWindow", tip: "\u5074\u7A93\u306E\u523A\u7E4D\u3068\u8868\u672D\u3092\u898B\u6BD4\u3079\u308B", end: "mailShelf" },
       "\u7A93\u8FBA\u306E\u91DD\u5C71\u306B\u300C\u30CD\u30EB\u30FB\u30B9\u30C6\u30C3\u30C1\u300D\u3002\u53D7\u6E21\u3057\u68DA\u306E\u5C01\u7B52\u3068\u540C\u3058\u540D\u3060\u3002",
       [
@@ -2595,7 +2595,7 @@ main{padding-block:17px;gap:20px}
     clue2("nell.received", "mailShelf", ["C081", P2], fact2("nell.received"));
     step("C081", "postbag.done", "mailShelf", "\u53D7\u9818\u63A7\u3048\u3092\u7DB4\u3058\u3066\u9784\u3092\u9589\u3058\u308B", "\u30CD\u30EB\u306E\u53D7\u9818\u6B04\u306B\u523A\u7E4D\u7CF8\u304C\u4E00\u672C\u3002\u30DF\u30EA\u30A2\u30E0\u306F\u7A7A\u306E\u9784\u3092\u80A9\u306B\u639B\u3051\u305F\u3002", ca2(b2("postbag.plan"), b2("nell.received")), all2(fact2("nell.received"), held2("nellLetter", actor2("C013"))), [life("C081", "mailShelf")]);
     travel2("C081", "sorting", b2("postbag.done"));
-    plan(
+    plan2(
       { key: "plane", title: "\u4E09\u65E5\u6708\u306E\u924B", lead: "C082", hint: "\u8CB8\u51FA\u5E33\u306E\u7A7A\u6B04\u3092\u4F55\u5EA6\u3082\u306A\u305E\u308B\u6307\u3002", spot: "tools", tip: "\u5DE5\u5177\u7BB1\u306E\u4E0B\u6BB5\u3067\u5203\u306E\u523B\u5370\u3092\u8ABF\u3079\u308B", end: "accounts" },
       "\u5203\u306B\u4E09\u65E5\u6708\u3002\u68DA\u306E\u8FD4\u5374\u672D\u306B\u306F\u6628\u65E5\u306E\u65E5\u4ED8\u3068\u5DE5\u623F\u9577\u306E\u7F72\u540D\u304C\u4E26\u3076\u3002",
       [
@@ -2604,7 +2604,7 @@ main{padding-block:17px;gap:20px}
     );
     move("C082", "accounts", "plane.plan", "plane.done");
     step("C082", "plane.done", "accounts", "\u53D7\u53D6\u65E5\u3092\u8A18\u5165\u3057\u3066\u5E33\u9762\u3092\u9589\u3058\u308B", "\u7A7A\u6B04\u306B\u6628\u65E5\u306E\u65E5\u4ED8\u304C\u5165\u308A\u3001\u8CB8\u51FA\u5E33\u306F\u66F8\u68DA\u3078\u623B\u3063\u305F\u3002", b2("plane.plan"), held2("crescentTool", place2("tools")), [life("C082", "accounts")]);
-    plan(
+    plan2(
       { key: "parting", title: "\u4E00\u884C\u306E\u624B\u7D19", lead: "C083", partner: "C091", hint: "\u673A\u306E\u4E0B\u306B\u4E38\u3081\u305F\u4FBF\u7B8B\u304C\u5C71\u306B\u306A\u3063\u3066\u3044\u308B\u3002", spot: "letterDesk", tip: "\u4FBF\u7B8B\u3068\u77ED\u3044\u4F1D\u8A00\u7528\u7D19\u3092\u4E26\u3079\u308B", end: "stay1" },
       "\u300C\u4F1A\u3044\u305F\u3044\u300D\u306E\u56DB\u6587\u5B57\u306A\u3089\u3001\u4F1D\u8A00\u7528\u7D19\u306E\u4E00\u884C\u306B\u3082\u53CE\u307E\u308B\u3002",
       [
@@ -2616,7 +2616,7 @@ main{padding-block:17px;gap:20px}
     group(["C083", "C091"], "stay1", "parting.plan", "parting.done", "\u7236\u3068\u5A18\u3067\u4ECA\u65E5\u306E\u8A71\u3092\u3059\u308B", "\u300C\u72AC\u304C\u306D\u3001\u9774\u3092\u7247\u65B9\u3060\u3051\u300D\u300C\u3042\u3042\u3001\u3042\u306E\u8D64\u3044\u306E\u304B\u300D\u3002\u7236\u5A18\u306E\u8A71\u306F\u305D\u3053\u304B\u3089\u59CB\u307E\u3063\u305F\u3002", [life("C083", "stay1")], 50);
     move("C091", "shuttle", "parting.done", "parting.leave");
     step("C091", "parting.leave", "shuttle", "\u5A18\u306B\u624B\u3092\u632F\u308A\u65C5\u7ACB\u3064", "\u30ED\u30FC\u30E9\u30F3\u30C9\u304C\u767A\u8ECA\u53E3\u304B\u3089\u624B\u3092\u632F\u3063\u305F\u3002\u7A93\u306E\u5411\u3053\u3046\u3067\u3082\u5C0F\u3055\u306A\u624B\u304C\u63FA\u308C\u305F\u3002", b2("parting.done"), fact2("parting.done"), [life("C091", "shuttle")]);
-    plan(
+    plan2(
       { key: "printout", title: "\u767E\u679A\u76EE\u3092\u5F85\u305F\u305A\u306B", lead: "C085", hint: "\u53E4\u3044\u6642\u523B\u8868\u306E\u4E0A\u306B\u7CCA\u306E\u8DE1\u304C\u3042\u308B\u3002", spot: "shuttleOffice", tip: "\u904B\u884C\u539F\u7C3F\u3067\u99C5\u65B9\u9762\u306E\u767A\u8ECA\u5206\u3092\u78BA\u304B\u3081\u308B", end: "shuttle" },
       "\u62C5\u5F53\u8005\u306E\u63A7\u3048\u306F\u6BCE\u6642\u4E8C\u5341\u5206\u767A\u3002\u65E7\u7248\u306F\u6BCE\u6642\u4E8C\u5206\u767A\u3068\u3042\u308B\u3002",
       [
@@ -2626,7 +2626,7 @@ main{padding-block:17px;gap:20px}
     step("C085", "printout.proof", "print", "\u539F\u7C3F\u3069\u304A\u308A\u306B\u5237\u308A\u76F4\u3059", "\u8A02\u6B63\u3057\u305F\u4E00\u679A\u3092\u624B\u306B\u53D6\u3063\u305F\u3002", b2("printout.plan"), fact2("printout.plan"));
     move("C085", "shuttle", "printout.proof", "printout.done");
     step("C085", "printout.done", "shuttle", "\u65E7\u6848\u5185\u3092\u5265\u304C\u3057\u8A02\u6B63\u7248\u3092\u6E21\u3059", "\u99C5\u65B9\u9762\u306F\u6BCE\u6642\u4E8C\u5341\u5206\u767A\u3002\u7A93\u53E3\u306B\u65B0\u3057\u3044\u6848\u5185\u304C\u6B8B\u3063\u305F\u3002", b2("printout.proof"), held2("travelPrint", actor2("C085")), [drop("travelPrint", "C085", "shuttle"), life("C085", "shuttle")]);
-    plan(
+    plan2(
       { key: "initial", title: "\u3075\u305F\u3064\u306E\uFF21", lead: "C086", hint: "\u96A3\u308A\u5408\u3046\u4E8C\u3064\u306E\u4ED5\u5206\u3051\u7BB1\u3002", spot: "proof", tip: "\u5C01\u3092\u5207\u3089\u305A\u306B\u4E8C\u679A\u306E\u5DEE\u51FA\u7968\u3092\u7167\u5408\u3059\u308B", end: "notice" },
       "\u30A2\u30EB\u30D5\u5B9B\u306B\u306F\u5F53\u756A\u306E\u5F15\u7D99\u304E\u3001\u30A8\u30A4\u30F4\u30A1\u5B9B\u306B\u306F\u4E26\u6728\u9053\u3002\u6E05\u66F8\u63A7\u3048\u3068\u5DEE\u51FA\u7968\u304C\u9006\u3060\u3002",
       [
@@ -2635,7 +2635,7 @@ main{padding-block:17px;gap:20px}
     );
     move("C086", "notice", "initial.plan", "initial.done");
     step("C086", "initial.done", "notice", "\u6B63\u3057\u3044\u6587\u9762\u3092\u672C\u4EBA\u6307\u5B9A\u306E\u53D7\u53D6\u7BB1\u3078\u5C4A\u3051\u308B", "\u8A02\u6B63\u63A7\u3048\u304C\u53D7\u53D6\u7BB1\u306B\u6B8B\u3063\u305F\u3002\u3082\u3046\u4E00\u901A\u306F\u591C\u756A\u306E\u5F15\u7D99\u304E\u5E33\u306B\u7DB4\u3058\u3066\u3042\u308B\u3002", b2("initial.plan"), held2("walkNote", actor2("C086")), [drop("walkNote", "C086", "notice"), life("C086", "notice")]);
-    plan(
+    plan2(
       { key: "poem", title: "\u89D2\u307E\u3067\u306A\u3089", lead: "C087", partner: "C088", hint: "\u8A69\u3092\u66F8\u304F\u307B\u3069\u5C01\u7B52\u304C\u539A\u304F\u306A\u308B\u3002", spot: "bookshop", tip: "\u4E26\u6728\u9053\u306E\u7D75\u8449\u66F8\u3092\u88CF\u8FD4\u3059", end: "meeting" },
       "\u88CF\u9762\u306E\u5C0F\u3055\u306A\u5730\u56F3\u306B\u306F\u3001\u672C\u5C4B\u304B\u3089\u6700\u521D\u306E\u89D2\u307E\u3067\u6B69\u3044\u3066\u4E8C\u5206\u3068\u3042\u308B\u3002",
       [
@@ -2648,7 +2648,7 @@ main{padding-block:17px;gap:20px}
     for (const who of ["C087", "C088"]) move(who, "meeting", "poem.reply", "poem.done");
     group(["C088", "C087"], "meeting", "poem.reply", "poem.done", "\u4E8C\u4EBA\u3067\u9053\u3092\u9078\u3076", "\u30A8\u30A4\u30F4\u30A1\u304C\u5148\u306B\u7ACB\u3061\u3001\u5C11\u3057\u3060\u3051\u9060\u3044\u89D2\u3092\u9078\u3093\u3060\u3002", [life("C088", "meeting")]);
     for (const who of ["C087", "C088"]) travel2(who, "avenue.4", b2("poem.done"));
-    plan(
+    plan2(
       { key: "pay", title: "\u540C\u3058\u4EBA\u306E\u30B5\u30A4\u30F3", lead: "C089", hint: "\u5C01\u3092\u3059\u308B\u305F\u3073\u3001\u307E\u305F\u7B97\u76E4\u3092\u5F3E\u304F\u3002", spot: "quay", tip: "\u8377\u53D7\u3051\u7968\u306E\u7F72\u540D\u3068\u53D7\u53D6\u7BB1\u306E\u6307\u5B9A\u3092\u5199\u3059", end: "accounts" },
       "\uFF2F\u30FB\u30D5\u30A3\u30F3\u30C1\u306E\u7F72\u540D\u306E\u4E0B\u306B\u300C\u30AA\u30FC\u30A6\u30A7\u30F3\u3001\u5E33\u5834\u306E\u500B\u4EBA\u7BB1\u306B\u3066\u53D7\u53D6\u300D\u3002\u8377\u756A\u53F7\u3082\u540C\u3058\u3060\u3002",
       [
@@ -2656,7 +2656,7 @@ main{padding-block:17px;gap:20px}
       ]
     );
     step("C089", "pay.done", "accounts", "\u672C\u4EBA\u306E\u53D7\u53D6\u7BB1\u3078\u8CC3\u91D1\u3092\u5165\u308C\u308B", "\u8CC3\u91D1\u888B\u304C\u9375\u4ED8\u304D\u306E\u500B\u4EBA\u7BB1\u306B\u843D\u3061\u305F\u3002\u30B5\u30A4\u30E2\u30F3\u306F\u7B97\u76E4\u3092\u4F0F\u305B\u305F\u3002", b2("pay.plan"), held2("wagePacket", actor2("C089")), [drop("wagePacket", "C089", "accounts"), life("C089", "accounts")]);
-    plan(
+    plan2(
       { key: "case", title: "\u51AC\u306E\u30B3\u30FC\u30C8", lead: "C092", hint: "\u984D\u3092\u8A70\u3081\u308B\u305F\u3073\u306B\u51AC\u670D\u304C\u306F\u307F\u51FA\u3059\u3002", spot: "dispatch", tip: "\u30AB\u30A6\u30F3\u30BF\u30FC\u3067\u5225\u9001\u7BB1\u3068\u4FDD\u7BA1\u888B\u306E\u5BF8\u6CD5\u3092\u6E2C\u308B", end: "dispatch" },
       "\u30B3\u30FC\u30C8\u306A\u3089\u5225\u9001\u7BB1\u306B\u3082\u4FDD\u7BA1\u888B\u306B\u3082\u5165\u308B\u3002\u984D\u306F\u3069\u3061\u3089\u306B\u3082\u5165\u3089\u306A\u3044\u3002",
       [
@@ -2673,7 +2673,7 @@ main{padding-block:17px;gap:20px}
     }
     local2("case.done", "\u9810\u308A\u8A3C\u3092\u984D\u306E\u88CF\u306B\u631F\u3093\u3067\u65C5\u4EBA\u306F\u6B69\u304D\u51FA\u3057\u305F\u3002", "dispatch");
     travel2("C092", "shuttle", b2("case.done"));
-    plan(
+    plan2(
       { key: "sketch", title: "\u52D5\u304F\u624B", lead: "C093", hint: "\u753B\u5E03\u306E\u9685\u306B\u3060\u3051\u4F55\u672C\u3082\u306E\u6307\u304C\u3042\u308B\u3002", spot: "portrait", tip: "\u4F9D\u983C\u66F8\u3068\u4E0B\u7D75\u306E\u9685\u306E\u30B5\u30A4\u30F3\u3092\u6BD4\u3079\u308B", end: "dispatch" },
       "\u4E0B\u7D75\u306B\u306F\u30A8\u30F4\u30EA\u30F3\u306E\u4E86\u627F\u306E\u5370\u3002\u767A\u9001\u5148\u3082\u4F9D\u983C\u66F8\u306B\u8A18\u5165\u6E08\u307F\u3060\u3002",
       [
@@ -2683,7 +2683,7 @@ main{padding-block:17px;gap:20px}
     step("C093", "sketch.paint", "portrait", "\u4E0B\u7D75\u306B\u6700\u5F8C\u306E\u4E00\u7B46\u3092\u5165\u308C\u308B", "\u624B\u306E\u5148\u306B\u9752\u3044\u5C0F\u82B1\u3092\u63CF\u304D\u6DFB\u3048\u305F\u3002", b2("sketch.plan"), fact2("sketch.plan"), [], 40);
     move("C093", "dispatch", "sketch.paint", "sketch.done");
     step("C093", "sketch.done", "dispatch", "\u6307\u5B9A\u306E\u5B9B\u5148\u3078\u8096\u50CF\u3092\u767A\u9001\u3059\u308B", "\u753B\u5BB6\u306F\u8096\u50CF\u3092\u7A93\u53E3\u3078\u6E21\u3057\u305F\u3002\u5BB6\u65CF\u306E\u7D75\u3068\u306F\u5225\u306E\u3001\u5C0F\u3055\u306A\u5305\u307F\u3060\u3002", b2("sketch.paint"), held2("newPortrait", actor2("C093")), [drop("newPortrait", "C093", "dispatch"), life("C093", "dispatch")]);
-    plan(
+    plan2(
       { key: "wheel", title: "\u56DB\u6B69\u3054\u3068\u306E\u97F3", lead: "C094", hint: "\u77F3\u7573\u3092\u3088\u3051\u3066\u901A\u308B\u8377\u8ECA\u3002", spot: "cartStore", tip: "\u7A7A\u306E\u53F0\u8ECA\u3092\u4E00\u5468\u62BC\u3057\u3066\u307F\u308B", end: "cartStore" },
       "\u4F55\u3082\u7A4D\u3093\u3067\u3044\u306A\u3044\u306E\u306B\u3001\u5DE6\u306E\u8ECA\u8F2A\u304C\u4E00\u5468\u3059\u308B\u305F\u3073\u306B\u304D\u3057\u3080\u3002",
       [
@@ -2698,7 +2698,7 @@ main{padding-block:17px;gap:20px}
     move("C094", "cartStore", "wheel.handed", "wheel.done");
     local2("wheel.done", "\u4FEE\u7406\u7968\u3068\u9375\u304C\u8377\u8ECA\u306E\u30D5\u30C3\u30AF\u306B\u623B\u3063\u305F\u3002", "cartStore");
     for (const i of [0, 1]) t.auto("C094", "wheel.end" + i, "\u8FD4\u5374\u53F0\u3067\u8377\u8ECA\u3068\u9375\u3092\u7167\u5408\u3059\u308B", "cartStore", ca2(b2("wheel.handed"), b2("wheel.way" + i), cn2(b2("wheel.done"))), all2(fact2("wheel.done", false), held2("brassCart", i ? place2("cartStore") : actor2("C094"))), [...i ? [] : [drop("brassCart", "C094", "cartStore")], set2("wheel.done"), life("C094", "cartStore")]);
-    plan(
+    plan2(
       { key: "seat", title: "\u540D\u524D\u306E\u306A\u3044\u4E00\u679A", lead: "C097", partner: "C096", hint: "\u4E57\u5BA2\u3092\u4E00\u4EBA\u305A\u3064\u6570\u3048\u3066\u3082\u3001\u5207\u7B26\u304C\u4E00\u679A\u4F59\u308B\u3002", spot: "booking", tip: "\u5E2D\u756A\u53F7\u3068\u8377\u672D\u306E\u756A\u53F7\u3092\u91CD\u306D\u308B", end: "avenue.5" },
       "\u4F59\u3063\u305F\u4E03\u756A\u306E\u5238\u3068\u9769\u9784\u306E\u8377\u672D\u3002\u756A\u53F7\u3082\u3001\u89D2\u306E\u5C0F\u3055\u306A\u5207\u308A\u6B20\u304D\u3082\u540C\u3058\u3002",
       [
@@ -2709,7 +2709,7 @@ main{padding-block:17px;gap:20px}
     group(["C097", "C096"], "shuttle", "seat.plan", "seat.checked", "\u8377\u7269\u5E2D\u306E\u5238\u3092\u4E57\u52D9\u62C5\u5F53\u3078\u6E21\u3059", "\u4E03\u756A\u306F\u8377\u7269\u5E2D\u3002\u65C5\u5BA2\u3068\u8377\u7269\u306E\u6B04\u304C\u4E00\u81F4\u3057\u3001\u7A93\u53E3\u304C\u9589\u3058\u305F\u3002", [transfer2("extraTicket", actor2("C097"), actor2("C096")), life("C097", "shuttle")]);
     move("C096", "avenue.5", "seat.checked", "seat.done");
     step("C096", "seat.done", "avenue.5", "\u8377\u7269\u5E2D\u306E\u7559\u3081\u5177\u3092\u78BA\u304B\u3081\u3066\u767A\u8ECA\u3059\u308B", "\u8857\u8DEF\u3078\u9001\u8FCE\u4FBF\u304C\u51FA\u305F\u3002\u6B21\u306E\u4FBF\u306E\u53D7\u4ED8\u672D\u304C\u8868\u3092\u5411\u3044\u305F\u3002", b2("seat.checked"), held2("extraTicket", actor2("C096")), [life("C096", "avenue.5")]);
-    plan(
+    plan2(
       { key: "early", title: "\u5341\u516B\u5206\u306E\u3059\u308C\u9055\u3044", lead: "C095", hint: "\u65E9\u304F\u6765\u308B\u307B\u3069\u5F85\u5408\u3078\u623B\u3063\u3066\u3057\u307E\u3046\u4EBA\u3002", spot: "shuttle", tip: "\u4E57\u5834\u3067\u99C5\u65B9\u9762\u306E\u767A\u8ECA\u8868\u793A\u3092\u78BA\u304B\u3081\u308B", end: "shuttle" },
       "\u99C5\u65B9\u9762\u306E\u4FBF\u306F\u6BCE\u6642\u4E8C\u5341\u5206\u3002\u65C5\u4EBA\u304C\u4FE1\u3058\u3066\u3044\u305F\u6642\u523B\u3088\u308A\u5341\u516B\u5206\u9045\u3044\u3002",
       [
@@ -2720,7 +2720,7 @@ main{padding-block:17px;gap:20px}
     move("C095", "shuttle", "early.plan", "early.done");
     step("C095", "early.done", "shuttle", "\u884C\u304D\u5148\u3092\u78BA\u304B\u3081\u3066\u4E57\u308A\u8FBC\u3080", "\u30EC\u30B8\u30CA\u30EB\u30C9\u304C\u300C\u99C5\u65B9\u9762\u300D\u3092\u6307\u3067\u306A\u305E\u3063\u3066\u8ECA\u5185\u3078\u5165\u3063\u305F\u3002", b2("early.plan"), fact2("early.plan"), [life("C095", "shuttle")], 24);
     travel2("C095", "avenue.5", b2("early.done"));
-    plan(
+    plan2(
       { key: "shift", title: "\u88CF\u3068\u8868", lead: "C098", partner: "C099", hint: "\u4E8C\u4EBA\u3068\u3082\u76F8\u624B\u3092\u63A2\u3057\u306B\u51FA\u3066\u3057\u307E\u3046\u3002", spot: "stayDesk", tip: "\u53D7\u4ED8\u306E\u30D9\u30EB\u3068\u5F15\u7D99\u304E\u5834\u6240\u3092\u78BA\u8A8D\u3059\u308B", end: "hostRoom" },
       "\u5BBF\u76F4\u306E\u4EBA\u3092\u547C\u3076\u30D9\u30EB\u306F\u4F11\u606F\u5BA4\u306B\u901A\u3058\u3066\u3044\u308B\u3002\u673A\u306B\u306F\u672A\u51E6\u7406\u306E\u9375\u306E\u53D7\u53D6\u7968\u304C\u4E00\u679A\u3002",
       [
@@ -2733,7 +2733,7 @@ main{padding-block:17px;gap:20px}
     step("C099", "shift.first", "stayDesk", "\u521D\u3081\u3066\u306E\u53D7\u53D6\u7968\u3092\u51E6\u7406\u3059\u308B", "\u9375\u306E\u53D7\u53D6\u6B04\u306B\u30A6\u30A7\u30F3\u30C7\u30A3\u304C\u7F72\u540D\u3057\u305F\u3002", b2("shift.accept"), held2("shiftBook", actor2("C099")), [life("C099", "stayDesk")]);
     move("C098", "hostRoom", "shift.accept", "shift.done");
     step("C098", "shift.done", "hostRoom", "\u6905\u5B50\u306B\u8170\u639B\u3051\u3001\u681E\u306E\u9801\u3092\u958B\u304F", "\u9801\u3092\u3081\u304F\u308B\u97F3\u3002\u53D7\u4ED8\u3067\u306F\u65B0\u3057\u3044\u540D\u672D\u304C\u63FA\u308C\u3066\u3044\u308B\u3002", b2("shift.accept"), fact2("shift.accept"), [life("C098", "hostRoom")]);
-    plan(
+    plan2(
       { key: "root", title: "\u8449\u3063\u3071\u306E\u4E0B\u306B", lead: "C100", hint: "\u4E21\u624B\u3067\u6301\u3063\u3066\u3082\u3001\u9262\u306F\u307B\u3093\u306E\u5C11\u3057\u56DE\u308B\u3060\u3051\u3002", spot: "bRoof", tip: "\u9262\u306E\u7E01\u306B\u5782\u308C\u305F\u679D\u306E\u4E0B\u3092\u8997\u304F", end: "plantGround" },
       "\u8449\u9670\u304B\u3089\u767D\u3044\u3072\u3052\u304C\u51FA\u3066\u3044\u308B\u3002\u5C0F\u679D\u306F\u96A3\u306E\u5C0F\u9262\u306B\u3082\u3046\u6839\u3092\u5F35\u3063\u3066\u3044\u305F\u3002",
       [
@@ -4237,9 +4237,10 @@ main{padding-block:17px;gap:20px}
     auto2(HARRIET, "harriet.finish", "\u5F80\u5FA9\u306E\u8A18\u9332\u3092\u6B8B\u3057\u3001\u901A\u5E38\u306E\u6848\u5185\u3078\u623B\u308B", "liftGround", ca2(b2("lift.roundDone"), cn2(b2("lift.guided"))), all2(fact2("lift.roundDone"), fact2("lift.guided", false)), [set2("lift.guided"), emit2("life.C044", [HARRIET], "liftGround")], 18, 100);
     prop2("lift.emptyReady", "\u30CF\u30EA\u30A8\u30C3\u30C8\u304C\u4E57\u5834\u3067\u5F85\u3061\u3001\u6B21\u306E\u7A7A\u306E\u5F80\u5FA9\u3078\u5411\u304B\u3046\u3002");
     for (const [from, to] of [["liftGround", "liftUpper"], ["liftUpper", "liftGround"]]) {
-      auto2(HARRIET, `harriet.wait.${from}`, "\u4E57\u5834\u3067\u5229\u7528\u8005\u3092\u5F85\u3064", from, ca2(cn2(accepted2("lift.signs")), cn2(b2("lift.oldSign")), cn2(b2("lift.emptyReady"))), all2(not2(agreement2("lift.signs", [P2, HARRIET])), fact2("lift.emptyReady", false)), [set2("lift.emptyReady"), seen(HARRIET, "lift.emptyReady", from)], 40, 4);
+      auto2(HARRIET, `harriet.wait.${from}`, "\u4E57\u5834\u3067\u5229\u7528\u8005\u3092\u5F85\u3064", from, ca2(cn2(accepted2("lift.signs")), cn2(b2("lift.oldSign")), cn2(b2("lift.emptyReady"))), all2(not2(agreement2("lift.signs", [P2, HARRIET])), fact2("lift.emptyReady", false)), [set2("lift.emptyReady"), seen(HARRIET, "lift.emptyReady", from)], 60, 4);
       const id = `harriet.empty.${from}`;
-      action2(id, "\u5229\u7528\u8005\u3092\u5F85\u3061\u306A\u304C\u3089\u4E57\u5834\u3092\u5F80\u5FA9\u3059\u308B", [HARRIET], all2(at2(HARRIET, from), not2(agreement2("lift.signs", [P2, HARRIET])), fact2("lift.emptyReady")), [{ op: "move", actorId: HARRIET, to }, set2("lift.emptyReady", false), seen(HARRIET, "lift.emptyReady", to)], 24, { movement: { actorId: HARRIET, from, to }, resources: [`presence:${HARRIET}`, "lift:O"] });
+      const trip = action2(id, "\u5229\u7528\u8005\u3092\u5F85\u3061\u306A\u304C\u3089\u4E57\u5834\u3092\u5F80\u5FA9\u3059\u308B", [HARRIET], all2(at2(HARRIET, from), not2(agreement2("lift.signs", [P2, HARRIET])), fact2("lift.emptyReady")), [{ op: "move", actorId: HARRIET, to }, set2("lift.emptyReady", false), seen(HARRIET, "lift.emptyReady", to)], 24, { movement: { actorId: HARRIET, from, to }, resources: [`presence:${HARRIET}`, "lift:O"] });
+      trip.startGuard = all2(trip.startGuard, not2(at2(P2, from)));
       rule2(HARRIET, id, ca2(here2(from), cn2(accepted2("lift.signs")), cn2(b2("lift.oldSign")), b2("lift.emptyReady")), 3);
     }
     const survey = ["liftGround", ...route3("liftGround", "inn"), ...patrolPoints.slice(1)];
@@ -5348,6 +5349,46 @@ main{padding-block:17px;gap:20px}
     interaction2("pad.remove", "\u6F14\u594F\u3092\u7D42\u3048\u305F\u9375\u76E4\u304B\u3089\u5F53\u3066\u7269\u3092\u5916\u3057\u3001\u8FD4\u5374\u306E\u305F\u3081\u9810\u304B\u308B", { location: "basil" }, all2(mounted, fact2("quiet.songEnded"), fact2("quiet.closed"), fact2("rose.playing", false)), [transfer2("vibrationPads", place2("basil"), actor2(P2)), set2("pad.mounted", false)], "\u6F14\u594F\u306F\u7D42\u308F\u308A\u3001\u96A3\u5BA4\u306E\u4F11\u606F\u306F\u7D9A\u3044\u3066\u3044\u308B\u3002\u4FEE\u7406\u68DA\u3078\u8FD4\u3057\u3066\u3082\u3001\u4E8C\u4EBA\u306E\u9054\u6210\u306F\u5909\u308F\u3089\u306A\u3044\u3002", 20);
   }
 
+  // src/core/passenger-lift.ts
+  var passengerLift = {
+    resource: "lift:O",
+    lower: "liftGround",
+    upper: "liftUpper",
+    capacity: 2,
+    travel: 14,
+    open: 2,
+    board: 2,
+    close: 2,
+    exit: 2
+  };
+  var L2 = passengerLift;
+  var rideTicks = L2.open + L2.board + L2.close + L2.travel + L2.open + L2.exit;
+  function isLiftLeg(m) {
+    return !!m && (m.from === L2.lower && m.to === L2.upper || m.from === L2.upper && m.to === L2.lower);
+  }
+  function parkedAt(events, defs, before = Infinity) {
+    for (let i = events.length - 1; i >= 0; i--) {
+      const e = events[i];
+      if (e.id >= before) continue;
+      if (e.type === "engine.action.aborted" && typeof e.payload.liftStop === "string") return e.payload.liftStop;
+      if (e.type !== "engine.action.finished") continue;
+      const d = defs.get(String(e.payload.actionId));
+      if (d && isLiftLeg(d.movement)) return d.movement.to;
+    }
+    return L2.lower;
+  }
+  function pickupTime(from, events, defs, before = Infinity) {
+    return parkedAt(events, defs, before) === from ? 0 : L2.travel;
+  }
+  function ridePosition(a, subtick = 0) {
+    const elapsed = a.elapsedTicks + subtick;
+    const t = elapsed - (a.pickupTicks ?? 0);
+    const depart = L2.open + L2.board + L2.close;
+    const progress = Math.min(1, Math.max(0, (t - depart) / L2.travel));
+    const phase = t < 0 ? "\u547C\u3073\u51FA\u3057\u4E2D" : t < L2.open ? "\u6249\u304C\u958B\u304D\u307E\u3059" : t < L2.open + L2.board ? "\u4E57\u8ECA\u4E2D" : t < depart ? "\u6249\u304C\u9589\u307E\u308A\u307E\u3059" : t < depart + L2.travel ? "\u79FB\u52D5\u4E2D" : t < depart + L2.travel + L2.open ? "\u5230\u7740\u30FB\u958B\u6249\u4E2D" : "\u964D\u8ECA\u4E2D";
+    return { phase, passenger: progress, car: t < 0 ? -t / L2.travel : progress };
+  }
+
   // src/core/validation.ts
   function requireThat(ok, message) {
     if (!ok) throw new Error(message);
@@ -5377,9 +5418,24 @@ main{padding-block:17px;gap:20px}
   function unique(xs, label) {
     requireThat(new Set(xs).size === xs.length, `${label}: ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059`);
   }
+  var scope;
+  function withLookup(check2) {
+    const previous = scope;
+    scope = /* @__PURE__ */ new WeakMap();
+    try {
+      check2();
+    } finally {
+      scope = previous;
+    }
+  }
   function ref(id, xs, label) {
     str(id, label);
-    requireThat(xs.some((x) => x.id === id), `${label}: \u672A\u5B9A\u7FA9\u306E\u53C2\u7167 ${id}`);
+    let keys2 = scope?.get(xs);
+    if (scope && !keys2) {
+      keys2 = new Set(xs.map((x) => x.id));
+      scope.set(xs, keys2);
+    }
+    if (!(keys2 ? keys2.has(id) : xs.some((x) => x.id === id))) throw new Error(label + ": \u672A\u5B9A\u7FA9\u306E\u53C2\u7167 " + id);
   }
   function bool(x, label) {
     requireThat(typeof x === "boolean", `${label}: \u771F\u507D\u5024\u304C\u5FC5\u8981\u3067\u3059`);
@@ -5619,6 +5675,9 @@ main{padding-block:17px;gap:20px}
     ];
   }
   function validateContent(input) {
+    withLookup(() => checkContent(input));
+  }
+  function checkContent(input) {
     record(input, "content");
     const c2 = input;
     requireThat(c2.namespace === "redesign-v1" && c2.tickMs === 100, "\u540D\u524D\u7A7A\u9593\u307E\u305F\u306F\u56FA\u5B9A\u6642\u8A08\u304C\u4E0D\u6B63\u3067\u3059");
@@ -5638,6 +5697,7 @@ main{padding-block:17px;gap:20px}
     unique(resources, "resources");
     const resourceIds = new Set(resources);
     const actions2 = new Map(c2.actions.map((action2) => [action2.id, action2]));
+    const places2 = new Map(c2.places.map((place2) => [place2.id, place2]));
     requireThat(c2.actors.filter((a) => a.kind === "player" && a.id === "player").length === 1, "player\u304C\u4E00\u4EBA\u5FC5\u8981\u3067\u3059");
     for (const p2 of c2.places) {
       str(p2.name, "place.name");
@@ -5749,7 +5809,9 @@ main{padding-block:17px;gap:20px}
       int(a.durationTicks, "durationTicks", 1);
       strings(a.resources, "action.resources");
       a.resources.forEach((r) => requireThat(resourceIds.has(r), `\u672A\u5B9A\u7FA9\u306E\u8CC7\u6E90 ${r}`));
-      [a.startGuard, a.maintainGuard, a.finishGuard].forEach((g) => guard(g, c2));
+      guard(a.startGuard, c2);
+      if (a.maintainGuard !== a.startGuard) guard(a.maintainGuard, c2);
+      if (a.finishGuard !== a.startGuard && a.finishGuard !== a.maintainGuard) guard(a.finishGuard, c2);
       for (const effects of [a.onSuccess, a.onAbort]) {
         array(effects, "effects");
         effects.forEach((e) => effect(e, c2));
@@ -5766,13 +5828,18 @@ main{padding-block:17px;gap:20px}
         a.recovery.onSuccess.forEach((e) => effect(e, c2));
         a.recovery.retainResources.forEach((r) => requireThat(actionResources(a).includes(r), "\u672A\u78BA\u4FDD\u306E\u8CC7\u6E90\u3092\u5FA9\u65E7\u6642\u306B\u4FDD\u6301\u3067\u304D\u307E\u305B\u3093"));
       }
+      requireThat(isLiftLeg(a.movement) === a.resources.includes(passengerLift.resource), "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u533A\u9593\u3068\u4E88\u7D04\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      if (isLiftLeg(a.movement)) {
+        requireThat(a.actorIds.length <= passengerLift.capacity, "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u5B9A\u54E1\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+        requireThat(a.durationTicks === rideTicks && !a.recovery, "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u4E57\u964D\u6642\u9593\u304C\u4E0D\u6B63\u3067\u3059");
+      }
       if (a.movement !== null) {
         record(a.movement, "movement");
         ref(a.movement.actorId, c2.actors, "movement.actor");
         requireThat(a.actorIds.includes(a.movement.actorId), "\u79FB\u52D5\u8005\u304C\u5B9F\u884C\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
         ref(a.movement.from, c2.places, "movement.from");
         ref(a.movement.to, c2.places, "movement.to");
-        requireThat(c2.places.find((p2) => p2.id === a.movement.from).links.includes(a.movement.to), "\u79FB\u52D5\u7D4C\u8DEF\u304C\u63A5\u7D9A\u3055\u308C\u3066\u3044\u307E\u305B\u3093");
+        requireThat(places2.get(a.movement.from).links.includes(a.movement.to), "\u79FB\u52D5\u7D4C\u8DEF\u304C\u63A5\u7D9A\u3055\u308C\u3066\u3044\u307E\u305B\u3093");
         requireThat(a.actorIds.every((id) => a.onSuccess.some((e) => e.op === "move" && e.actorId === id && e.to === a.movement.to)), "\u540C\u884C\u8005\u5168\u54E1\u306E\u79FB\u52D5\u7D42\u4E86\u52B9\u679C\u304C\u5FC5\u8981\u3067\u3059");
       }
     }
@@ -5811,6 +5878,9 @@ main{padding-block:17px;gap:20px}
     }
   }
   function validateState(input, c2) {
+    withLookup(() => checkState(input, c2));
+  }
+  function checkState(input, c2) {
     record(input, "state");
     const s = input;
     sameKeys(input, ["tick", "randomState", "nextEventId", "nextActionId", "nextCommandId", "actors", "objects", "facts", "services", "actions", "reservations", "deliveries", "events", "completions", "knownCompletions", "commandLog", "pending", "loans"], "state");
@@ -5860,6 +5930,7 @@ main{padding-block:17px;gap:20px}
       Object.values(e.payload).forEach((v) => val(v, "payload"));
       array(e.causalEventIds, "event.causes");
       e.causalEventIds.forEach((id) => requireThat(earlierEvents.has(id), "\u56E0\u679C\u5143\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093"));
+      if (e.payload.liftStop !== void 0) requireThat(e.type === "engine.action.aborted" && (e.payload.liftStop === passengerLift.lower || e.payload.liftStop === passengerLift.upper), "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u505C\u6B62\u968E\u304C\u4E0D\u6B63\u3067\u3059");
       earlierEvents.set(e.id, e);
       if (e.type === "engine.information.received" && typeof e.payload.sourceEventId === "number") {
         for (const id of e.actorIds) {
@@ -5942,6 +6013,7 @@ main{padding-block:17px;gap:20px}
     }
     const locked = {};
     const instanceIds = /* @__PURE__ */ new Set();
+    let liftDefs;
     for (const a of s.actions) {
       record(a, "action");
       int(a.id, "instance.id", 1);
@@ -5949,16 +6021,21 @@ main{padding-block:17px;gap:20px}
       instanceIds.add(a.id);
       ref(a.definitionId, c2.actions, "action.definition");
       const d = c2.actions.find((x) => x.id === a.definitionId);
+      if (a.pickupTicks !== void 0) {
+        liftDefs ??= new Map(c2.actions.map((x) => [x.id, x]));
+        requireThat(isLiftLeg(d.movement) && a.pickupTicks === pickupTime(d.movement.from, s.events, liftDefs, a.startEventId), "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u547C\u51FA\u6642\u9593\u304C\u4E0D\u6B63\u3067\u3059");
+      }
+      if (d.movement) requireThat(d.actorIds.every((id) => s.actors[id].locationId === d.movement.from), "\u79FB\u52D5\u8005\u304C\u51FA\u767A\u5730\u70B9\u306B\u3044\u307E\u305B\u3093");
       requireThat(a.phase === "running" || a.phase === "recovering" && d.recovery, "\u884C\u70BA\u306E\u6BB5\u968E\u304C\u4E0D\u6B63\u3067\u3059");
       int(a.startedAt, "startedAt");
       requireThat(a.startedAt <= s.tick, "\u672A\u6765\u306E\u884C\u70BA");
       int(a.elapsedTicks, "elapsedTicks");
-      requireThat(a.elapsedTicks < (a.phase === "running" ? d.durationTicks : d.recovery.durationTicks), "\u7D42\u4E86\u6E08\u307F\u884C\u70BA\u304C\u6B8B\u3063\u3066\u3044\u307E\u3059");
+      requireThat(a.elapsedTicks < (a.phase === "running" ? d.durationTicks + (a.pickupTicks ?? 0) : d.recovery.durationTicks), "\u7D42\u4E86\u6E08\u307F\u884C\u70BA\u304C\u6B8B\u3063\u3066\u3044\u307E\u3059");
       strings(a.resources, "action.resources");
       unique(a.resources, "action.resources");
       requireThat([...a.resources].sort().join("|") === (a.phase === "running" ? actionResources(d) : recoveryResources(d)).join("|"), "\u4E88\u7D04\u304C\u884C\u70BA\u5B9A\u7FA9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
       const begin = earlierEvents.get(a.startEventId);
-      requireThat(begin?.tick === a.startedAt && begin.type === "engine.action.started" && begin.payload.instanceId === a.id && begin.payload.actionId === a.definitionId, "\u884C\u70BA\u958B\u59CB\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
+      requireThat(begin?.tick === a.startedAt && begin.type === "engine.action.started" && begin.payload.instanceId === a.id && begin.payload.actionId === a.definitionId && begin.payload.pickupTicks === a.pickupTicks, "\u884C\u70BA\u958B\u59CB\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
       strings(a.appliedEffectIds, "appliedEffectIds");
       requireThat(a.abortReason === null || typeof a.abortReason === "string", "\u4E2D\u65AD\u7406\u7531\u304C\u4E0D\u6B63\u3067\u3059");
       if (a.phase === "running") requireThat(a.abortReason === null && a.appliedEffectIds.length === 0 && a.elapsedTicks === s.tick - a.startedAt, "\u5B9F\u884C\u4E2D\u884C\u70BA\u306E\u9032\u884C\u304C\u4E0D\u6B63\u3067\u3059");
@@ -6106,7 +6183,7 @@ main{padding-block:17px;gap:20px}
   var M4 = "C005";
   var R2 = "C006";
   var C2 = "C007";
-  var L2 = "C008";
+  var L3 = "C008";
   var W3 = "C045";
   var T = "C054";
   var F3 = "C064";
@@ -6170,7 +6247,7 @@ main{padding-block:17px;gap:20px}
       initialBeliefs: memories.map((propositionId) => ({ propositionId, stance: "believe", reason: "\u672C\u4EBA\u306E\u7528\u4EF6\u30FB\u8A18\u61B6" })),
       rules: [],
       goalEvidence: id === P || id === D ? [] : [id === N || id === O4 || id === K ? "family.dinner" : `life.${id}`],
-      postGoalContract: { version: 1, serviceIds: id === N ? ["home.receipt"] : id === M4 ? ["market.shelf"] : id === L2 ? ["shoe.box"] : [] }
+      postGoalContract: { version: 1, serviceIds: id === N ? ["home.receipt"] : id === M4 ? ["market.shelf"] : id === L3 ? ["shoe.box"] : [] }
     };
     c.actors.push(a);
     return a;
@@ -6274,13 +6351,13 @@ main{padding-block:17px;gap:20px}
   person(M4, "\u30E1\u30A4\u30D9\u30EB \u30B0\u30EA\u30FC\u30F3", "market", "\u6700\u5F8C\u306E\u53D6\u308A\u7F6E\u304D\u306E\u53D7\u9818\u3092\u77E5\u308A\u5E97\u3058\u307E\u3044\u3059\u308B", "\u96D1\u5C45\u30D3\u30EB101\u3067\u98DF\u6599\u54C1\u5E97\u3092\u55B6\u3080", ["order.details"]);
   person(R2, "\u30EB\u30FC\u30B9 \u30AF\u30EC\u30A4", "ruth", "\u501F\u308A\u305F\u934B\u3092\u8FD4\u3057\u3066\u4E8B\u60C5\u3092\u8A71\u3059", "\u96A3\u4EBA\u3068\u8CB8\u3057\u501F\u308A\u3059\u308B", ["ruth.reason"]);
   person(C2, "\u30BB\u30EA\u30A2 \u30A6\u30C3\u30C9", "celia", "\u843D\u3061\u7740\u3044\u3066\u81EA\u5206\u306E\u98DF\u4E8B\u3092\u3059\u308B", "B\u68DF201\u3067\u3001\u81EA\u5206\u306E\u8DDD\u96E2\u611F\u3092\u5B88\u3063\u3066\u66AE\u3089\u3059");
-  person(L2, "\u30EC\u30AA \u30D6\u30FC\u30C4", "shoe", "\u9774\u5E97\u3092\u9589\u3081\u3066\u8E0A\u308A\u3092\u7DF4\u7FD2\u3059\u308B", "\u9774\u306E\u4FEE\u7406\u3068\u8CB8\u51FA\u3092\u884C\u3046", ["leo.policy"]);
+  person(L3, "\u30EC\u30AA \u30D6\u30FC\u30C4", "shoe", "\u9774\u5E97\u3092\u9589\u3081\u3066\u8E0A\u308A\u3092\u7DF4\u7FD2\u3059\u308B", "\u9774\u306E\u4FEE\u7406\u3068\u8CB8\u51FA\u3092\u884C\u3046", ["leo.policy"]);
   person(W3, "\u30D1\u30FC\u30B7\u30FC \u30EA\u30D5\u30C8", "quay", "\u8377\u3092\u964D\u308D\u3057\u6A5F\u69CB\u3092\u7A7A\u3051\u5408\u56F3\u3092\u6B8B\u3059", "\u5171\u540C\u642C\u5165\u53E3\u306E\u5DFB\u4E0A\u3052\u8A2D\u5099\u3092\u6271\u3046");
   person(T, "\u30BF\u30C3\u30B5 \u30EA\u30B0", "quay", "\u53D7\u3051\u53F0\u3092\u6574\u3048\u8377\u306E\u5B89\u5B9A\u5F8C\u306B\u88DC\u52A9\u5177\u3092\u53CE\u3081\u308B", "\u4E09\u968E\u306E\u5171\u540C\u5DE5\u623F\u304B\u3089\u53D7\u3051\u53F0\u3092\u8CB8\u3057\u51FA\u3057\u3001\u642C\u5165\u3092\u624B\u4F1D\u3046");
   person(F3, "\u30E9\u30EB\u30D5 \u30D1\u30DA\u30C3\u30C8", "school", "\u81EA\u5206\u306E\u7D19\u4EBA\u5F62\u3067\u8A71\u304C\u4F1D\u308F\u308B\u3068\u78BA\u304B\u3081\u308B", "\u7D19\u4EBA\u5F62\u3092\u4F5C\u308B", ["ralph.worry"]);
   person(D, "\u30CE\u30E9\u306E\u72AC", "yard", "\u6163\u308C\u305F\u5171\u7528\u56F2\u3044\u3067\u843D\u3061\u7740\u304F", "\u30D9\u30F3\u306B\u8FFD\u3044\u304B\u3051\u904A\u3073\u3092\u8A98\u3046");
   object("shoes", "\u30CE\u30E9\u306E\u5916\u5C65\u304D", N, actor(D));
-  object("loanShoes", "\u30EC\u30AA\u306E\u8CB8\u3057\u9774", L2, place("shoe"));
+  object("loanShoes", "\u30EC\u30AA\u306E\u8CB8\u3057\u9774", L3, place("shoe"));
   object("package", "\u652F\u6255\u6E08\u307F\u306E\u91CE\u83DC\u306E\u5305\u307F", N, place("market"), 1, true);
   object("smallPot", "\u30CE\u30E9\u306E\u5C0F\u934B", N, place("home"));
   object("bigPot", "\u501F\u308A\u305F\u5927\u934B", N, actor(R2));
@@ -6294,7 +6371,7 @@ main{padding-block:17px;gap:20px}
   object("basket", "\u8107\u306E\u4FDD\u7BA1\u7C60", T, place("quay"));
   object("clutter", "\u53D7\u3051\u53F0\u306E\u5834\u6240\u306B\u3042\u308B\u7A7A\u7BB1", T, place("quay"));
   object("flag", "\u9752\u3044\u5408\u56F3\u672D", W3, place("quay"));
-  c.loans.push({ id: "shoes", objectId: "loanShoes", lenderId: L2, borrowerId: N, returnLocationId: "shoe", policy: "\u5E30\u5B85\u5F8C\u306F\u5BB6\u306E\u68DA\u304B\u3089\u904B\u3073\u3001\u9589\u5E97\u5F8C\u3082\u30B7\u30E3\u30C3\u30BF\u30FC\u5916\u306E\u8FD4\u5374\u7BB1\u3078\u3002" });
+  c.loans.push({ id: "shoes", objectId: "loanShoes", lenderId: L3, borrowerId: N, returnLocationId: "shoe", policy: "\u5E30\u5B85\u5F8C\u306F\u5BB6\u306E\u68DA\u304B\u3089\u904B\u3073\u3001\u9589\u5E97\u5F8C\u3082\u30B7\u30E3\u30C3\u30BF\u30FC\u5916\u306E\u8FD4\u5374\u7BB1\u3078\u3002" });
   c.loans.push({ id: "pot", objectId: "bigPot", lenderId: N, borrowerId: R2, returnLocationId: "home", policy: "\u30CE\u30E9\u3078\u73FE\u7269\u3092\u8FD4\u3057\u3001\u67C4\u306E\u3053\u3068\u3092\u8A71\u3059\u3002", initiallyBorrowed: true });
   var E2 = "C009";
   var DA = "C010";
@@ -6406,9 +6483,9 @@ main{padding-block:17px;gap:20px}
   auto(N, "nora.cook", "\u5C0F\u934B\u3067\u5915\u98DF\u3092\u4F5C\u308B", "home", ca(b("ingredients.received"), cn(b("meal.ready"))), all(held("package", actor(N)), fact("meal.ready", false)), [{ op: "consume", objectId: "package", quantity: 1, unit: "\u675F" }, set("meal.ready")], 40, 70);
   auto(N, "nora.releaseLoan", "\u4F7F\u3044\u7D42\u3048\u305F\u8CB8\u3057\u9774\u3092\u8FD4\u5374\u7528\u306E\u68DA\u3078\u7F6E\u304F", "home", ca(b("loan.held"), b("ingredients.received")), held("loanShoes", actor(N)), [transfer("loanShoes", actor(N), place("home"))], 8, 85);
   propose("loan.nora", "\u30CE\u30E9\u306B\u8CB8\u3057\u9774\u3092\u63D0\u6848\u3059\u308B", [N], { who: N }, "\u30EC\u30AA\u306E\u901A\u5E38\u8CB8\u51FA\u306E\u9774\u3092\u501F\u308A\u308B\u3002\u5E30\u5B85\u5F8C\u3001\u30B7\u30E3\u30C3\u30BF\u30FC\u5916\u306E\u8FD4\u5374\u7BB1\u3078\u623B\u3059\u3002");
-  talk("talk.leo", L2, "\u8CB8\u51FA\u3068\u8FD4\u5374\u5148\u306B\u3064\u3044\u3066\u805E\u304F", ["leo.policy"], "\u300C\u8CB8\u3057\u9774\u306F\u3042\u306E\u68DA\u3002\u30CE\u30E9\u304C\u4F7F\u3046\u306A\u3089\u69CB\u308F\u306A\u3044\u3002\u8FD4\u5374\u306F\u5E97\u5148\u306E\u7BB1\u3078\u3002\u9589\u5E97\u5F8C\u3082\u4F7F\u3048\u308B\u3088\u300D");
-  propose("loan.leo", "\u30CE\u30E9\u306E\u8CB8\u3057\u9774\u3092\u501F\u308A\u308B\u7D04\u675F\u3092\u3059\u308B", [L2], { who: L2 }, "\u30CE\u30E9\u306B\u8CB8\u3057\u9774\u4E00\u8DB3\u3092\u8CB8\u3059\u3002\u4E3B\u4EBA\u516C\u304C\u904B\u3073\u3001\u9589\u5E97\u5F8C\u3082\u5E97\u5148\u3078\u8FD4\u305B\u308B\u3002", agreement("loan.nora", [P, N]));
-  interaction("borrow.shoes", "\u5408\u610F\u3057\u305F\u8CB8\u3057\u9774\u3092\u9810\u304B\u308B", { location: "shoe" }, all(agreement("loan.nora", [P, N]), agreement("loan.leo", [P, L2]), held("loanShoes", place("shoe")), not({ op: "loan", loanId: "shoes", status: "borrowed" })), [transfer("loanShoes", place("shoe"), actor(P)), { op: "loan", loanId: "shoes", status: "borrowed" }], "\u501F\u308A\u305F\u9774\u3092\u9810\u304B\u3063\u305F\u3002\u6240\u6709\u8005\u306F\u30EC\u30AA\u3001\u4F7F\u3046\u4EBA\u306F\u30CE\u30E9\u3002\u8FD4\u5374\u5148\u306F\u5E97\u5148\u306E\u7BB1\u3002");
+  talk("talk.leo", L3, "\u8CB8\u51FA\u3068\u8FD4\u5374\u5148\u306B\u3064\u3044\u3066\u805E\u304F", ["leo.policy"], "\u300C\u8CB8\u3057\u9774\u306F\u3042\u306E\u68DA\u3002\u30CE\u30E9\u304C\u4F7F\u3046\u306A\u3089\u69CB\u308F\u306A\u3044\u3002\u8FD4\u5374\u306F\u5E97\u5148\u306E\u7BB1\u3078\u3002\u9589\u5E97\u5F8C\u3082\u4F7F\u3048\u308B\u3088\u300D");
+  propose("loan.leo", "\u30CE\u30E9\u306E\u8CB8\u3057\u9774\u3092\u501F\u308A\u308B\u7D04\u675F\u3092\u3059\u308B", [L3], { who: L3 }, "\u30CE\u30E9\u306B\u8CB8\u3057\u9774\u4E00\u8DB3\u3092\u8CB8\u3059\u3002\u4E3B\u4EBA\u516C\u304C\u904B\u3073\u3001\u9589\u5E97\u5F8C\u3082\u5E97\u5148\u3078\u8FD4\u305B\u308B\u3002", agreement("loan.nora", [P, N]));
+  interaction("borrow.shoes", "\u5408\u610F\u3057\u305F\u8CB8\u3057\u9774\u3092\u9810\u304B\u308B", { location: "shoe" }, all(agreement("loan.nora", [P, N]), agreement("loan.leo", [P, L3]), held("loanShoes", place("shoe")), not({ op: "loan", loanId: "shoes", status: "borrowed" })), [transfer("loanShoes", place("shoe"), actor(P)), { op: "loan", loanId: "shoes", status: "borrowed" }], "\u501F\u308A\u305F\u9774\u3092\u9810\u304B\u3063\u305F\u3002\u6240\u6709\u8005\u306F\u30EC\u30AA\u3001\u4F7F\u3046\u4EBA\u306F\u30CE\u30E9\u3002\u8FD4\u5374\u5148\u306F\u5E97\u5148\u306E\u7BB1\u3002");
   interaction("pickup.loan", "\u8FD4\u5374\u7528\u306E\u68DA\u304B\u3089\u8CB8\u3057\u9774\u3092\u9810\u304B\u308B", { location: "home" }, held("loanShoes", place("home")), [transfer("loanShoes", place("home"), actor(P))], "\u4F7F\u3044\u7D42\u3048\u305F\u8CB8\u3057\u9774\u3092\u9810\u304B\u3063\u305F\u3002");
   interaction("return.loan", "\u8CB8\u3057\u9774\u3092\u30B7\u30E3\u30C3\u30BF\u30FC\u5916\u306E\u8FD4\u5374\u7BB1\u3078\u8FD4\u3059", { location: "shoe" }, all(held("loanShoes", actor(P)), { op: "loan", loanId: "shoes", status: "borrowed" }), [transfer("loanShoes", actor(P), place("shoe")), { op: "loan", loanId: "shoes", status: "returned" }], "\u8CB8\u3057\u9774\u3092\u8FD4\u3057\u305F\u3002\u30EC\u30AA\u3092\u30B9\u30BF\u30B8\u30AA\u304B\u3089\u547C\u3073\u623B\u3059\u5FC5\u8981\u306F\u306A\u3044\u3002");
   for (const who of [O4, K]) tell(`tell.dinner.${who}`, who, "\u30CE\u30E9\u306E\u5915\u98DF\u306E\u4E88\u5B9A\u3092\u4F1D\u3048\u308B", "dinner.plan", "\u300C\u4E09\u4EBA\u3067\u98DF\u3079\u308B\u3093\u3060\u306D\u3002\u3053\u3053\u304C\u7247\u4ED8\u3044\u305F\u3089\u5E30\u308B\u3088\u300D");
@@ -6482,11 +6559,11 @@ main{padding-block:17px;gap:20px}
     rule(C2, `celia.eat.${role}`, ca(here("celia"), accepted(`celia.${role}`), cn(b("celia.ate"))), 50);
   }
   auto(C2, "celia.eat.privacy", "\u76EE\u96A0\u3057\u306E\u5185\u5074\u3067\u98DF\u4E8B\u3092\u3059\u308B", "celia", ca(b("celia.curtain"), cn(b("celia.ate"))), all(fact("celia.curtain"), fact("celia.ate", false)), [set("celia.ate"), emit("life.C007", [C2], "celia")], 32, 60);
-  propose("leo.box", "\u8FD4\u5374\u7BB1\u3068\u6848\u5185\u3092\u7528\u610F\u3057\u3066\u9589\u5E97\u3057\u3088\u3046\u3068\u63D0\u6848\u3059\u308B", [L2], { who: L2 }, "\u30C0\u30CB\u30A8\u30EB\u306E\u9577\u9774\u306F\u8FD4\u5374\u7BB1\u3078\u3002\u6848\u5185\u3092\u51FA\u3057\u3066\u9589\u5E97\u3057\u3001\u4E8C\u968E\u306E\u30B9\u30BF\u30B8\u30AA\u3067\u8E0A\u308A\u3092\u7DF4\u7FD2\u3067\u304D\u308B\u3002\u8CB8\u3057\u9774\u306E\u8FD4\u5374\u53E3\u3082\u6B8B\u3059\u3002");
-  auto(L2, "leo.box", "\u8FD4\u5374\u7BB1\u3068\u9589\u5E97\u5F8C\u306E\u6848\u5185\u3092\u7528\u610F\u3059\u308B", "shoe", ca(accepted("leo.box"), cn(b("leo.box"))), fact("leo.box", false), [set("leo.box")], 18, 70);
-  auto(L2, "leo.close", "\u9774\u5E97\u3092\u65BD\u9320\u3059\u308B", "shoe", ca(b("leo.box"), cn(b("leo.closed"))), fact("leo.closed", false), [set("leo.closed")], 15, 60);
-  travel(L2, "upstairs", b("leo.closed"), 50);
-  auto(L2, "leo.dance", "\u4E8C\u968E\u306E\u30B9\u30BF\u30B8\u30AA\u3067\u8E0A\u308A\u306E\u7DF4\u7FD2\u3092\u59CB\u3081\u308B", "upstairs", ca(b("leo.closed"), cn(b("leo.danced"))), fact("leo.danced", false), [set("leo.danced"), emit("life.C008", [L2], "upstairs")], 30);
+  propose("leo.box", "\u8FD4\u5374\u7BB1\u3068\u6848\u5185\u3092\u7528\u610F\u3057\u3066\u9589\u5E97\u3057\u3088\u3046\u3068\u63D0\u6848\u3059\u308B", [L3], { who: L3 }, "\u30C0\u30CB\u30A8\u30EB\u306E\u9577\u9774\u306F\u8FD4\u5374\u7BB1\u3078\u3002\u6848\u5185\u3092\u51FA\u3057\u3066\u9589\u5E97\u3057\u3001\u4E8C\u968E\u306E\u30B9\u30BF\u30B8\u30AA\u3067\u8E0A\u308A\u3092\u7DF4\u7FD2\u3067\u304D\u308B\u3002\u8CB8\u3057\u9774\u306E\u8FD4\u5374\u53E3\u3082\u6B8B\u3059\u3002");
+  auto(L3, "leo.box", "\u8FD4\u5374\u7BB1\u3068\u9589\u5E97\u5F8C\u306E\u6848\u5185\u3092\u7528\u610F\u3059\u308B", "shoe", ca(accepted("leo.box"), cn(b("leo.box"))), fact("leo.box", false), [set("leo.box")], 18, 70);
+  auto(L3, "leo.close", "\u9774\u5E97\u3092\u65BD\u9320\u3059\u308B", "shoe", ca(b("leo.box"), cn(b("leo.closed"))), fact("leo.closed", false), [set("leo.closed")], 15, 60);
+  travel(L3, "upstairs", b("leo.closed"), 50);
+  auto(L3, "leo.dance", "\u4E8C\u968E\u306E\u30B9\u30BF\u30B8\u30AA\u3067\u8E0A\u308A\u306E\u7DF4\u7FD2\u3092\u59CB\u3081\u308B", "upstairs", ca(b("leo.closed"), cn(b("leo.danced"))), fact("leo.danced", false), [set("leo.danced"), emit("life.C008", [L3], "upstairs")], 30);
   var greetings = {
     [N]: "\u300C\u5915\u98DF\u306E\u652F\u5EA6\u3092\u3057\u305F\u3044\u306E\u3002\u4E8C\u4EBA\u306B\u3082\u4ECA\u591C\u306E\u3053\u3068\u3092\u4F1D\u3048\u3089\u308C\u308B\u304B\u3057\u3089\u300D",
     [O4]: "\u300CA\u68DF\u306E201\u3078\u5E30\u308A\u305F\u3044\u3093\u3060\u3051\u3069\u3001\u642C\u5165\u53E3\u306E\u8377\u3092\u652F\u3048\u3066\u3044\u308B\u3002\u53F0\u304C\u6765\u308B\u307E\u3067\u3001\u3053\u3053\u3092\u96E2\u308C\u3089\u308C\u306A\u3044\u3093\u3060\u300D",
@@ -6495,7 +6572,7 @@ main{padding-block:17px;gap:20px}
     [M4]: "\u300C\u6700\u5F8C\u306E\u53D6\u308A\u7F6E\u304D\u304C\u3001\u3061\u3083\u3093\u3068\u5C4A\u3044\u305F\u3068\u5206\u304B\u3063\u305F\u3089\u5E97\u3058\u307E\u3044\u3067\u304D\u308B\u308F\u300D",
     [R2]: "\u300C\u501F\u308A\u305F\u5927\u934B\u306E\u67C4\u3092\u7126\u304C\u3057\u3066\u3057\u307E\u3063\u3066\u3002\u78E8\u3044\u3066\u3082\u3001\u306A\u304B\u306A\u304B\u2026\u2026\u300D",
     [C2]: "\u300C\u3053\u306E\u7A93\u3001\u5171\u7528\u5ECA\u4E0B\u306B\u9762\u3057\u3066\u3044\u308B\u3067\u3057\u3087\u3046\u3002\u901A\u308B\u4EBA\u306E\u305F\u3073\u306B\u7247\u4ED8\u3051\u3066\u3057\u307E\u3063\u3066\u3002\u843D\u3061\u7740\u3044\u3066\u98DF\u3079\u305F\u3044\u3060\u3051\u306A\u306E\u300D",
-    [L2]: "\u300C\u8FD4\u308B\u9577\u9774\u3092\u5F85\u3063\u3066\u3044\u308B\u3093\u3060\u3002\u30B7\u30E3\u30C3\u30BF\u30FC\u3092\u4E0B\u308D\u305B\u305F\u3089\u3001\u4E8C\u968E\u306E\u8CB8\u3057\u30B9\u30BF\u30B8\u30AA\u3067\u8E0A\u308A\u306E\u7DF4\u7FD2\u3092\u3057\u305F\u3044\u300D",
+    [L3]: "\u300C\u8FD4\u308B\u9577\u9774\u3092\u5F85\u3063\u3066\u3044\u308B\u3093\u3060\u3002\u30B7\u30E3\u30C3\u30BF\u30FC\u3092\u4E0B\u308D\u305B\u305F\u3089\u3001\u4E8C\u968E\u306E\u8CB8\u3057\u30B9\u30BF\u30B8\u30AA\u3067\u8E0A\u308A\u306E\u7DF4\u7FD2\u3092\u3057\u305F\u3044\u300D",
     [W3]: "\u300C\u3053\u306E\u8377\u3092\u4E0B\u308D\u3057\u3066\u6A5F\u69CB\u3092\u7A7A\u3051\u305F\u3044\u3002\u5408\u56F3\u3092\u305D\u308D\u3048\u3066\u3001\u53D7\u3051\u53F0\u3078\u79FB\u305D\u3046\u300D",
     [T]: "\u300C\u53F0\u3092\u7F6E\u304F\u5834\u6240\u304C\u7A7A\u3051\u3070\u6E96\u5099\u3067\u304D\u308B\u3002\u4E0B\u308D\u3059\u4EBA\u3068\u652F\u3048\u308B\u4EBA\u304C\u540C\u3058\u5408\u56F3\u3092\u898B\u306A\u304F\u3061\u3083\u300D",
     [F3]: "\u300C\u898B\u672C\u3068\u5C11\u3057\u9055\u3046\u3093\u3060\u3002\u3053\u306E\u7D19\u4EBA\u5F62\u3067\u3001\u8A71\u304C\u4F1D\u308F\u308B\u3060\u308D\u3046\u304B\u300D",
@@ -7034,7 +7111,7 @@ main{padding-block:17px;gap:20px}
       const cast3 = Object.entries(s.actors).filter(([, a]) => marks[a.locationId]).sort(([a], [b2]) => Number(a === P) - Number(b2 === P));
       const totals = /* @__PURE__ */ new Map();
       for (const [, a] of cast3) totals.set(a.locationId, 1 + (totals.get(a.locationId) ?? 0));
-      const people = cast3.map(([id, a]) => {
+      const people2 = cast3.map(([id, a]) => {
         const loc = a.locationId, point2 = marks[loc], index = occupied2.get(loc) ?? 0;
         occupied2.set(loc, index + 1);
         const count = totals.get(loc), span = Math.min(115, 440 / count);
@@ -7056,7 +7133,7 @@ main{padding-block:17px;gap:20px}
         if (id === "C090") frame2 = 4;
         return { id, x, y, frame: frame2, flip, loc, h: count > 3 ? 110 : id === P ? 161 : 148 };
       });
-      for (const { id, x, y, frame: frame2, flip, loc, h } of people.sort((a, b2) => a.y - b2.y)) {
+      for (const { id, x, y, frame: frame2, flip, loc, h } of people2.sort((a, b2) => a.y - b2.y)) {
         this.sprite(id, x, y, frame2, h, flip);
         if (id === "C090") {
           c2.strokeStyle = "#283547";
@@ -7607,19 +7684,71 @@ main{padding-block:17px;gap:20px}
       }
     };
   }
-  var currentSlots = "roadonden:town:v14.1:";
-  var priorSlots = "roadonden:town:v14:";
+  var currentSlots = "roadonden:town:v14.2:";
+  var priorSlots = ["roadonden:town:v14.1:", "roadonden:town:v14:"];
+  var marker = "RD142:";
+  function documentSlot(json, generation) {
+    const s = JSON.parse(json).state;
+    const summary = s?.actors?.player ? { tick: s.tick, place: s.actors.player.locationId, count: Object.keys(s.completions).length } : null;
+    const body2 = pack(json);
+    return marker + JSON.stringify({ generation, summary, length: body2.length }) + "\n" + body2;
+  }
+  function readSlot(raw) {
+    const invalid = () => new Error("\u4FDD\u5B58\u67A0\u306E\u8A18\u9332\u304C\u58CA\u308C\u3066\u3044\u307E\u3059\u3002");
+    const i = raw.indexOf("\n");
+    if (!raw.startsWith(marker) || i < 0 || i > 512) throw invalid();
+    const meta = JSON.parse(raw.slice(marker.length, i));
+    if (!Number.isSafeInteger(meta?.generation) || meta.generation < 0 || meta.length !== raw.length - i - 1) throw invalid();
+    return { generation: meta.generation, summary: meta.summary, body: raw.slice(i + 1) };
+  }
   function streetSlots(storage) {
-    return townSlots({
+    function banks() {
+      return ["a", "b"].map((name) => {
+        const key = currentSlots + "auto." + name, value = storage.getItem(key);
+        let slot = null;
+        if (value !== null) try {
+          slot = readSlot(value);
+        } catch {
+        }
+        return { key, slot };
+      }).sort((a, b2) => (b2.slot?.generation ?? -1) - (a.slot?.generation ?? -1));
+    }
+    function find(suffix) {
+      if (suffix === "auto" || suffix === "previous") {
+        const [latest, older] = banks();
+        const slot = suffix === "auto" ? latest.slot : older.slot;
+        if (slot) return slot;
+        if (latest.slot) suffix = "auto";
+      } else {
+        const value = storage.getItem(currentSlots + suffix);
+        if (value !== null) return readSlot(value);
+      }
+      for (const prefix2 of priorSlots) {
+        const body2 = storage.getItem(prefix2 + suffix);
+        if (body2 !== null) return { generation: 0, summary: null, body: body2 };
+      }
+      return null;
+    }
+    return {
+      summary(suffix) {
+        const slot = find(suffix);
+        return !slot ? null : slot.summary ?? "legacy";
+      },
       getItem(key) {
-        const current = storage.getItem(key);
-        if (current !== null || !key.startsWith(currentSlots)) return current;
-        return storage.getItem(priorSlots + key.slice(currentSlots.length));
+        if (!key.startsWith(currentSlots)) return townSlots(storage).getItem(key);
+        const value = find(key.slice(currentSlots.length));
+        return value === null ? null : unpack(value.body);
       },
       setItem(key, value) {
-        storage.setItem(key, value);
+        if (!key.startsWith(currentSlots)) throw new Error("\u65E7\u7248\u306E\u4FDD\u5B58\u67A0\u306F\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3002");
+        storage.setItem(key, documentSlot(value, 0));
+      },
+      rotate(prefix2, value) {
+        if (prefix2 !== currentSlots) throw new Error("\u81EA\u52D5\u4FDD\u5B58\u5148\u304C\u9055\u3044\u307E\u3059\u3002");
+        const [latest, older] = banks();
+        storage.setItem(older.key, documentSlot(value, (latest.slot?.generation ?? 0) + 1));
       }
-    });
+    };
   }
 
   // src/game/market-guide.ts
@@ -8953,20 +9082,42 @@ main{padding-block:17px;gap:20px}
 
   // src/core/engine.ts
   var clone = (x) => structuredClone(x);
-  function freeze(value) {
+  function freeze(value, seen2 = /* @__PURE__ */ new WeakSet()) {
     if (value !== null && typeof value === "object") {
-      Object.values(value).forEach(freeze);
+      if (seen2.has(value)) return value;
+      seen2.add(value);
+      for (const child of Object.values(value)) if (child !== null && typeof child === "object") freeze(child, seen2);
       Object.freeze(value);
     }
     return value;
   }
-  function checkpoint(s) {
+  function checkpoint(s, borrowHistory = false) {
     const actors = {};
     for (const [id, a] of Object.entries(s.actors)) {
       actors[id] = { ...a, beliefs: { ...a.beliefs }, offered: { ...a.offered }, accepted: { ...a.accepted }, retryAt: { ...a.retryAt } };
     }
-    const { events, commandLog, actors: _actors, completions, ...live } = s;
-    return { ...clone(live), actors, completions: { ...completions }, events: events.slice(), commandLog: commandLog.slice() };
+    const objects = {}, loans = {};
+    for (const id in s.objects) {
+      const o = s.objects[id];
+      objects[id] = { ...o, custody: { ...o.custody } };
+    }
+    for (const id in s.loans) loans[id] = { ...s.loans[id] };
+    return {
+      ...s,
+      actors,
+      objects,
+      loans,
+      facts: { ...s.facts },
+      services: { ...s.services },
+      reservations: { ...s.reservations },
+      completions: { ...s.completions },
+      knownCompletions: { ...s.knownCompletions },
+      actions: s.actions.map((a) => ({ ...a, resources: a.resources.slice(), appliedEffectIds: a.appliedEffectIds.slice() })),
+      deliveries: s.deliveries.map((d) => ({ ...d })),
+      pending: s.pending.map((p2) => ({ ...p2, command: { ...p2.command } })),
+      events: borrowHistory ? s.events : s.events.slice(),
+      commandLog: borrowHistory ? s.commandLog : s.commandLog.slice()
+    };
   }
   function byLocation(rules) {
     const common = [];
@@ -8990,6 +9141,15 @@ main{padding-block:17px;gap:20px}
     }
     return (location) => local2.get(location) ?? common;
   }
+  var prepared = /* @__PURE__ */ new WeakSet();
+  function prepareContent(input) {
+    if (!prepared.has(input)) {
+      validateContent(input);
+      freeze(input);
+      prepared.add(input);
+    }
+    return input;
+  }
   var Simulation = class {
     content;
     state;
@@ -8998,8 +9158,11 @@ main{padding-block:17px;gap:20px}
     orderedActors;
     orderedRules;
     constructor(input, seed = 1) {
-      validateContent(input);
-      this.content = freeze(clone(input));
+      if (prepared.has(input)) this.content = input;
+      else {
+        validateContent(input);
+        this.content = freeze(clone(input));
+      }
       this.definitions = new Map(this.content.actions.map((a) => [a.id, a]));
       this.orderedActors = [...this.content.actors].sort((a, b2) => a.id.localeCompare(b2.id, "en"));
       this.orderedRules = new Map(this.content.actors.map((a) => [a.id, byLocation(a.rules)]));
@@ -9046,6 +9209,9 @@ main{padding-block:17px;gap:20px}
     // Never mutate this snapshot from a renderer. History and beliefs are append-only.
     frameState() {
       return checkpoint(this.state);
+    }
+    reset() {
+      this.state = clone(this.initial);
     }
     snapshot() {
       return clone(this.state);
@@ -9303,7 +9469,7 @@ main{padding-block:17px;gap:20px}
       }
     }
     apply(effects, a) {
-      const candidate = checkpoint(this.state);
+      const candidate = checkpoint(this.state, true);
       this.physical(candidate, effects);
       this.state.actors = candidate.actors;
       this.state.objects = candidate.objects;
@@ -9344,7 +9510,9 @@ main{padding-block:17px;gap:20px}
       const def = this.definition(a.definitionId);
       a.abortReason = reason;
       this.apply(def.onAbort, a);
-      this.event("engine.action.aborted", def.actorIds, this.state.actors[def.actorIds[0]].locationId, { instanceId: a.id, reason }, [a.startEventId]);
+      const stop = {};
+      if (isLiftLeg(def.movement)) stop.liftStop = a.elapsedTicks < (a.pickupTicks ?? 0) ? def.movement.to : def.movement.from;
+      this.event("engine.action.aborted", def.actorIds, this.state.actors[def.actorIds[0]].locationId, { instanceId: a.id, reason, ...stop }, [a.startEventId]);
       if (def.recovery) {
         this.release(a, recoveryResources(def));
         a.phase = "recovering";
@@ -9363,7 +9531,7 @@ main{padding-block:17px;gap:20px}
           continue;
         }
         a.elapsedTicks++;
-        if (a.elapsedTicks < (a.phase === "running" ? def.durationTicks : def.recovery.durationTicks)) continue;
+        if (a.elapsedTicks < (a.phase === "running" ? def.durationTicks + (a.pickupTicks ?? 0) : def.recovery.durationTicks)) continue;
         if (a.phase === "running" && !check(def.finishGuard, this.state)) this.abort(a, "\u7D42\u4E86\u6761\u4EF6\u304C\u6210\u7ACB\u3057\u3066\u3044\u306A\u3044");
         else due.push(a);
       }
@@ -9377,7 +9545,7 @@ main{padding-block:17px;gap:20px}
           try {
             let projected = finishing ? void 0 : shared;
             if (!projected) {
-              projected = checkpoint(this.state);
+              projected = checkpoint(this.state, true);
               for (const other of remaining) if (other.id !== a.id) {
                 const d = this.definition(other.definitionId);
                 this.physical(projected, other.phase === "running" ? d.onSuccess : d.recovery.onSuccess);
@@ -9432,8 +9600,9 @@ main{padding-block:17px;gap:20px}
         return;
       }
       const id = this.state.nextActionId++;
-      const e = this.event("engine.action.started", d.actorIds, actor2.locationId, { instanceId: id, actionId: d.id, ruleId: p2.ruleId ?? "command" });
-      const a = { id, definitionId: d.id, startedAt: this.state.tick, elapsedTicks: 0, phase: "running", resources, abortReason: null, startEventId: e.id, appliedEffectIds: [] };
+      const ride = isLiftLeg(d.movement) ? { pickupTicks: pickupTime(d.movement.from, this.state.events, this.definitions) } : {};
+      const e = this.event("engine.action.started", d.actorIds, actor2.locationId, { instanceId: id, actionId: d.id, ruleId: p2.ruleId ?? "command", ...ride });
+      const a = { ...ride, id, definitionId: d.id, startedAt: this.state.tick, elapsedTicks: 0, phase: "running", resources, abortReason: null, startEventId: e.id, appliedEffectIds: [] };
       for (const r of resources) this.state.reservations[r] = id;
       this.state.actions.push(a);
     }
@@ -9451,7 +9620,7 @@ main{padding-block:17px;gap:20px}
       }
     }
     update() {
-      const before = checkpoint(this.state);
+      const before = checkpoint(this.state, true), historyLength = before.events.length;
       try {
         this.state.tick++;
         const firstEventIndex = this.state.events.length;
@@ -9482,6 +9651,7 @@ main{padding-block:17px;gap:20px}
         this.completeGoals(firstEventIndex);
         this.refreshDerived();
       } catch (error) {
+        before.events.length = historyLength;
         this.state = before;
         throw error;
       }
@@ -9502,8 +9672,12 @@ main{padding-block:17px;gap:20px}
       this.remainderMs += milliseconds;
       const steps = Math.floor((this.remainderMs + 1e-8) / 100);
       this.remainderMs = Math.max(0, this.remainderMs - steps * 100);
-      for (let i = 0; i < steps; i++) tick2();
-      return steps;
+      let advanced = 0;
+      while (advanced < steps && !this.paused) {
+        tick2();
+        advanced++;
+      }
+      return advanced;
     }
   };
 
@@ -9525,6 +9699,10 @@ main{padding-block:17px;gap:20px}
       this.import(simulation, data);
     }
     autosave(simulation) {
+      if (this.store.rotate) {
+        this.store.rotate(this.prefix, this.export(simulation));
+        return;
+      }
       const previous = this.store.getItem(`${this.prefix}auto`);
       if (previous !== null) this.store.setItem(`${this.prefix}previous`, previous);
       this.store.setItem(`${this.prefix}auto`, this.export(simulation));
@@ -9535,6 +9713,78 @@ main{padding-block:17px;gap:20px}
     import(simulation, json) {
       const candidate = JSON.parse(json);
       simulation.load(candidate);
+    }
+  };
+
+  // src/game/outing.ts
+  var ids = new Set(dinnerContent.places.map((p2) => p2.id));
+  var people = new Set(dinnerContent.actors.filter((a) => a.id !== P).map((a) => a.id));
+  var labels = /* @__PURE__ */ new Set([
+    "dinner",
+    "market",
+    "yard:fare",
+    "side:cup",
+    ...yardStories.map(([id]) => "yard:" + id),
+    ...[...loomStories, ...schoolStories].map(([id]) => "side:" + id),
+    ...walks.map((w) => "walk:" + w.key)
+  ]);
+  var moves = new Map(dinnerContent.actions.map((a) => [a.id, a.movement]));
+  function freshOuting() {
+    return { target: null, guide: null, near: true, brisk: false };
+  }
+  var limit3 = 12;
+  function parseOuting(data) {
+    if (data === void 0) return freshOuting();
+    const x = data;
+    if (!x || typeof x.near !== "boolean" || typeof x.brisk !== "boolean" || x.guide !== null && !labels.has(x.guide))
+      throw new Error("\u6848\u5185\u306E\u4FDD\u5B58\u5185\u5BB9\u304C\u4E0D\u6B63\u3067\u3059\u3002");
+    const t = x.target;
+    if (t !== null && (!t || !ids.has(t.place) || t.person !== null && !people.has(t.person) || !Number.isSafeInteger(t.changes) || t.changes < 0 || t.changes > limit3)) throw new Error("\u884C\u304D\u5148\u306E\u4FDD\u5B58\u5185\u5BB9\u304C\u4E0D\u6B63\u3067\u3059\u3002");
+    return { near: x.near, brisk: x.brisk, guide: x.guide, target: t && { place: t.place, person: t.person, changes: t.changes } };
+  }
+  function legEnd(s, who = P) {
+    const running = s.actions.find((a) => a.phase === "running" && moves.get(a.definitionId)?.actorId === who);
+    if (running) return moves.get(running.definitionId).to;
+    for (const { command } of s.pending) {
+      if (command.kind === "start" && command.actorId === who) {
+        const move = moves.get(command.actionId);
+        if (move) return move.to;
+      }
+    }
+    return s.actors[who].locationId;
+  }
+  function meetingPlace(s, id) {
+    for (const a of s.actions) {
+      const m = moves.get(a.definitionId);
+      if (m && a.phase === "running" && a.resources.includes("actor:" + id)) return m.to;
+    }
+    return s.actors[id].locationId;
+  }
+  function plan(s, t) {
+    const from = legEnd(s);
+    const place2 = t.person ? meetingPlace(s, t.person) : t.place;
+    const changes = t.changes + Number(t.place !== place2);
+    if (changes > limit3) return { error: "\u76F8\u624B\u306F\u79FB\u52D5\u3092\u7D9A\u3051\u3066\u3044\u307E\u3059\u3002\u3053\u3053\u3067\u3044\u3063\u305F\u3093\u8DB3\u3092\u6B62\u3081\u307E\u3059\u3002" };
+    const path2 = playerRoute(from, place2, s);
+    if (!path2.length && from !== place2) return { error: "\u3053\u3053\u304B\u3089\u5148\u306F\u5165\u308C\u307E\u305B\u3093\u3002\u5165\u53E3\u3084\u5074\u7A93\u3067\u7528\u4EF6\u3092\u4F1D\u3048\u307E\u3057\u3087\u3046\u3002" };
+    return { target: { place: place2, person: t.person, changes }, path: path2 };
+  }
+  var TownSaves = class extends Saves {
+    capture;
+    loaded = freshOuting();
+    constructor(store, prefix2, capture) {
+      super(store, prefix2);
+      this.capture = capture;
+    }
+    export(sim2) {
+      return JSON.stringify({ ...sim2.save(), outing: this.capture() });
+    }
+    import(sim2, json) {
+      const data = JSON.parse(json);
+      const outing = parseOuting(data?.outing);
+      if (data && typeof data === "object") delete data.outing;
+      sim2.load(data);
+      this.loaded = outing;
     }
   };
 
@@ -10170,7 +10420,7 @@ main{padding-block:17px;gap:20px}
       let x = p2.x, y = p2.y;
       if (movement) {
         const def = this.definitions.get(movement.definitionId), { from, to } = def.movement;
-        const f = (movement.elapsedTicks + subtick) / def.durationTicks;
+        const f = isLiftLeg(def.movement) ? ridePosition(movement, subtick).passenger : (movement.elapsedTicks + subtick) / def.durationTicks;
         const offset = (def.actorIds.indexOf(id) - (def.actorIds.length - 1) / 2) * 20;
         const lift2 = from.startsWith("lift") && to.startsWith("lift");
         const pos = along(passage(from, to), f, lift2 ? 0 : offset);
@@ -10178,8 +10428,8 @@ main{padding-block:17px;gap:20px}
         y = pos.y;
       } else {
         const locals = dinnerContent.actors.filter((a2) => s.actors[a2.id].locationId === p2.id && !s.actions.some((r) => this.definitions.get(r.definitionId)?.movement && this.definitions.get(r.definitionId).actorIds.includes(a2.id)));
-        const limit3 = p2.kind === "hall" ? 18 : p2.kind === "outside" ? 56 : 46;
-        x += (locals.findIndex((a2) => a2.id === id) - (locals.length - 1) / 2) * Math.min(23, 2 * limit3 / Math.max(1, locals.length - 1));
+        const limit4 = p2.kind === "hall" ? 18 : p2.kind === "outside" ? 56 : 46;
+        x += (locals.findIndex((a2) => a2.id === id) - (locals.length - 1) / 2) * Math.min(23, 2 * limit4 / Math.max(1, locals.length - 1));
         if (p2.id === "N.roof") x += 28;
         if (p2.id === "cartWash" && id === P) y += 20;
         if (p2.id === "hopscotch" && id === P) x = p2.x - 47;
@@ -10226,7 +10476,7 @@ main{padding-block:17px;gap:20px}
       const def = this.definitions.get(running?.definitionId ?? (queued?.kind === "start" ? queued.actionId : ""));
       if (def?.movement) {
         const segment = passage(origin, def.movement.to);
-        const next = running ? along(segment, (running.elapsedTicks + subtick) / def.durationTicks).next : 0;
+        const next = running ? along(segment, isLiftLeg(def.movement) ? ridePosition(running, subtick).passenger : (running.elapsedTicks + subtick) / def.durationTicks).next : 0;
         for (const p2 of segment.points.slice(next)) trace.push([p2.x, p2.y]);
         origin = segment.to;
       } else if (path2.length) trace.push([here2.x, here2.y]);
@@ -10450,10 +10700,9 @@ main{padding-block:17px;gap:20px}
       if (!s.facts["noah.clockMounted"]) prop2("clock-hook", "martha", -35, -70, 0.5);
       for (const run of s.actions) {
         const d = this.definitions.get(run.definitionId);
-        if (d.movement && [d.movement.from, d.movement.to].includes("liftGround") && [d.movement.from, d.movement.to].includes("liftUpper")) {
-          const pos = this.position(d.movement.actorId, s, subtick);
-          const groupOffset = (d.actorIds.indexOf(d.movement.actorId) - (d.actorIds.length - 1) / 2) * 20;
-          this.asset("props.elevator-car", pos.x - groupOffset - 32, pos.y - 53, 1);
+        if (d.movement && isLiftLeg(d.movement)) {
+          const pos = along(passage(d.movement.from, d.movement.to), ridePosition(run, subtick).car, 0);
+          this.asset("props.elevator-car", pos.x - 32, pos.y - 53, 1);
         }
       }
       for (const actor2 of dinnerContent.actors) {
@@ -10624,12 +10873,13 @@ main{padding-block:17px;gap:20px}
   var sound = new StreetSound();
   var near = true;
   var focusWalk;
-  var visit;
+  var destination = null;
   var modal = $("modal");
   var body = $("modal-body");
-  var sim = new Simulation(dinnerContent);
+  var sim = new Simulation(prepareContent(dinnerContent));
   var clock = new FixedClock();
-  var saves = new Saves(streetSlots({ getItem: (key) => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) }), currentSlots);
+  var slots = streetSlots({ getItem: (key) => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) });
+  var saves = new TownSaves(slots, currentSlots, captureOuting);
   var guiding = false;
   var marketGuide = false;
   var yardStory = null;
@@ -10792,8 +11042,11 @@ main{padding-block:17px;gap:20px}
     return check(i.visible, state) && actionResources(definitions.get(i.id)).every((r) => state.reservations[r] === void 0);
   }
   function act(i) {
-    path = [];
-    visit = void 0;
+    if (committed()) {
+      toast("\u5230\u7740\u3057\u3066\u304B\u3089\u3001\u3082\u3046\u4E00\u5EA6\u8A66\u3057\u307E\u3057\u3087\u3046\u3002");
+      return;
+    }
+    stopRoute();
     paused = false;
     close();
     startAction(i.id);
@@ -10804,7 +11057,7 @@ main{padding-block:17px;gap:20px}
     renderGuide();
   }
   function talk2(who) {
-    if (moving(P) || moving(who)) {
+    if (committed() || moving(who) || state.actors[who]?.locationId !== state.actors[P].locationId) {
       toast("\u6B69\u304D\u7D42\u3048\u3066\u304B\u3089\u58F0\u3092\u304B\u3051\u3088\u3046\u3002");
       return;
     }
@@ -10822,6 +11075,7 @@ main{padding-block:17px;gap:20px}
     dialogue.append(portrait, quote);
     body.append(dialogue);
     if (state.completions[who] && !state.knownCompletions[who]) sim.enqueue({ kind: person2.completionObservation ? "observeCompletion" : "askCompletion", actorId: P, recipientId: who });
+    state = sim.frameState();
     if (who === "C069" && state.actors[who].locationId === "rehearsal") showPages();
     const options = document.createElement("div");
     options.className = "stack";
@@ -10854,37 +11108,100 @@ main{padding-block:17px;gap:20px}
     paragraph(i.text.startsWith("\u300C") ? "\u76F8\u624B\u306B\u58F0\u3092\u304B\u3051\u3066\u307F\u3088\u3046\u3002" : `\u3053\u3053\u3067\u300C${i.label}\u300D\u3092\u8A66\u305B\u307E\u3059\u3002`);
     body.append(button("\u3084\u3063\u3066\u307F\u308B", () => act(i), "primary"));
   }
+  function committed() {
+    return !!moving(P) || state.pending.some((p2) => p2.command.kind === "start" && p2.command.actorId === P);
+  }
+  function canPlan() {
+    const task = occupied();
+    if (task && !definitions.get(task.definitionId).movement) return false;
+    return !state.pending.some(({ command: c2 }) => c2.kind === "start" && c2.actorId === P && !definitions.get(c2.actionId)?.movement);
+  }
+  function stopRoute() {
+    path = [];
+    destination = null;
+  }
   function walk2(to, person2) {
     if (state.facts["quay.playerHolding"]) {
       toast("\u8377\u3092\u652F\u3048\u3066\u3044\u308B\u3002\u53D7\u3051\u53F0\u3078\u4E0B\u308D\u3059\u307E\u3067\u306F\u96E2\u308C\u3089\u308C\u306A\u3044\u3002");
       return;
     }
-    if (occupied() || state.pending.some((p2) => p2.command.kind === "start" && p2.command.actorId === P)) {
+    if (!canPlan()) {
       toast("\u3044\u307E\u306E\u884C\u52D5\u304C\u7D42\u308F\u3063\u3066\u304B\u3089\u6B69\u3053\u3046\u3002");
       return;
     }
-    path = playerRoute(state.actors[P].locationId, to, state);
-    visit = person2 && path.length ? { place: to, person: person2 } : void 0;
-    fast = false;
-    renderer.follow();
-    if (path.length) {
-      paused = false;
-      syncPause();
-      startNextWalk();
-    } else if (to !== state.actors[P].locationId) toast("\u6238\u304C\u9589\u3058\u3066\u3044\u308B\u3002\u5165\u53E3\u3084\u5074\u7A93\u3067\u7528\u4EF6\u3092\u4F1D\u3048\u3088\u3046\u3002");
-  }
-  function startNextWalk() {
-    if (!path.length || occupied()) return;
-    const from = state.actors[P].locationId, to = path[0], id = walkId(P, from, to), a = definitions.get(id);
-    if (a.resources.some((r) => state.reservations[r] !== void 0)) return;
-    if (!check(a.startGuard, state)) {
-      path = [];
-      visit = void 0;
-      toast("\u6238\u304C\u9589\u3058\u3066\u3044\u308B\u3002\u5165\u53E3\u3067\u3067\u304D\u308B\u3053\u3068\u3092\u63A2\u3057\u3066\u307F\u3088\u3046\u3002");
+    const result = plan(state, { place: to, person: person2 && person2 !== P ? person2 : null, changes: 0 });
+    if ("error" in result) {
+      toast(result.error);
       return;
     }
+    path = result.path;
+    destination = result.target;
+    fast = false;
+    renderer.follow();
+    paused = false;
+    syncPause();
+    advanceRoute();
+    uiSignature = "";
+    renderUI();
+  }
+  function advanceRoute() {
+    if (!destination || occupied() || committed() || modal.open) return;
+    const from = state.actors[P].locationId, person2 = destination.person;
+    if (person2 && meetingPlace(state, person2) !== destination.place || !path.length && from !== destination.place || path.length && !places.get(from).links.includes(path[0])) {
+      const result = plan(state, destination);
+      if ("error" in result) {
+        stopRoute();
+        toast(result.error);
+        return;
+      }
+      path = result.path;
+      destination = result.target;
+    }
+    if (!path.length) {
+      if (person2 && moving(person2)) return;
+      stopRoute();
+      if (person2 && state.actors[person2].locationId === from) talk2(person2);
+      return;
+    }
+    let id = walkId(P, from, path[0]), a = definitions.get(id);
+    if (!check(a.startGuard, state)) {
+      const reroute = plan(state, destination);
+      if ("error" in reroute || !reroute.path.length) {
+        stopRoute();
+        toast("\u6249\u304C\u9589\u3058\u3066\u3044\u307E\u3059\u3002\u5165\u53E3\u3067\u3067\u304D\u308B\u3053\u3068\u3092\u63A2\u3057\u3066\u307F\u3088\u3046\u3002");
+        return;
+      }
+      path = reroute.path;
+      id = walkId(P, from, path[0]);
+      a = definitions.get(id);
+    }
+    if (actionResources(a).some((r) => state.reservations[r] !== void 0)) return;
     path.shift();
     startAction(id);
+  }
+  function captureOuting() {
+    const guide = focusWalk ? "walk:" + focusWalk.key : !guiding ? null : loomStory ? "side:" + loomStory : yardStory ? "yard:" + yardStory : marketGuide ? "market" : "dinner";
+    return { guide, target: destination, brisk, near };
+  }
+  function restoreOuting(data) {
+    const { guide, target } = data;
+    near = data.near;
+    brisk = data.brisk;
+    updatePace();
+    focusWalk = walks.find((w) => "walk:" + w.key === guide);
+    marketGuide = guide === "market";
+    yardStory = guide === "yard:fare" ? "fare" : yardStories.find(([id]) => "yard:" + id === guide)?.[0] ?? null;
+    loomStory = guide === "side:cup" ? "cup" : [...schoolStories, ...loomStories].find(([id]) => "side:" + id === guide)?.[0] ?? null;
+    guiding = !!guide && !focusWalk;
+    setGuideLabel(loomStory, yardStory, marketGuide);
+    $("guide").hidden = !guiding;
+    $("lead").dataset.step = "";
+    stopRoute();
+    if (!target) return;
+    const result = plan(state, target);
+    if ("error" in result) return result.error;
+    destination = result.target;
+    path = result.path;
   }
   function inventory() {
     open("\u6301\u3061\u7269");
@@ -10965,9 +11282,73 @@ main{padding-block:17px;gap:20px}
     panel.append(left, stub);
     body.append(panel);
   }
+  function residentBook() {
+    open("\u4F4F\u6C11\u3054\u3068\u306E\u8A18\u9332", "\u66AE\u3089\u3057\u306E\u624B\u5E33");
+    const query = document.createElement("input");
+    query.type = "search";
+    query.placeholder = "\u540D\u524D\u30FB\u5834\u6240\u30FB\u4F1A\u8A71\u306E\u8A00\u8449\u3067\u63A2\u3059";
+    query.setAttribute("aria-label", "\u4F4F\u6C11\u3068\u4F1A\u8A71\u3092\u691C\u7D22");
+    const choices = document.createElement("div");
+    choices.className = "start-links";
+    const summary = document.createElement("p");
+    const list = document.createElement("div");
+    list.className = "stack";
+    body.append(button("\u624B\u5E33\u306B\u623B\u308B", notebook, "subtle"), query, choices, summary, list);
+    const lines = /* @__PURE__ */ new Map(), byId = new Map(interactions.map((i) => [i.id, i]));
+    for (const e of state.events) {
+      if (e.type !== "engine.action.finished" || !e.actorIds.includes(P)) continue;
+      const i = byId.get(String(e.payload.actionId));
+      if (!i?.who) continue;
+      const notes = lines.get(i.who) ?? [];
+      const note = places.get(e.locationId).name + "\u3000" + i.label + "\u3000" + interactionText(i);
+      if (notes.at(-1) !== note) notes.push(note);
+      lines.set(i.who, notes);
+    }
+    const residents = dinnerContent.actors.filter((a) => a.kind === "resident").map((a) => {
+      const place2 = state.actors[a.id].locationId, known = !!state.knownCompletions[a.id], notes = lines.get(a.id) ?? [];
+      const where = places.get(place2).name;
+      return { a, place: place2, known, notes, where, match: searchKey([a.displayName, where, ...notes, known ? a.goal : ""].join(" ")) };
+    });
+    let filter = "\u3059\u3079\u3066";
+    function show() {
+      const term = searchKey(query.value);
+      list.replaceChildren();
+      for (const { a, place: place2, known, notes, where, match } of residents) {
+        if (!match.includes(term) || filter === "\u672A\u78BA\u8A8D" && known || filter === "\u78BA\u8A8D\u6E08\u307F" && !known || filter === "\u4F1A\u8A71\u3042\u308A" && !notes.length) continue;
+        const row = document.createElement("details");
+        row.className = "conversations";
+        const heading = document.createElement("summary");
+        heading.textContent = a.displayName + "\u3000" + (known ? "\u78BA\u8A8D\u6E08\u307F" : "\u672A\u78BA\u8A8D") + "\u3000" + where;
+        row.append(heading);
+        row.append(button("\u4F1A\u3044\u306B\u884C\u304F", () => {
+          if (!canPlan()) {
+            toast("\u3044\u307E\u306E\u884C\u52D5\u304C\u7D42\u308F\u3063\u3066\u304B\u3089\u6B69\u3053\u3046\u3002");
+            return;
+          }
+          close();
+          walk2(place2, a.id);
+        }, "start"));
+        if (known) paragraph("\u898B\u5C4A\u3051\u305F\u3053\u3068\u3000" + a.goal, row);
+        if (!notes.length) paragraph("\u3053\u306E\u4EBA\u3068\u306E\u3084\u308A\u3068\u308A\u306F\u3001\u307E\u3060\u8A18\u9332\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002", row);
+        for (let i = notes.length - 1; i >= 0; i--) paragraph(notes[i], row).className = "journal-entry";
+        row.dataset.resident = a.id;
+        list.append(row);
+      }
+      summary.textContent = list.childElementCount + "\u4EBA\u3000\uFF0F\u3000\u672A\u78BA\u8A8D\u306B\u306F\u3001\u307E\u3060\u7D50\u679C\u3092\u805E\u3044\u3066\u3044\u306A\u3044\u4EBA\u3082\u542B\u307F\u307E\u3059\u3002";
+      for (const item of Array.from(choices.children)) item.setAttribute("aria-pressed", String(item.textContent === filter));
+    }
+    for (const name of ["\u3059\u3079\u3066", "\u672A\u78BA\u8A8D", "\u4F1A\u8A71\u3042\u308A", "\u78BA\u8A8D\u6E08\u307F"]) {
+      choices.append(button(name, () => {
+        filter = name;
+        show();
+      }));
+    }
+    query.oninput = show;
+    show();
+  }
   function notebook() {
     open("\u66AE\u3089\u3057\u306E\u624B\u5E33", "\u898B\u805E\u304D\u3057\u305F\u3053\u3068");
-    body.append(button("\u767E\u4EBA\u306E\u5915\u66AE\u308C\u3000\u5BC4\u308A\u9053\u3092\u63A2\u3059", wanderMenu, "start primary"));
+    body.append(button("\u767E\u4EBA\u306E\u5915\u66AE\u308C\u3000\u5BC4\u308A\u9053\u3092\u63A2\u3059", wanderMenu, "start primary"), button("\u4F4F\u6C11\u3054\u3068\u306E\u8A18\u9332", residentBook, "start"));
     sampleBook();
     showPages();
     body.append(button("\u5C0F\u5287\u5834\u306E\u4E8C\u4EBA", theatreMenu, "theatre-link"), button("\u653E\u8AB2\u5F8C\u306E\u5236\u4F5C\u5BA4", schoolMenu, "school-link"), button("\u5DE5\u623F\u306E\u9752\u3044\u9CE5", loomMenu, "loom-link"));
@@ -10982,12 +11363,13 @@ main{padding-block:17px;gap:20px}
     }
     const beliefs = Object.values(state.actors[P].beliefs).filter((b2) => b2.stance === "believe").sort((a, b2) => b2.acquiredAt - a.acquiredAt);
     if (!beliefs.length) paragraph("\u307E\u3060\u624B\u639B\u304B\u308A\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u8FD1\u304F\u306E\u4EBA\u306B\u8A71\u3057\u304B\u3051\u305F\u308A\u3001\u3042\u305F\u308A\u3092\u898B\u305F\u308A\u3057\u3066\u307F\u307E\u3057\u3087\u3046\u3002");
+    const evidenceById = new Map(state.events.map((e) => [e.id, e]));
     for (const b2 of beliefs) {
       const row = document.createElement("div");
       row.className = "journal-entry";
       const source = dinnerContent.actors.find((a) => a.id === b2.sourceId)?.displayName;
       const small = document.createElement("small");
-      const evidence = state.events.find((e) => b2.evidenceEventIds.includes(e.id));
+      const evidence = b2.evidenceEventIds.map((id) => evidenceById.get(id)).find(Boolean);
       const where = evidence ? places.get(evidence.locationId)?.name : void 0;
       small.textContent = `${where ? where + " \u30FB " : ""}${b2.sourceKind === "testimony" ? `${source ?? "\u4F4F\u6C11"}\u304B\u3089\u805E\u3044\u305F\u3053\u3068` : "\u305D\u306E\u5834\u3067\u78BA\u304B\u3081\u305F\u3053\u3068"}`;
       row.append(small);
@@ -11015,18 +11397,19 @@ main{padding-block:17px;gap:20px}
     const show = () => {
       const term = searchKey(search.value);
       list.replaceChildren();
-      caption.textContent = term ? "\u884C\u304D\u5148\u3092\u9078\u3093\u3067\u6B69\u304D\u307E\u3059\u3002\u4F4F\u6C11\u306F\u9014\u4E2D\u3067\u79FB\u52D5\u3059\u308B\u3053\u3068\u304C\u3042\u308A\u307E\u3059\u3002" : "\u8A2A\u308C\u305F\u5834\u6240\u3068\u3001\u305D\u3053\u304B\u3089\u7D9A\u304F\u9053\u3067\u3059\u3002\u884C\u304D\u5148\u3092\u9078\u3076\u3068\u5ECA\u4E0B\u3084\u968E\u6BB5\u3092\u901A\u3063\u3066\u6B69\u304D\u307E\u3059\u3002";
-      function add(id, label) {
+      caption.textContent = term ? "\u4EBA\u540D\u3092\u9078\u3076\u3068\u3001\u79FB\u52D5\u5148\u3092\u8FFD\u3044\u304B\u3051\u3066\u8A71\u3057\u304B\u3051\u307E\u3059\u3002" : "\u8A2A\u308C\u305F\u5834\u6240\u3068\u3001\u305D\u3053\u304B\u3089\u7D9A\u304F\u9053\u3067\u3059\u3002\u884C\u304D\u5148\u3092\u9078\u3076\u3068\u5ECA\u4E0B\u3084\u968E\u6BB5\u3092\u901A\u3063\u3066\u6B69\u304D\u307E\u3059\u3002";
+      function add(id, label, person2) {
         const at2 = state.actors[P].locationId === id;
         const choice = button(label + (at2 ? "\uFF08\u73FE\u5728\u5730\uFF09" : ""), () => {
-          if (!at2 && occupied()) {
+          if (!canPlan()) {
             caption.textContent = "\u4ECA\u306E\u884C\u52D5\u304C\u7D42\u308F\u3063\u3066\u304B\u3089\u3001\u3082\u3046\u4E00\u5EA6\u5730\u56F3\u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002";
             return;
           }
           close();
-          if (!at2) walk2(id);
+          if (!at2 || person2 || committed() || destination) walk2(id, person2);
         });
         choice.dataset.place = id;
+        if (person2) choice.dataset.person = person2;
         list.append(choice);
       }
       if (!term) {
@@ -11036,24 +11419,40 @@ main{padding-block:17px;gap:20px}
       for (const p2 of dinnerContent.places) if (searchKey(p2.name).includes(term)) add(p2.id, p2.name);
       for (const a of dinnerContent.actors) if (a.id !== P && searchKey(a.displayName).includes(term)) {
         const id = state.actors[a.id].locationId;
-        add(id, a.displayName + "\u3000\uFF0F\u3000" + places.get(id).name);
+        add(id, a.displayName + "\u3000\uFF0F\u3000" + places.get(id).name, a.id);
       }
       if (!list.children.length) paragraph("\u898B\u3064\u304B\u308A\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u90E8\u5C4B\u756A\u53F7\u3084\u540D\u524D\u306E\u4E00\u90E8\u3067\u3082\u63A2\u305B\u307E\u3059\u3002", list);
     };
     search.oninput = show;
     show();
   }
+  function slotDescription(suffix) {
+    try {
+      const info = slots.summary(suffix);
+      if (!info) return "\u7A7A\u304D";
+      if (info === "legacy") return "\u65E7\u7248\u304B\u3089\u5F15\u304D\u7D99\u3052\u307E\u3059";
+      const hour = String((16 + Math.floor(info.tick / 600)) % 24).padStart(2, "0");
+      const minutes = String(Math.floor(info.tick % 600 / 10)).padStart(2, "0");
+      return `\u7B2C${Math.floor((info.tick + 9600) / 14400) + 1}\u65E5 ${hour}:${minutes}\u3000${places.get(info.place)?.name ?? ""}\u3000${info.count}\u4EBA\u9054\u6210`;
+    } catch {
+      return "\u8A18\u9332\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093";
+    }
+  }
   function saveMenu(resumeOnly = false) {
     open(resumeOnly ? "\u4FDD\u5B58\u3057\u305F\u8857\u304B\u3089\u518D\u958B" : "\u4FDD\u5B58\u30FB\u518D\u958B");
-    paragraph(resumeOnly ? "\u4FDD\u5B58\u67A0\u3092\u9078\u3076\u304B\u3001JSON\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044\u3002" : "\u8857\u306E\u6642\u9593\u3001\u4EBA\u7269\u306E\u79FB\u52D5\u3001\u9014\u4E2D\u306E\u4ED5\u4E8B\u3001\u805E\u3044\u305F\u8A71\u3001\u8CB8\u3057\u501F\u308A\u3092\u307E\u3068\u3081\u3066\u4FDD\u5B58\u3057\u307E\u3059\u3002");
+    paragraph(resumeOnly ? "\u4FDD\u5B58\u67A0\u3092\u9078\u3076\u304B\u3001JSON\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u307F\u8FBC\u3093\u3067\u304F\u3060\u3055\u3044\u3002" : "\u76EE\u7684\u5730\u3084\u4F1A\u3044\u306B\u884C\u304F\u76F8\u624B\u3001\u9078\u3093\u3060\u6848\u5185\u3001\u6B69\u884C\u901F\u5EA6\u3001\u8857\u306E\u6642\u9593\u3068\u9014\u4E2D\u306E\u4ED5\u4E8B\u3092\u4FDD\u5B58\u3057\u307E\u3059\u3002");
     for (const slot of [1, 2, 3]) {
       const row = document.createElement("div");
       row.className = "save-row";
       const label2 = document.createElement("span");
-      label2.textContent = `\u624B\u52D5\u4FDD\u5B58 ${slot}`;
       row.append(label2);
+      const refresh = () => {
+        label2.textContent = "\u624B\u52D5\u4FDD\u5B58 " + slot + "\u3000" + slotDescription("manual:" + slot);
+      };
+      refresh();
       if (!resumeOnly) row.append(button("\u4FDD\u5B58", () => {
         saves.write(sim, slot);
+        refresh();
         toast(`\u4FDD\u5B58 ${slot} \u306B\u8A18\u9332\u3057\u307E\u3057\u305F\u3002`);
       }));
       row.append(button("\u518D\u958B", () => {
@@ -11064,10 +11463,18 @@ main{padding-block:17px;gap:20px}
     }
     const stack = document.createElement("div");
     stack.className = "stack";
-    for (const slot of ["auto", "previous"]) stack.append(button(slot === "auto" ? "\u6700\u65B0\u306E\u81EA\u52D5\u4FDD\u5B58\u304B\u3089\u518D\u958B" : "\u4E00\u3064\u524D\u306E\u81EA\u52D5\u4FDD\u5B58\u304B\u3089\u518D\u958B", () => {
-      saves.read(sim, slot);
-      afterLoad();
-    }));
+    for (const slot of ["auto", "previous"]) {
+      const label2 = slot === "auto" ? "\u6700\u65B0\u306E\u81EA\u52D5\u4FDD\u5B58\u304B\u3089\u518D\u958B" : "\u4E00\u3064\u524D\u306E\u81EA\u52D5\u4FDD\u5B58\u304B\u3089\u518D\u958B";
+      const choice = button(label2, () => {
+        saves.read(sim, slot);
+        afterLoad();
+      });
+      choice.setAttribute("aria-label", label2);
+      const note = document.createElement("small");
+      note.textContent = slotDescription(slot);
+      choice.append(note);
+      stack.append(choice);
+    }
     if (!resumeOnly) stack.append(button("\u30BB\u30FC\u30D6\u3092JSON\u30D5\u30A1\u30A4\u30EB\u3067\u6301\u3061\u51FA\u3059", () => {
       const blob = new Blob([saves.export(sim)], { type: "application/json" }), url = URL.createObjectURL(blob), a = document.createElement("a");
       a.href = url;
@@ -11095,7 +11502,7 @@ main{padding-block:17px;gap:20px}
     };
     label.append(input);
     body.append(label);
-    paragraph("\u81EA\u52D5\u4FDD\u5B58\u306F\u901A\u5E38\u901F\u5EA6\u3067\u7D042\u5206\u3054\u3068\u3002\u540C\u3058\u30D6\u30E9\u30A6\u30B6\u30FC\u306B\u6B8B\u308B0.14.0\u306E\u8A18\u9332\u3082\u5404\u67A0\u304B\u3089\u518D\u958B\u3067\u304D\u307E\u3059\u3002\u5C0F\u5287\u5834\u7248\u306EJSON\u3082\u8AAD\u307F\u8FBC\u3081\u307E\u3059\u3002\u5F15\u304D\u7D99\u3044\u3060\u8857\u306F\u65B0\u3057\u3044\u4FDD\u5B58\u67A0\u306B\u8A18\u9332\u3057\u307E\u3059\u3002");
+    paragraph("\u81EA\u52D5\u4FDD\u5B58\u306F\u901A\u5E38\u901F\u5EA6\u3067\u7D042\u5206\u3054\u3068\u3002\u540C\u3058\u4FDD\u5B58\u9818\u57DF\u306E0.14.1\u30680.14.0\u306E\u8A18\u9332\u3082\u5404\u67A0\u304B\u3089\u518D\u958B\u3067\u304D\u307E\u3059\u3002\u5C0F\u5287\u5834\u7248\u306EJSON\u3082\u8AAD\u307F\u8FBC\u3081\u307E\u3059\u3002\u5F15\u304D\u7D99\u3044\u3060\u8857\u306F\u65B0\u3057\u3044\u4FDD\u5B58\u67A0\u306B\u8A18\u9332\u3057\u307E\u3059\u3002");
     const standalone = globalThis.location?.pathname.includes("/Roadonden-");
     if (standalone) paragraph("\u65E7\u7248\u3082\u904A\u3076\u5834\u5408\u306F\u3001\u65E7\u7248\u540C\u68B1\u306EZIP\u3092\u5C55\u958B\u3057\u3066 index.html \u3092\u958B\u3044\u3066\u304F\u3060\u3055\u3044\u3002");
     const blockLegacy = document.createElement("a");
@@ -11152,27 +11559,22 @@ main{padding-block:17px;gap:20px}
       open("\u6700\u521D\u304B\u3089\u6B69\u304D\u76F4\u3057\u307E\u3059\u304B");
       paragraph("\u73FE\u5728\u306E\u9032\u884C\u3060\u3051\u3092\u521D\u671F\u72B6\u614B\u306B\u623B\u3057\u307E\u3059\u3002\u4FDD\u5B58\u67A0\u306B\u6B8B\u3057\u305F\u8A18\u9332\u306F\u6D88\u3048\u307E\u305B\u3093\u3002");
       body.append(button("\u6700\u521D\u304B\u3089\u59CB\u3081\u308B", () => {
-        sim.load(new Simulation(dinnerContent).save());
+        sim.reset();
         afterLoad(true);
       }, "primary"));
     }));
   }
   function afterLoad(restart = false) {
-    guiding = false;
-    focusWalk = void 0;
-    $("guide").hidden = true;
-    near = true;
     state = sim.frameState();
-    path = [];
-    visit = void 0;
     paused = false;
     fast = false;
     seenEvent = state.nextEventId - 1;
+    const issue = restoreOuting(restart ? freshOuting() : saves.loaded);
     uiSignature = "";
     renderer.follow();
     close();
     renderUI();
-    toast(restart ? "\u65B0\u3057\u3044\u8857\u3067\u6B69\u304D\u59CB\u3081\u307E\u3057\u305F\u3002" : "\u4FDD\u5B58\u3057\u305F\u8857\u304B\u3089\u518D\u958B\u3057\u307E\u3057\u305F\u3002");
+    toast(restart ? "\u65B0\u3057\u3044\u8857\u3067\u6B69\u304D\u59CB\u3081\u307E\u3057\u305F\u3002" : issue ?? (destination ? "\u4FDD\u5B58\u3057\u305F\u9053\u306E\u7D9A\u304D\u304B\u3089\u6B69\u304D\u307E\u3059\u3002" : "\u4FDD\u5B58\u3057\u305F\u8857\u304B\u3089\u518D\u958B\u3057\u307E\u3057\u305F\u3002"));
   }
   function marketMenu() {
     const firstScreen = $("modal-title").textContent === "\u5546\u5E97\u8857\u306E\u5411\u3053\u3046\u3078";
@@ -11210,13 +11612,13 @@ main{padding-block:17px;gap:20px}
       const { id, title, tip, to } = walkInfo;
       const ticket = id === "C035";
       const row = button("", () => {
-        const destination = ticket ? ticketGuide(state).to : to;
-        if (occupied()) {
+        const destination2 = ticket ? ticketGuide(state).to : to;
+        if (!canPlan()) {
           toast("\u6B69\u304D\u7D42\u3048\u3066\u304B\u3089\u3001\u884C\u304D\u5148\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002");
           return;
         }
         guideMode(ticket, true);
-        if (destination && state.actors[P].locationId !== destination) walk2(destination);
+        if (destination2) walk2(destination2);
         else if (!ticket) toast(tip);
       }, "market-row");
       const portrait = new Image();
@@ -11269,13 +11671,13 @@ main{padding-block:17px;gap:20px}
           notebook();
           return;
         }
-        if (occupied()) {
+        if (!canPlan()) {
           toast("\u4ECA\u306E\u52D5\u4F5C\u3092\u7D42\u3048\u3066\u304B\u3089\u884C\u304D\u5148\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002");
           return;
         }
         const next = yardGuide(state, "fare");
         guideMode(true, false, "fare");
-        if (next.to && next.to !== state.actors[P].locationId) walk2(next.to);
+        if (next.to) walk2(next.to);
       }, "start bonus-fare");
       extra.dataset.story = "fare";
       rows.append(extra);
@@ -11283,12 +11685,12 @@ main{padding-block:17px;gap:20px}
     for (const [key, who, title, synopsis] of yardStories) {
       const next = yardGuide(state, key);
       const row = button("", () => {
-        if (occupied()) {
+        if (!canPlan()) {
           toast("\u4ECA\u306E\u52D5\u4F5C\u3092\u7D42\u3048\u3066\u304B\u3089\u884C\u304D\u5148\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002");
           return;
         }
         guideMode(true, false, key);
-        if (next.to && next.to !== state.actors[P].locationId) walk2(next.to);
+        if (next.to) walk2(next.to);
       }, "market-row yard-row");
       row.dataset.story = key;
       const portrait = new Image();
@@ -11377,12 +11779,12 @@ main{padding-block:17px;gap:20px}
     }
     if (next.stage !== 8) {
       const start = button("\u4E8C\u3064\u76EE\u306E\u30AB\u30C3\u30D7\u3092\u6848\u5185", () => {
-        if (occupied()) {
+        if (!canPlan()) {
           toast("\u4ECA\u306E\u52D5\u4F5C\u3092\u7D42\u3048\u3066\u304B\u3089\u884C\u304D\u5148\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002");
           return;
         }
         guideMode(true, false, null, "cup");
-        if (next.to !== state.actors[P].locationId) walk2(next.to);
+        if (next.to) walk2(next.to);
       }, "primary start");
       start.dataset.story = "cup";
       body.append(start);
@@ -11413,12 +11815,12 @@ main{padding-block:17px;gap:20px}
     for (const [key, who, title, synopsis] of school ? schoolStories : loomStories) {
       const next = sideGuide(key);
       const row = button("", () => {
-        if (occupied()) {
+        if (!canPlan()) {
           toast("\u4ECA\u306E\u52D5\u4F5C\u3092\u7D42\u3048\u3066\u304B\u3089\u884C\u304D\u5148\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002");
           return;
         }
         guideMode(true, false, null, key);
-        if (next.to && next.to !== state.actors[P].locationId) walk2(next.to);
+        if (next.to) walk2(next.to);
       }, "market-row loom-row");
       row.dataset.story = key;
       const portrait = new Image();
@@ -11456,12 +11858,15 @@ main{padding-block:17px;gap:20px}
     loomStory = loom;
     yardStory = story;
     marketGuide = market;
-    $("guide").setAttribute("aria-label", loom === "cup" ? "\u5C0F\u5287\u5834\u306E\u4E8C\u4EBA" : loom ? isSchool(loom) ? "\u653E\u8AB2\u5F8C\u306E\u5236\u4F5C\u5BA4" : "\u5DE5\u623F\u306E\u9752\u3044\u9CE5" : story ? "\u5DE5\u623F\u88CF\u306E\u5348\u5F8C" : market ? "\u4E03\u756A\u306E\u534A\u5238" : "\u6700\u521D\u306E\u304A\u3064\u304B\u3044");
+    setGuideLabel(loom, story, market);
     guiding = on;
     $("guide").hidden = !on;
     close();
     renderGuide();
     if (on) $("guide").scrollIntoView({ block: "nearest" });
+  }
+  function setGuideLabel(loom, story, market) {
+    $("guide").setAttribute("aria-label", loom === "cup" ? "\u5C0F\u5287\u5834\u306E\u4E8C\u4EBA" : loom ? isSchool(loom) ? "\u653E\u8AB2\u5F8C\u306E\u5236\u4F5C\u5BA4" : "\u5DE5\u623F\u306E\u9752\u3044\u9CE5" : story ? "\u5DE5\u623F\u88CF\u306E\u5348\u5F8C" : market ? "\u4E03\u756A\u306E\u534A\u5238" : "\u6700\u521D\u306E\u304A\u3064\u304B\u3044");
   }
   function help(welcome = false) {
     open(welcome ? "\u5546\u5E97\u8857\u306E\u5411\u3053\u3046\u3078" : "\u8857\u306E\u6B69\u304D\u65B9", "\u30ED\u30FC\u30C9\u30F3\u30C7\u30F3\u3000\uFF0F\u3000\u77ED\u671F\u5165\u5C45\u306E\u3057\u304A\u308A");
@@ -11510,7 +11915,7 @@ main{padding-block:17px;gap:20px}
       button("\u653E\u8AB2\u5F8C\u306E\u5236\u4F5C\u5BA4", schoolMenu, "start school-link"),
       button("\u5C0F\u5287\u5834\u306E\u4E8C\u4EBA", theatreMenu, "start theatre-link")
     );
-    paragraph("\u90E8\u5C4B\u3084\u901A\u308A\u3092\u9078\u3076\u3068\u3001\u5ECA\u4E0B\u3084\u968E\u6BB5\u3092\u901A\u3063\u3066\u6B69\u304D\u307E\u3059\u3002\u5730\u56F3\u3067\u306F\u5834\u6240\u3084\u4EBA\u306E\u540D\u524D\u3092\u691C\u7D22\u3067\u304D\u307E\u3059\u3002\u7740\u3044\u305F\u3089\u300C\u58F0\u3092\u304B\u3051\u308B\u300D\u304B\u3089\u76F8\u624B\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002");
+    paragraph("\u90E8\u5C4B\u3084\u901A\u308A\u3092\u9078\u3076\u3068\u3001\u5ECA\u4E0B\u3084\u968E\u6BB5\u3092\u901A\u3063\u3066\u6B69\u304D\u307E\u3059\u3002\u5730\u56F3\u3067\u4EBA\u540D\u3092\u9078\u3076\u3068\u3001\u76F8\u624B\u304C\u79FB\u52D5\u3057\u3066\u3082\u9053\u3092\u9078\u3073\u76F4\u3057\u3066\u4F1A\u3044\u306B\u884C\u304D\u307E\u3059\u3002\u6B69\u3044\u3066\u3044\u308B\u9593\u3082\u884C\u304D\u5148\u3092\u5909\u66F4\u3067\u304D\u307E\u3059\u3002");
     paragraph("\u76F8\u624B\u304C\u8FD4\u4E8B\u3092\u3057\u305F\u308A\u3001\u4ED5\u4E8B\u3092\u7D42\u3048\u305F\u308A\u3059\u308B\u307E\u3067\u5C11\u3057\u6642\u9593\u304C\u304B\u304B\u308A\u307E\u3059\u3002\u4F1A\u8A71\u3084\u624B\u5E33\u3092\u9589\u3058\u308B\u3068\u3001\u8857\u306E\u6642\u9593\u304C\u9032\u307F\u307E\u3059\u3002");
     paragraph("\u5730\u56F3\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u79FB\u52D5\u3001\uFF0B\u2212\u3084\u30DB\u30A4\u30FC\u30EB\u3067\u62E1\u5927\u30FB\u7E2E\u5C0F\u3002\u300C\u5168\u4F53\u300D\u3067\u8857\u3092\u898B\u6E21\u3057\u3001\u300C\u3042\u306A\u305F\u3078\u300D\u3067\u81EA\u5206\u306B\u623B\u308A\u307E\u3059\u3002");
     paragraph("\u77E2\u5370 / WASD \u3067\u6B69\u304F\u3001E \u3067\u4F1A\u8A71\u3001M \u3067\u5730\u56F3\u3001I \u3067\u6301\u3061\u7269\u3001J \u3067\u624B\u5E33\u3001Esc \u3067\u4E00\u6642\u505C\u6B62\u30FB\u518D\u958B\u3002");
@@ -11523,7 +11928,7 @@ main{padding-block:17px;gap:20px}
     const here2 = state.actors[P].locationId === to;
     const target = interactions.find((i) => i.id === action2);
     const busy = state.pending.some((c2) => c2.command.actorId === P && c2.command.kind === "start") || state.actions.some((a) => definitions.get(a.definitionId).actorIds.includes(P));
-    const walking = moving(P) || path.length;
+    const walking = committed() || !!destination;
     const cta = $("guide-action");
     const title = stage === 8 ? "\u914D\u9054\u5B8C\u4E86" : stage === 7 ? "\u53D7\u3051\u53D6\u308A\u306E\u5831\u544A" : stage === 6 ? "\u91CE\u83DC\u306E\u914D\u9054" : stage >= 4 ? "\u98DF\u54C1\u5E97\u3067\u6CE8\u6587\u3092\u78BA\u8A8D" : "201\u53F7\u5BA4\u306E\u5915\u98DF";
     const setText = (el, text2) => {
@@ -11594,10 +11999,12 @@ main{padding-block:17px;gap:20px}
     updateView();
     const where = state.actors[P].locationId, location = places.get(where);
     const task = occupied();
-    const people = dinnerContent.actors.filter((a) => a.id !== P && state.actors[a.id].locationId === where && !moving(a.id));
+    const people2 = dinnerContent.actors.filter((a) => a.id !== P && state.actors[a.id].locationId === where && !moving(a.id));
     const available = interactions.filter((i) => !i.who && usable(i));
     const observed = dinnerContent.clues.filter((clue2) => clue2.locationId === where && check(clue2.visible, state) && state.actors[P].beliefs[clue2.propositionId]?.stance === "believe" && state.facts[clue2.propositionId] === true);
-    const signature = JSON.stringify([where, people.map((a) => a.id), available.map((a) => a.id), task?.definitionId, fast, !!moving(P), state.actions.filter((a) => definitions.get(a.definitionId).actorIds.some((id) => id === P || people.some((p2) => p2.id === id))).map((a) => a.definitionId), observed.map((c2) => c2.id)]);
+    const riding = task && isLiftLeg(definitions.get(task.definitionId).movement) ? ridePosition(task).phase : "";
+    const waiting = !task && path.length && state.reservations[passengerLift.resource] !== void 0 && isLiftLeg(definitions.get(walkId(P, where, path[0]))?.movement ?? null);
+    const signature = JSON.stringify([where, destination?.place, destination?.person, committed(), riding, waiting, people2.map((a) => a.id), available.map((a) => a.id), task?.definitionId, fast, !!moving(P), state.actions.filter((a) => definitions.get(a.definitionId).actorIds.some((id) => id === P || people2.some((p2) => p2.id === id))).map((a) => a.definitionId), observed.map((c2) => c2.id)]);
     $("time").textContent = `${String((16 + Math.floor(state.tick % 14400 / 600)) % 24).padStart(2, "0")}:${String(Math.floor(state.tick % 600 / 10)).padStart(2, "0")}`;
     $("day").textContent = `\u7B2C${Math.floor((state.tick + 9600) / 14400) + 1}\u65E5`;
     renderGuide();
@@ -11608,9 +12015,11 @@ main{padding-block:17px;gap:20px}
     $("place-description").textContent = blockPlaceById.get(where).description;
     $("location-level").textContent = `${buildingNames[blockPlaceById.get(where).building]} / ${floorLabel(blockPlaceById.get(where).floor)}`;
     canvas.dataset.location = where;
-    $("activity").textContent = task ? definitions.get(task.definitionId).label + "\u2026" : fast ? "\u3053\u3053\u3067\u5C11\u3057\u5F85\u3063\u3066\u3044\u307E\u3059\u3002" : "\u8DB3\u3092\u6B62\u3081\u3066\u3001\u3042\u305F\u308A\u3092\u898B\u6E21\u305B\u307E\u3059\u3002";
+    const detail = riding ? "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u3000" + riding : waiting ? "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u7A7A\u304D\u3092\u5F85\u3063\u3066\u3044\u307E\u3059\u3002" : task ? definitions.get(task.definitionId).label + "\u2026" : destination && !committed() && !path.length ? "\u76F8\u624B\u306E\u5230\u7740\u3092\u5F85\u3063\u3066\u3044\u307E\u3059\u3002" : destination ? "\u6B69\u304D\u59CB\u3081\u307E\u3059\u3002" : fast ? "\u3053\u3053\u3067\u5C11\u3057\u5F85\u3063\u3066\u3044\u307E\u3059\u3002" : "\u8DB3\u3092\u6B62\u3081\u3066\u3001\u3042\u305F\u308A\u3092\u898B\u6E21\u305B\u307E\u3059\u3002";
+    const goal = destination?.person ? dinnerContent.actors.find((a) => a.id === destination?.person).displayName : destination ? places.get(destination.place).name : "";
+    $("activity").textContent = goal ? detail + "\u3000\u2192 " + goal : detail;
     $("people").replaceChildren();
-    for (const person2 of people) {
+    for (const person2 of people2) {
       const e = button(person2.displayName, () => talk2(person2.id), "person");
       const working = state.actions.find((a) => definitions.get(a.definitionId).actorIds.includes(person2.id) && !definitions.get(a.definitionId).concurrent);
       const face = new Image();
@@ -11623,10 +12032,10 @@ main{padding-block:17px;gap:20px}
         small.textContent = definitions.get(working.definitionId).label;
         e.append(small);
       }
-      e.disabled = !!moving(P);
+      e.disabled = committed();
       $("people").append(e);
     }
-    if (!people.length) paragraph("\u4ECA\u306F\u3001\u305D\u3070\u306B\u8A71\u305B\u308B\u4EBA\u304C\u3044\u307E\u305B\u3093\u3002", $("people")).className = "empty";
+    if (!people2.length) paragraph("\u4ECA\u306F\u3001\u305D\u3070\u306B\u8A71\u305B\u308B\u4EBA\u304C\u3044\u307E\u305B\u3093\u3002", $("people")).className = "empty";
     $("nearby").replaceChildren();
     const endings2 = available.filter((i) => i.id.startsWith("farewell."));
     if (endings2.length) $("nearby").append(button("\u7BA1\u7406\u4EBA\u5BA4\u306E\u524D\u3067\u3001\u5C11\u3057\u4F11\u3080", () => lastEvening(endings2), "primary"));
@@ -11635,7 +12044,7 @@ main{padding-block:17px;gap:20px}
       const e = button(i.label, () => contextAction(i));
       if (i.id === "haul.red" || i.id === "lift.red") e.className = "red-signal";
       if (i.id === "haul.blue" || i.id === "lift.blue") e.className = "blue-signal";
-      e.disabled = !!moving(P);
+      e.disabled = committed();
       $("nearby").append(e);
     }
     if (!available.length) paragraph("\u9053\u306E\u5148\u3092\u898B\u3066\u307F\u3088\u3046\u3002", $("nearby")).className = "empty";
@@ -11649,8 +12058,8 @@ main{padding-block:17px;gap:20px}
       $("exits").append(e);
     }
     $("wait").textContent = fast ? "\u5F85\u3064\u306E\u3092\u3084\u3081\u308B" : "\u5C11\u3057\u5F85\u3064";
-    $("cancel").hidden = !task || task.definitionId === `hold.${P}`;
-    $("cancel").textContent = task && definitions.get(task.definitionId).movement ? "\u6B21\u306E\u9053\u3078\u9032\u307E\u306A\u3044" : "\u3044\u307E\u306E\u884C\u52D5\u3092\u4E2D\u65AD";
+    $("cancel").hidden = !task && !destination || task?.definitionId === `hold.${P}`;
+    $("cancel").textContent = committed() ? "\u6B21\u306E\u9053\u3078\u9032\u307E\u306A\u3044" : destination ? "\u5F85\u3064\u306E\u3092\u3084\u3081\u308B" : "\u3044\u307E\u306E\u884C\u52D5\u3092\u4E2D\u65AD";
   }
   function tick() {
     sim.step();
@@ -11669,8 +12078,7 @@ main{padding-block:17px;gap:20px}
       }
       if (event.type === "engine.action.rejected" && event.actorIds.includes(P) && state.commandLog.some((c2) => c2.command.kind === "start" && c2.command.actionId === event.payload.actionId && c2.tick === event.tick)) {
         toast("\u4ECA\u306F\u624B\u304C\u7A7A\u3044\u3066\u3044\u306A\u3044\u304B\u3001\u72B6\u6CC1\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u5C11\u3057\u5F85\u3063\u3066\u3001\u3082\u3046\u4E00\u5EA6\u3002");
-        path = [];
-        visit = void 0;
+        stopRoute();
       }
       if (event.type === "engine.information.received" && event.actorIds.includes(P) && event.payload.channel === "completion") {
         toast("\u305D\u306E\u4EBA\u306E\u66AE\u3089\u3057\u304C\u4E00\u6B69\u9032\u3093\u3060\u3002\u624B\u5E33\u306B\u66F8\u304D\u7559\u3081\u305F\u3002");
@@ -11678,15 +12086,7 @@ main{padding-block:17px;gap:20px}
       }
     }
     if (Object.keys(state.completions).length === 100 && events.some((e) => e.type === "engine.goal.completed")) toast("\u7BA1\u7406\u4EBA\u5BA4\u306B\u3001\u9375\u306E\u8FD4\u5374\u65E5\u306E\u304A\u77E5\u3089\u305B\u304C\u5C4A\u3044\u3066\u3044\u307E\u3059\u3002");
-    if (!modal.open && !occupied() && path.length && !state.pending.length) startNextWalk();
-    if (visit && !modal.open && !occupied() && !path.length && !state.pending.length) {
-      const { person: person2, place: place2 } = visit;
-      visit = void 0;
-      if (place2 === state.actors[P].locationId) {
-        if (state.actors[person2]?.locationId === place2 && !moving(person2)) talk2(person2);
-        else toast("\u3082\u3046\u79FB\u52D5\u3057\u305F\u3088\u3046\u3067\u3059\u3002\u5730\u56F3\u3067\u4ECA\u3044\u308B\u5834\u6240\u3092\u63A2\u305B\u307E\u3059\u3002");
-      }
-    }
+    if (!modal.open && !state.pending.length) advanceRoute();
     sound.play(state, fast || walkingQuickly() || modal.open || paused);
     if (state.tick % 1200 === 0) try {
       saves.autosave(sim);
@@ -11732,20 +12132,21 @@ main{padding-block:17px;gap:20px}
   $("wait").onclick = () => {
     paused = false;
     fast = !fast;
-    path = [];
-    visit = void 0;
+    stopRoute();
     syncPause();
     uiSignature = "";
     renderUI();
   };
   $("cancel").onclick = () => {
-    const a = occupied();
-    if (a) {
-      path = [];
-      visit = void 0;
-      if (definitions.get(a.definitionId).movement) toast("\u4ECA\u306E\u9053\u3092\u6B69\u304D\u7D42\u3048\u305F\u3089\u3001\u305D\u3053\u3067\u6B62\u307E\u308A\u307E\u3059\u3002");
-      else sim.enqueue({ kind: "cancel", actorId: P, instanceId: a.id });
-    }
+    const a = occupied(), walking = committed();
+    stopRoute();
+    if (walking) toast("\u4ECA\u306E\u9053\u3092\u6B69\u304D\u7D42\u3048\u305F\u3089\u3001\u305D\u3053\u3067\u6B62\u307E\u308A\u307E\u3059\u3002");
+    else if (a) {
+      sim.enqueue({ kind: "cancel", actorId: P, instanceId: a.id });
+      state = sim.frameState();
+    } else toast("\u3053\u3053\u3067\u5F85\u3064\u306E\u3092\u3084\u3081\u307E\u3057\u305F\u3002");
+    uiSignature = "";
+    renderUI();
   };
   document.addEventListener("keydown", (e) => {
     if (modal.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.key === "Enter" || e.key === " ") && e.target instanceof HTMLButtonElement) return;
@@ -11766,7 +12167,7 @@ main{padding-block:17px;gap:20px}
     const directions = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
     const dir = directions[key];
     if (dir) {
-      const p2 = places.get(state.actors[P].locationId);
+      const p2 = places.get(legEnd(state));
       const candidates = p2.links.map((id) => places.get(id)).map((q) => ({ q, dot: ((q.x - p2.x) * dir[0] + (q.y - p2.y) * dir[1]) / Math.hypot(q.x - p2.x, q.y - p2.y) })).sort((a, b2) => b2.dot - a.dot);
       if (candidates[0].dot > 0.2) walk2(candidates[0].q.id);
     }
@@ -11792,8 +12193,8 @@ main{padding-block:17px;gap:20px}
     open("\u8857\u89D2\u3078\u6B69\u304F", "\u30ED\u30FC\u30C9\u30F3\u30C7\u30F3\u3000\uFF0F\u3000\u666F\u8272\u306E\u898B\u3048\u308B\u5834\u6240");
     paragraph("\u884C\u304D\u5148\u307E\u3067\u3001\u3044\u3064\u3082\u306E\u901A\u308A\u3084\u968E\u6BB5\u3092\u6B69\u3044\u3066\u5411\u304B\u3044\u307E\u3059\u3002");
     for (const [id, label] of corners) {
-      const destination = button(label, () => {
-        if (occupied()) {
+      const destination2 = button(label, () => {
+        if (!canPlan()) {
           toast("\u3044\u307E\u306E\u9053\u3092\u6B69\u304D\u7D42\u3048\u3066\u304B\u3089\u9078\u3079\u307E\u3059\u3002");
           return;
         }
@@ -11801,15 +12202,18 @@ main{padding-block:17px;gap:20px}
         close();
         walk2(id);
       }, "start");
-      destination.dataset.corner = id;
-      body.append(destination);
+      destination2.dataset.corner = id;
+      body.append(destination2);
     }
   }
   $("corners").onclick = streetMenu;
-  $("pace").onclick = () => {
-    brisk = !brisk;
+  function updatePace() {
     $("pace").setAttribute("aria-pressed", String(brisk));
     $("pace").textContent = brisk ? "\u6B69\u884C \xD74" : "\u6B69\u884C \xD71";
+  }
+  $("pace").onclick = () => {
+    brisk = !brisk;
+    updatePace();
     toast(brisk ? "\u6B69\u3044\u3066\u3044\u308B\u9593\u3060\u3051\u3001\u8857\u306E\u6642\u9593\u3082\u4E00\u7DD2\u306B4\u500D\u901F\u3067\u9032\u307F\u307E\u3059\u3002" : "\u3044\u3064\u3082\u306E\u901F\u3055\u3067\u6B69\u304D\u307E\u3059\u3002");
   };
   function walkingQuickly() {
@@ -11843,7 +12247,7 @@ main{padding-block:17px;gap:20px}
   stageCanvas.onclick = (e) => {
     const hit = scenes.hit(e);
     if (!hit || modal.open) return;
-    if (hit.to !== state.actors[P].locationId) {
+    if (hit.to !== state.actors[P].locationId || committed() || hit.person && moving(hit.person)) {
       walk2(hit.to, hit.person);
       return;
     }
@@ -11882,7 +12286,7 @@ main{padding-block:17px;gap:20px}
       }
       const next = nextStop(w, state);
       const e = button("", () => {
-        if (occupied()) {
+        if (!canPlan()) {
           toast("\u6B69\u304D\u7D42\u3048\u3066\u304B\u3089\u884C\u304D\u5148\u3092\u9078\u3073\u307E\u3057\u3087\u3046\u3002");
           return;
         }
@@ -11891,7 +12295,7 @@ main{padding-block:17px;gap:20px}
         guiding = false;
         $("guide").hidden = true;
         close();
-        if (next.to !== state.actors[P].locationId) walk2(next.to);
+        if (next.to) walk2(next.to);
       }, "walk-note");
       const face = new Image();
       face.src = assets["residents." + w.lead].src;

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {gzipSync,gunzipSync} from 'node:zlib';
-import {Simulation} from '../src/core/engine.ts';
+import {Simulation,prepareContent} from '../src/core/engine.ts';
 import {check} from '../src/core/conditions.ts';
 import {actionResources,validateState} from '../src/core/validation.ts';
 import {dinnerContent as c,playerRoute,walkId,P,interactions} from '../src/content/dinner.ts';
@@ -11,7 +11,7 @@ import {loomGuide} from '../src/game/loom-guide.ts';
 import {schoolGuide} from '../src/game/school-guide.ts';
 import {theatreGuide} from '../src/game/theatre-guide.ts';
 import {walks} from '../src/content/neighbours.ts';
-const sim=new Simulation(c),defs=new Map(c.actions.map(a=>[a.id,a])),menu=new Set(interactions.map(i=>i.id));
+const sim=new Simulation(prepareContent(c)),defs=new Map(c.actions.map(a=>[a.id,a])),menu=new Set(interactions.map(i=>i.id));
 const read=()=>sim.frameState(),at=(id=P)=>read().actors[id].locationId;
 const ready=(a,s)=>check(a.startGuard,s)&&actionResources(a).every(k=>s.reservations[k]===undefined);
 function wait(label,f,max=1200){
@@ -26,7 +26,9 @@ function act(key){
  assert.ok(a.actorIds.includes(P)&&(menu.has(key)||a.movement),key+' must be accessible to player');
  wait(key,s=>ready(a,s),400);
  const n=read().events.length;sim.enqueue({kind:'start',actorId:P,actionId:key});
- sim.step(a.durationTicks+(key.startsWith('offer.')?11:a.movement?2:5));
+ sim.step(1);
+ const pickup=read().actions.find(run=>run.definitionId===key)?.pickupTicks??0;
+ sim.step(a.durationTicks-1+pickup+(key.startsWith('offer.')?11:a.movement?2:5));
  const es=read().events.slice(n).filter(e=>e.payload.actionId===key);
  assert.ok(es.some(e=>e.type==='engine.action.finished'),key+' '+JSON.stringify(es.slice(-2)));
 }
@@ -57,14 +59,15 @@ function guide(f){
  for(let n=0;n<320;n++){
   const s=read();g=f(s);if(g.stage===8)return;
   if(g.to!==at()){go(g.to);continue}
-  const a=defs.get(g.action);
+  const a=defs.get(alternate&&g.action==='choose.pause'?'choose.line':g.action);
   if(a&&ready(a,s))act(a.id);else sim.step(6);
  }
  assert.fail('Stalled '+JSON.stringify(g));
 }
-const path=process.env.TOWN_RUN_DIR||'test-results/one-town';
+const alternate=process.argv.includes('--alternate');
+const path=process.env.TOWN_RUN_DIR||(alternate?'test-results/other-town':'test-results/one-town');
 mkdirSync(path,{recursive:true});
-const resume=process.argv[2]||'';
+const resume=process.argv.slice(2).find(a=>a!=='--alternate')||'';
 let start=!resume;
 function chapter(name,fn){
  const file=path+'/'+name+'.json.gz';
@@ -114,16 +117,33 @@ chapter('yard',()=>{
   '@cartWash','wash.glint','wash.tip','@back.2','tow.trace','@cartGarage','tow.copy','@cross.2','tow.tell',
   '@washBoots','skiff.ask','@shoe','skiff.slip','@washBoots','skiff.tell','+skiff.try','@N.roof','boat.ask','boat.leaf','boat.tell','+boat.launch','C040','C041','C043','C047');
 });
-chapter('loom',()=>{for(const id of ['close','bird','curtain','box','water'])guide(s=>loomGuide(s,id));});
-chapter('school',()=>{for(const id of ['duty','voice','juice','roll'])guide(s=>schoolGuide(s,id));});
+chapter('loom',()=>{for(const id of alternate?['water','box','curtain','bird','close']:['close','bird','curtain','box','water'])guide(s=>loomGuide(s,id));});
+chapter('school',()=>{for(const id of alternate?['roll','juice','voice','duty']:['duty','voice','juice','roll'])guide(s=>schoolGuide(s,id));});
 chapter('theatre',()=>{
  guide(theatreGuide);
- run('@actorHome','teaScene.pause');assert.ok(read().facts['teaScene.served']);
+ run('@actorHome',alternate?'teaScene.line':'teaScene.pause');assert.ok(read().facts['teaScene.served']);
 });
 chapter('east',()=>{
- for(const w of walks){
+ const order=alternate?['sweep','cue','view','beam','wheel','root','case','shift','printout','early','seat','initial','poem','pay','plane','postbag','sketch','parting']:walks.map(w=>w.key);
+ assert.deepEqual(new Set(order),new Set(walks.map(w=>w.key)));
+ for(const key of order){
+  const w=walks.find(w=>w.key===key);
   for(const id of [w.lead,w.partner].filter(Boolean)){meet(id);act('ask.'+id)}
-  go(w.spot);act(w.key+'.look');meet(w.lead);act(w.key+'.way0');run('?'+w.key+'.done');
+  go(w.spot);act(key+'.look');meet(w.lead);
+  act(key+(alternate&&menu.has(key+'.way1')?'.way1':'.way0'));
+  if(alternate){
+   if(key==='sweep'){go('audience');assert.ok(!read().completions.C080);continue}
+   if(key==='cue')run('?sweep.done');
+   if(['wheel','initial','printout'].includes(key))go(w.end);
+  }
+  run('?'+key+'.done');
+ }
+ if(alternate){
+  const q=read();
+  for(const w of walks)if(menu.has(w.key+'.way1'))assert.ok(q.facts[w.key+'.way1'],w.key);
+  assert.equal(q.objects.cutting.custody.id,'bRoof');
+  assert.equal(q.objects.promptCloth.custody.id,'wings');
+  assert.ok(q.facts['show.line']);
  }
 });
 chapter('lastDay',()=>{

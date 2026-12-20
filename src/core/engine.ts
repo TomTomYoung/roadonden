@@ -1,25 +1,42 @@
+import {isLiftLeg,pickupTime} from './passenger-lift.ts';
 import {upgradeTheatre} from './upgrade.ts';
 import type { ActionDefinition, ActionEffect, ActionInstance, Command, Content, Custody, Delivery, EventRecord, SaveFile, Value, WorldState } from './types.ts';
 import { check, choose } from './conditions.ts';
 import { actionResources, recoveryResources, requireThat, sameCustody, validateCommand, validateContent, validateSave, validateState } from './validation.ts';
 
 const clone = <T>(x: T): T => structuredClone(x);
-function freeze<T>(value: T): T {
-  if (value !== null && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
+function freeze<T>(value:T,seen=new WeakSet<object>()):T {
+  if (value !== null && typeof value === 'object') {
+    if(seen.has(value))return value;
+    seen.add(value);
+    for(const child of Object.values(value))if(child!==null&&typeof child==='object')freeze(child,seen);
+    Object.freeze(value);
+  }
   return value;
 }
 // History entries are append-only. Internal transactions need the same evidence
 // at their boundary, but never mutate an existing event or command. Keep the
 // arrays independent so later events cannot change earlier guard results.
-function checkpoint(s: WorldState): WorldState {
+function checkpoint(s: WorldState, borrowHistory = false): WorldState {
   // Beliefs and completions are replaced wholesale, never edited in place.
   // Copy the mutable maps, keeping their immutable evidence just like history.
   const actors: WorldState['actors'] = {};
   for (const [id, a] of Object.entries(s.actors)) {
     actors[id] = {...a, beliefs:{...a.beliefs}, offered:{...a.offered}, accepted:{...a.accepted}, retryAt:{...a.retryAt}};
   }
-  const {events, commandLog, actors: _actors, completions, ...live} = s;
-  return {...clone(live), actors, completions:{...completions}, events:events.slice(), commandLog:commandLog.slice()};
+  const objects:WorldState['objects']={},loans:WorldState['loans']={};
+  for(const id in s.objects){
+    const o=s.objects[id]!;
+    objects[id]={...o,custody:{...o.custody}};
+  }
+  for(const id in s.loans)loans[id]={...s.loans[id]!};
+  // Copy each mutable field directly. The delivery records and pending
+  // commands are consumed whole and are never mutated by a transaction.
+  return {...s,actors,objects,loans,facts:{...s.facts},services:{...s.services},
+    reservations:{...s.reservations},completions:{...s.completions},knownCompletions:{...s.knownCompletions},
+    actions:s.actions.map(a=>({...a,resources:a.resources.slice(),appliedEffectIds:a.appliedEffectIds.slice()})),
+    deliveries:s.deliveries.map(d=>({...d})),pending:s.pending.map(p=>({...p,command:{...p.command}})),
+    events:borrowHistory?s.events:s.events.slice(),commandLog:borrowHistory?s.commandLog:s.commandLog.slice()};
 }
 
 type Rules = Content['actors'][number]['rules'];
@@ -45,6 +62,17 @@ function byLocation(rules: Rules) {
 }
 
 interface Proposal { actionId: string; actorId: string; order: number; ruleId: string | null; retryTicks: number }
+const prepared=new WeakSet<Content>();
+// Opt in only for a fully built catalog: no second copy of the 75k actions
+// at browser startup. The default constructor still isolates editable inputs.
+export function prepareContent(input:Content){
+  if(!prepared.has(input)){
+    validateContent(input);
+    freeze(input);
+    prepared.add(input);
+  }
+  return input;
+}
 export class Simulation {
   readonly content: Content;
   private state: WorldState;
@@ -53,7 +81,8 @@ export class Simulation {
   private orderedActors: Content['actors'];
   private orderedRules: Map<string, ReturnType<typeof byLocation>>;
   constructor(input: Content, seed = 1) {
-    validateContent(input); this.content = freeze(clone(input));
+    if(prepared.has(input))this.content=input;
+    else { validateContent(input); this.content=freeze(clone(input)); }
     this.definitions=new Map(this.content.actions.map(a=>[a.id,a]));
     this.orderedActors=[...this.content.actors].sort((a,b)=>a.id.localeCompare(b.id,'en'));
     this.orderedRules=new Map(this.content.actors.map(a=>[a.id,byLocation(a.rules)]));
@@ -77,6 +106,7 @@ export class Simulation {
   }
   // Never mutate this snapshot from a renderer. History and beliefs are append-only.
   frameState(): WorldState { return checkpoint(this.state); }
+  reset():void {this.state=clone(this.initial);}
   snapshot(): WorldState { return clone(this.state); }
   save(): SaveFile { return { schemaVersion: 2, contentVersion: this.content.version, designNamespace: this.content.namespace, state: this.snapshot() }; }
   load(input: unknown): void {
@@ -257,7 +287,7 @@ export class Simulation {
     }
   }
   private apply(effects: ActionEffect[], a: ActionInstance): void {
-    const candidate = checkpoint(this.state); this.physical(candidate, effects);
+    const candidate = checkpoint(this.state,true); this.physical(candidate, effects);
     this.state.actors = candidate.actors; this.state.objects = candidate.objects; this.state.facts = candidate.facts; this.state.services = candidate.services; this.state.loans = candidate.loans;
     const definition = this.definition(a.definitionId);
     effects.forEach((e, index) => {
@@ -282,7 +312,9 @@ export class Simulation {
   private abort(a: ActionInstance, reason: string): void {
     const def = this.definition(a.definitionId); a.abortReason = reason;
     this.apply(def.onAbort, a);
-    this.event('engine.action.aborted', def.actorIds, this.state.actors[def.actorIds[0]!]!.locationId, { instanceId: a.id, reason }, [a.startEventId]);
+    const stop:Record<string,Value>={};
+    if (isLiftLeg(def.movement)) stop.liftStop=a.elapsedTicks<(a.pickupTicks??0)?def.movement!.to:def.movement!.from;
+    this.event('engine.action.aborted', def.actorIds, this.state.actors[def.actorIds[0]!]!.locationId, { instanceId: a.id, reason, ...stop }, [a.startEventId]);
     if (def.recovery) { this.release(a, recoveryResources(def)); a.phase = 'recovering'; a.elapsedTicks = 0; }
     else { this.release(a); this.state.actions = this.state.actions.filter(x => x.id !== a.id); }
   }
@@ -294,7 +326,7 @@ export class Simulation {
         this.abort(a, cancellations.has(a.id) ? '本人からの中断' : '持続条件が失われた'); continue;
       }
       a.elapsedTicks++;
-      if (a.elapsedTicks < (a.phase === 'running' ? def.durationTicks : def.recovery!.durationTicks)) continue;
+      if (a.elapsedTicks < (a.phase === 'running' ? def.durationTicks+(a.pickupTicks??0) : def.recovery!.durationTicks)) continue;
       if (a.phase === 'running' && !check(def.finishGuard, this.state)) this.abort(a, '終了条件が成立していない');
       else due.push(a);
     }
@@ -311,7 +343,7 @@ export class Simulation {
         try {
           let projected = finishing ? undefined : shared;
           if (!projected) {
-            projected = checkpoint(this.state);
+            projected = checkpoint(this.state,true);
             for (const other of remaining) if (other.id !== a.id) {
               const d = this.definition(other.definitionId);
               this.physical(projected, other.phase === 'running' ? d.onSuccess : d.recovery!.onSuccess);
@@ -350,8 +382,10 @@ export class Simulation {
     if (d.movement && d.actorIds.some(id => this.state.actors[id]!.locationId !== d.movement!.from)) reason = '移動の出発地点が違う';
     if (reason) { this.event('engine.action.rejected', [p.actorId], actor.locationId, { actionId: d.id, reason, retryAt: this.state.tick + p.retryTicks }); return; }
     const id = this.state.nextActionId++;
-    const e = this.event('engine.action.started', d.actorIds, actor.locationId, { instanceId: id, actionId: d.id, ruleId: p.ruleId ?? 'command' });
-    const a: ActionInstance = { id, definitionId: d.id, startedAt: this.state.tick, elapsedTicks: 0, phase: 'running', resources, abortReason: null, startEventId: e.id, appliedEffectIds: [] };
+    const ride:{pickupTicks?:number}=isLiftLeg(d.movement)
+      ?{pickupTicks:pickupTime(d.movement!.from,this.state.events,this.definitions)}:{};
+    const e = this.event('engine.action.started', d.actorIds, actor.locationId, { instanceId: id, actionId: d.id, ruleId: p.ruleId ?? 'command', ...ride });
+    const a: ActionInstance = { ...ride, id, definitionId: d.id, startedAt: this.state.tick, elapsedTicks: 0, phase: 'running', resources, abortReason: null, startEventId: e.id, appliedEffectIds: [] };
     for (const r of resources) this.state.reservations[r] = id;
     this.state.actions.push(a);
   }
@@ -369,7 +403,9 @@ export class Simulation {
     }
   }
   private update(): void {
-    const before = checkpoint(this.state);
+    // The rollback copy borrows append-only history. The proposal snapshot still
+    // owns its event array because guards can inspect it after a commit.
+    const before = checkpoint(this.state,true), historyLength=before.events.length;
     try {
       this.state.tick++; const firstEventIndex = this.state.events.length; this.refreshDerived(); this.deliver(); this.perceive();
       const proposals: Proposal[] = []; const cancellations = new Set<number>();
@@ -390,6 +426,6 @@ export class Simulation {
       for (const p of proposals.sort((a, b) => a.order - b.order)) this.start(p, startSnapshot);
       this.completeGoals(firstEventIndex);
       this.refreshDerived();
-    } catch (error) { this.state = before; throw error; }
+    } catch (error) { before.events.length=historyLength; this.state = before; throw error; }
   }
 }

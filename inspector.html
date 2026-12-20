@@ -19,6 +19,38 @@
   </main><footer>仕様・未実装範囲は doc/foundation-status.md / doc/handoff.md を参照してください。</footer>
   <script>"use strict";
 (() => {
+  // src/core/passenger-lift.ts
+  var passengerLift = {
+    resource: "lift:O",
+    lower: "liftGround",
+    upper: "liftUpper",
+    capacity: 2,
+    travel: 14,
+    open: 2,
+    board: 2,
+    close: 2,
+    exit: 2
+  };
+  var L = passengerLift;
+  var rideTicks = L.open + L.board + L.close + L.travel + L.open + L.exit;
+  function isLiftLeg(m) {
+    return !!m && (m.from === L.lower && m.to === L.upper || m.from === L.upper && m.to === L.lower);
+  }
+  function parkedAt(events, defs, before = Infinity) {
+    for (let i = events.length - 1; i >= 0; i--) {
+      const e = events[i];
+      if (e.id >= before) continue;
+      if (e.type === "engine.action.aborted" && typeof e.payload.liftStop === "string") return e.payload.liftStop;
+      if (e.type !== "engine.action.finished") continue;
+      const d = defs.get(String(e.payload.actionId));
+      if (d && isLiftLeg(d.movement)) return d.movement.to;
+    }
+    return L.lower;
+  }
+  function pickupTime(from, events, defs, before = Infinity) {
+    return parkedAt(events, defs, before) === from ? 0 : L.travel;
+  }
+
   // src/core/upgrade.ts
   var additions14 = {
     actors: [
@@ -255,9 +287,24 @@
   function unique(xs, label) {
     requireThat(new Set(xs).size === xs.length, `${label}: ID\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059`);
   }
+  var scope;
+  function withLookup(check2) {
+    const previous = scope;
+    scope = /* @__PURE__ */ new WeakMap();
+    try {
+      check2();
+    } finally {
+      scope = previous;
+    }
+  }
   function ref(id, xs, label) {
     str(id, label);
-    requireThat(xs.some((x) => x.id === id), `${label}: \u672A\u5B9A\u7FA9\u306E\u53C2\u7167 ${id}`);
+    let keys = scope?.get(xs);
+    if (scope && !keys) {
+      keys = new Set(xs.map((x) => x.id));
+      scope.set(xs, keys);
+    }
+    if (!(keys ? keys.has(id) : xs.some((x) => x.id === id))) throw new Error(label + ": \u672A\u5B9A\u7FA9\u306E\u53C2\u7167 " + id);
   }
   function bool(x, label) {
     requireThat(typeof x === "boolean", `${label}: \u771F\u507D\u5024\u304C\u5FC5\u8981\u3067\u3059`);
@@ -497,6 +544,9 @@
     ];
   }
   function validateContent(input) {
+    withLookup(() => checkContent(input));
+  }
+  function checkContent(input) {
     record2(input, "content");
     const c2 = input;
     requireThat(c2.namespace === "redesign-v1" && c2.tickMs === 100, "\u540D\u524D\u7A7A\u9593\u307E\u305F\u306F\u56FA\u5B9A\u6642\u8A08\u304C\u4E0D\u6B63\u3067\u3059");
@@ -516,6 +566,7 @@
     unique(resources, "resources");
     const resourceIds = new Set(resources);
     const actions = new Map(c2.actions.map((action2) => [action2.id, action2]));
+    const places2 = new Map(c2.places.map((place) => [place.id, place]));
     requireThat(c2.actors.filter((a) => a.kind === "player" && a.id === "player").length === 1, "player\u304C\u4E00\u4EBA\u5FC5\u8981\u3067\u3059");
     for (const p of c2.places) {
       str(p.name, "place.name");
@@ -627,7 +678,9 @@
       int(a.durationTicks, "durationTicks", 1);
       strings(a.resources, "action.resources");
       a.resources.forEach((r) => requireThat(resourceIds.has(r), `\u672A\u5B9A\u7FA9\u306E\u8CC7\u6E90 ${r}`));
-      [a.startGuard, a.maintainGuard, a.finishGuard].forEach((g) => guard(g, c2));
+      guard(a.startGuard, c2);
+      if (a.maintainGuard !== a.startGuard) guard(a.maintainGuard, c2);
+      if (a.finishGuard !== a.startGuard && a.finishGuard !== a.maintainGuard) guard(a.finishGuard, c2);
       for (const effects of [a.onSuccess, a.onAbort]) {
         array(effects, "effects");
         effects.forEach((e) => effect(e, c2));
@@ -644,13 +697,18 @@
         a.recovery.onSuccess.forEach((e) => effect(e, c2));
         a.recovery.retainResources.forEach((r) => requireThat(actionResources(a).includes(r), "\u672A\u78BA\u4FDD\u306E\u8CC7\u6E90\u3092\u5FA9\u65E7\u6642\u306B\u4FDD\u6301\u3067\u304D\u307E\u305B\u3093"));
       }
+      requireThat(isLiftLeg(a.movement) === a.resources.includes(passengerLift.resource), "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u533A\u9593\u3068\u4E88\u7D04\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
+      if (isLiftLeg(a.movement)) {
+        requireThat(a.actorIds.length <= passengerLift.capacity, "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u5B9A\u54E1\u3092\u8D85\u3048\u3066\u3044\u307E\u3059");
+        requireThat(a.durationTicks === rideTicks && !a.recovery, "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u4E57\u964D\u6642\u9593\u304C\u4E0D\u6B63\u3067\u3059");
+      }
       if (a.movement !== null) {
         record2(a.movement, "movement");
         ref(a.movement.actorId, c2.actors, "movement.actor");
         requireThat(a.actorIds.includes(a.movement.actorId), "\u79FB\u52D5\u8005\u304C\u5B9F\u884C\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
         ref(a.movement.from, c2.places, "movement.from");
         ref(a.movement.to, c2.places, "movement.to");
-        requireThat(c2.places.find((p) => p.id === a.movement.from).links.includes(a.movement.to), "\u79FB\u52D5\u7D4C\u8DEF\u304C\u63A5\u7D9A\u3055\u308C\u3066\u3044\u307E\u305B\u3093");
+        requireThat(places2.get(a.movement.from).links.includes(a.movement.to), "\u79FB\u52D5\u7D4C\u8DEF\u304C\u63A5\u7D9A\u3055\u308C\u3066\u3044\u307E\u305B\u3093");
         requireThat(a.actorIds.every((id) => a.onSuccess.some((e) => e.op === "move" && e.actorId === id && e.to === a.movement.to)), "\u540C\u884C\u8005\u5168\u54E1\u306E\u79FB\u52D5\u7D42\u4E86\u52B9\u679C\u304C\u5FC5\u8981\u3067\u3059");
       }
     }
@@ -689,6 +747,9 @@
     }
   }
   function validateState(input, c2) {
+    withLookup(() => checkState(input, c2));
+  }
+  function checkState(input, c2) {
     record2(input, "state");
     const s = input;
     sameKeys(input, ["tick", "randomState", "nextEventId", "nextActionId", "nextCommandId", "actors", "objects", "facts", "services", "actions", "reservations", "deliveries", "events", "completions", "knownCompletions", "commandLog", "pending", "loans"], "state");
@@ -738,6 +799,7 @@
       Object.values(e.payload).forEach((v) => val(v, "payload"));
       array(e.causalEventIds, "event.causes");
       e.causalEventIds.forEach((id) => requireThat(earlierEvents.has(id), "\u56E0\u679C\u5143\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093"));
+      if (e.payload.liftStop !== void 0) requireThat(e.type === "engine.action.aborted" && (e.payload.liftStop === passengerLift.lower || e.payload.liftStop === passengerLift.upper), "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u505C\u6B62\u968E\u304C\u4E0D\u6B63\u3067\u3059");
       earlierEvents.set(e.id, e);
       if (e.type === "engine.information.received" && typeof e.payload.sourceEventId === "number") {
         for (const id of e.actorIds) {
@@ -820,6 +882,7 @@
     }
     const locked = {};
     const instanceIds = /* @__PURE__ */ new Set();
+    let liftDefs;
     for (const a of s.actions) {
       record2(a, "action");
       int(a.id, "instance.id", 1);
@@ -827,16 +890,21 @@
       instanceIds.add(a.id);
       ref(a.definitionId, c2.actions, "action.definition");
       const d = c2.actions.find((x) => x.id === a.definitionId);
+      if (a.pickupTicks !== void 0) {
+        liftDefs ??= new Map(c2.actions.map((x) => [x.id, x]));
+        requireThat(isLiftLeg(d.movement) && a.pickupTicks === pickupTime(d.movement.from, s.events, liftDefs, a.startEventId), "\u5171\u7528\u30A8\u30EC\u30D9\u30FC\u30BF\u30FC\u306E\u547C\u51FA\u6642\u9593\u304C\u4E0D\u6B63\u3067\u3059");
+      }
+      if (d.movement) requireThat(d.actorIds.every((id) => s.actors[id].locationId === d.movement.from), "\u79FB\u52D5\u8005\u304C\u51FA\u767A\u5730\u70B9\u306B\u3044\u307E\u305B\u3093");
       requireThat(a.phase === "running" || a.phase === "recovering" && d.recovery, "\u884C\u70BA\u306E\u6BB5\u968E\u304C\u4E0D\u6B63\u3067\u3059");
       int(a.startedAt, "startedAt");
       requireThat(a.startedAt <= s.tick, "\u672A\u6765\u306E\u884C\u70BA");
       int(a.elapsedTicks, "elapsedTicks");
-      requireThat(a.elapsedTicks < (a.phase === "running" ? d.durationTicks : d.recovery.durationTicks), "\u7D42\u4E86\u6E08\u307F\u884C\u70BA\u304C\u6B8B\u3063\u3066\u3044\u307E\u3059");
+      requireThat(a.elapsedTicks < (a.phase === "running" ? d.durationTicks + (a.pickupTicks ?? 0) : d.recovery.durationTicks), "\u7D42\u4E86\u6E08\u307F\u884C\u70BA\u304C\u6B8B\u3063\u3066\u3044\u307E\u3059");
       strings(a.resources, "action.resources");
       unique(a.resources, "action.resources");
       requireThat([...a.resources].sort().join("|") === (a.phase === "running" ? actionResources(d) : recoveryResources(d)).join("|"), "\u4E88\u7D04\u304C\u884C\u70BA\u5B9A\u7FA9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
       const begin = earlierEvents.get(a.startEventId);
-      requireThat(begin?.tick === a.startedAt && begin.type === "engine.action.started" && begin.payload.instanceId === a.id && begin.payload.actionId === a.definitionId, "\u884C\u70BA\u958B\u59CB\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
+      requireThat(begin?.tick === a.startedAt && begin.type === "engine.action.started" && begin.payload.instanceId === a.id && begin.payload.actionId === a.definitionId && begin.payload.pickupTicks === a.pickupTicks, "\u884C\u70BA\u958B\u59CB\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
       strings(a.appliedEffectIds, "appliedEffectIds");
       requireThat(a.abortReason === null || typeof a.abortReason === "string", "\u4E2D\u65AD\u7406\u7531\u304C\u4E0D\u6B63\u3067\u3059");
       if (a.phase === "running") requireThat(a.abortReason === null && a.appliedEffectIds.length === 0 && a.elapsedTicks === s.tick - a.startedAt, "\u5B9F\u884C\u4E2D\u884C\u70BA\u306E\u9032\u884C\u304C\u4E0D\u6B63\u3067\u3059");
@@ -977,20 +1045,42 @@
 
   // src/core/engine.ts
   var clone = (x) => structuredClone(x);
-  function freeze(value) {
+  function freeze(value, seen = /* @__PURE__ */ new WeakSet()) {
     if (value !== null && typeof value === "object") {
-      Object.values(value).forEach(freeze);
+      if (seen.has(value)) return value;
+      seen.add(value);
+      for (const child of Object.values(value)) if (child !== null && typeof child === "object") freeze(child, seen);
       Object.freeze(value);
     }
     return value;
   }
-  function checkpoint(s) {
+  function checkpoint(s, borrowHistory = false) {
     const actors2 = {};
     for (const [id, a] of Object.entries(s.actors)) {
       actors2[id] = { ...a, beliefs: { ...a.beliefs }, offered: { ...a.offered }, accepted: { ...a.accepted }, retryAt: { ...a.retryAt } };
     }
-    const { events, commandLog, actors: _actors, completions, ...live } = s;
-    return { ...clone(live), actors: actors2, completions: { ...completions }, events: events.slice(), commandLog: commandLog.slice() };
+    const objects = {}, loans = {};
+    for (const id in s.objects) {
+      const o = s.objects[id];
+      objects[id] = { ...o, custody: { ...o.custody } };
+    }
+    for (const id in s.loans) loans[id] = { ...s.loans[id] };
+    return {
+      ...s,
+      actors: actors2,
+      objects,
+      loans,
+      facts: { ...s.facts },
+      services: { ...s.services },
+      reservations: { ...s.reservations },
+      completions: { ...s.completions },
+      knownCompletions: { ...s.knownCompletions },
+      actions: s.actions.map((a) => ({ ...a, resources: a.resources.slice(), appliedEffectIds: a.appliedEffectIds.slice() })),
+      deliveries: s.deliveries.map((d) => ({ ...d })),
+      pending: s.pending.map((p) => ({ ...p, command: { ...p.command } })),
+      events: borrowHistory ? s.events : s.events.slice(),
+      commandLog: borrowHistory ? s.commandLog : s.commandLog.slice()
+    };
   }
   function byLocation(rules) {
     const common = [];
@@ -1014,6 +1104,7 @@
     }
     return (location) => local.get(location) ?? common;
   }
+  var prepared = /* @__PURE__ */ new WeakSet();
   var Simulation = class {
     content;
     state;
@@ -1022,8 +1113,11 @@
     orderedActors;
     orderedRules;
     constructor(input, seed = 1) {
-      validateContent(input);
-      this.content = freeze(clone(input));
+      if (prepared.has(input)) this.content = input;
+      else {
+        validateContent(input);
+        this.content = freeze(clone(input));
+      }
       this.definitions = new Map(this.content.actions.map((a) => [a.id, a]));
       this.orderedActors = [...this.content.actors].sort((a, b) => a.id.localeCompare(b.id, "en"));
       this.orderedRules = new Map(this.content.actors.map((a) => [a.id, byLocation(a.rules)]));
@@ -1070,6 +1164,9 @@
     // Never mutate this snapshot from a renderer. History and beliefs are append-only.
     frameState() {
       return checkpoint(this.state);
+    }
+    reset() {
+      this.state = clone(this.initial);
     }
     snapshot() {
       return clone(this.state);
@@ -1327,7 +1424,7 @@
       }
     }
     apply(effects, a) {
-      const candidate = checkpoint(this.state);
+      const candidate = checkpoint(this.state, true);
       this.physical(candidate, effects);
       this.state.actors = candidate.actors;
       this.state.objects = candidate.objects;
@@ -1368,7 +1465,9 @@
       const def = this.definition(a.definitionId);
       a.abortReason = reason;
       this.apply(def.onAbort, a);
-      this.event("engine.action.aborted", def.actorIds, this.state.actors[def.actorIds[0]].locationId, { instanceId: a.id, reason }, [a.startEventId]);
+      const stop = {};
+      if (isLiftLeg(def.movement)) stop.liftStop = a.elapsedTicks < (a.pickupTicks ?? 0) ? def.movement.to : def.movement.from;
+      this.event("engine.action.aborted", def.actorIds, this.state.actors[def.actorIds[0]].locationId, { instanceId: a.id, reason, ...stop }, [a.startEventId]);
       if (def.recovery) {
         this.release(a, recoveryResources(def));
         a.phase = "recovering";
@@ -1387,7 +1486,7 @@
           continue;
         }
         a.elapsedTicks++;
-        if (a.elapsedTicks < (a.phase === "running" ? def.durationTicks : def.recovery.durationTicks)) continue;
+        if (a.elapsedTicks < (a.phase === "running" ? def.durationTicks + (a.pickupTicks ?? 0) : def.recovery.durationTicks)) continue;
         if (a.phase === "running" && !check(def.finishGuard, this.state)) this.abort(a, "\u7D42\u4E86\u6761\u4EF6\u304C\u6210\u7ACB\u3057\u3066\u3044\u306A\u3044");
         else due.push(a);
       }
@@ -1401,7 +1500,7 @@
           try {
             let projected = finishing ? void 0 : shared;
             if (!projected) {
-              projected = checkpoint(this.state);
+              projected = checkpoint(this.state, true);
               for (const other of remaining) if (other.id !== a.id) {
                 const d = this.definition(other.definitionId);
                 this.physical(projected, other.phase === "running" ? d.onSuccess : d.recovery.onSuccess);
@@ -1456,8 +1555,9 @@
         return;
       }
       const id = this.state.nextActionId++;
-      const e = this.event("engine.action.started", d.actorIds, actor2.locationId, { instanceId: id, actionId: d.id, ruleId: p.ruleId ?? "command" });
-      const a = { id, definitionId: d.id, startedAt: this.state.tick, elapsedTicks: 0, phase: "running", resources, abortReason: null, startEventId: e.id, appliedEffectIds: [] };
+      const ride = isLiftLeg(d.movement) ? { pickupTicks: pickupTime(d.movement.from, this.state.events, this.definitions) } : {};
+      const e = this.event("engine.action.started", d.actorIds, actor2.locationId, { instanceId: id, actionId: d.id, ruleId: p.ruleId ?? "command", ...ride });
+      const a = { ...ride, id, definitionId: d.id, startedAt: this.state.tick, elapsedTicks: 0, phase: "running", resources, abortReason: null, startEventId: e.id, appliedEffectIds: [] };
       for (const r of resources) this.state.reservations[r] = id;
       this.state.actions.push(a);
     }
@@ -1475,7 +1575,7 @@
       }
     }
     update() {
-      const before = checkpoint(this.state);
+      const before = checkpoint(this.state, true), historyLength = before.events.length;
       try {
         this.state.tick++;
         const firstEventIndex = this.state.events.length;
@@ -1506,6 +1606,7 @@
         this.completeGoals(firstEventIndex);
         this.refreshDerived();
       } catch (error) {
+        before.events.length = historyLength;
         this.state = before;
         throw error;
       }
@@ -1526,8 +1627,12 @@
       this.remainderMs += milliseconds;
       const steps = Math.floor((this.remainderMs + 1e-8) / 100);
       this.remainderMs = Math.max(0, this.remainderMs - steps * 100);
-      for (let i = 0; i < steps; i++) tick();
-      return steps;
+      let advanced = 0;
+      while (advanced < steps && !this.paused) {
+        tick();
+        advanced++;
+      }
+      return advanced;
     }
   };
 
@@ -1656,6 +1761,10 @@
       this.import(simulation, data);
     }
     autosave(simulation) {
+      if (this.store.rotate) {
+        this.store.rotate(this.prefix, this.export(simulation));
+        return;
+      }
       const previous = this.store.getItem(`${this.prefix}auto`);
       if (previous !== null) this.store.setItem(`${this.prefix}previous`, previous);
       this.store.setItem(`${this.prefix}auto`, this.export(simulation));

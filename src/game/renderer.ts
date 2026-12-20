@@ -1,3 +1,4 @@
+import {isLiftLeg,ridePosition} from '../core/passenger-lift.ts';
 import {chase} from './scenes.ts';
 import {drawTheatre} from './theatre-art.ts';
 import {drawSchool} from './school-art.ts';
@@ -156,7 +157,7 @@ export class BlockRenderer {
   let x=p.x,y=p.y;
   if(movement){
    const def=this.definitions.get(movement.definitionId)!,{from,to}=def.movement!;
-   const f=(movement.elapsedTicks+subtick)/def.durationTicks;
+   const f=isLiftLeg(def.movement)?ridePosition(movement,subtick).passenger:(movement.elapsedTicks+subtick)/def.durationTicks;
    const offset=(def.actorIds.indexOf(id)-(def.actorIds.length-1)/2)*20;
    const lift=from.startsWith('lift')&&to.startsWith('lift');
    const pos=along(passage(from,to),f,lift?0:offset);
@@ -194,7 +195,7 @@ export class BlockRenderer {
   const def=this.definitions.get(running?.definitionId??(queued?.kind==='start'?queued.actionId:''));
   if(def?.movement){
    const segment=passage(origin,def.movement.to);
-   const next=running?along(segment,(running.elapsedTicks+subtick)/def.durationTicks).next:0;
+   const next=running?along(segment,isLiftLeg(def.movement)?ridePosition(running,subtick).passenger:(running.elapsedTicks+subtick)/def.durationTicks).next:0;
    for(const p of segment.points.slice(next))trace.push([p.x,p.y]);
    origin=segment.to;
   }else if(path.length)trace.push([here.x,here.y]);
@@ -366,7 +367,10 @@ export class BlockRenderer {
   if(s.actions.some(a=>a.definitionId==='alf.ring'))prop('bell','inn',22,-25,.5);
   if(s.facts['rose.sounding'])for(const id of ['basil','martha']){const p=blockPlaceById.get(id)!;c.fillStyle='#a77953';for(let i=0;i<3;i++)c.fillRect(p.x-51+i*6,p.y-62-i*4,3,7);}
   if(!s.facts['noah.clockMounted'])prop('clock-hook','martha',-35,-70,.5);
-  for(const run of s.actions){const d=this.definitions.get(run.definitionId)!;if(d.movement&&[d.movement.from,d.movement.to].includes('liftGround')&&[d.movement.from,d.movement.to].includes('liftUpper')){const pos=this.position(d.movement.actorId,s,subtick);const groupOffset=(d.actorIds.indexOf(d.movement.actorId)-(d.actorIds.length-1)/2)*20;this.asset('props.elevator-car',pos.x-groupOffset-32,pos.y-53,1);}}
+  for(const run of s.actions){const d=this.definitions.get(run.definitionId)!;if(d.movement&&isLiftLeg(d.movement)){
+   const pos=along(passage(d.movement.from,d.movement.to),ridePosition(run,subtick).car,0);
+   this.asset('props.elevator-car',pos.x-32,pos.y-53,1);
+  }}
   for(const actor of content.actors){
    const pos=this.position(actor.id,s,subtick),im=this.images.get(`residents.${actor.id===D?'dog':actor.id}`)!;
    if(actor.id==='C060'&&!pos.moving&&!s.facts['club.reply']&&s.actors.C060!.locationId==='clubStage'){

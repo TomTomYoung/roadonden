@@ -64,7 +64,7 @@ try {
  await next('tell.permission','market');
  await page.click('#save-menu');await choose('保存');await page.click('#close-modal');
  await page.reload({timeout:90000});await choose('保存した街から再開');await choose('再開');
- await page.click('#help');await choose('ノラのおつかいを案内');
+ assert.ok(await page.locator('#guide').isVisible(),'the guide should resume with the save');
  await interact('tell.permission','market');
  await interact('take.package','market');
  await next('deliver.package','market');

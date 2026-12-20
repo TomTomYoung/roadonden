@@ -83,11 +83,16 @@ export function installNightwatch(t:Tools){
  propose('lift.playerTrip','上階の待合まで付き添ってもらう',[HARRIET],{who:HARRIET},'主人公自身が希望する利用者として上階の待合へ行き、案内係と地上へ戻る。',all(at(HARRIET,'liftGround'),fact('lift.signposted'),fact('lift.requested',false),fact('lift.roundDone',false)));
  journey(t,{id:'lift.playerTrip',actors:[P,HARRIET],leader:HARRIET,points:liftPoints,choice:{op:'always'},guard:all(agreement('lift.playerTrip',[P,HARRIET]),fact('lift.requested',false),fact('lift.roundDone',false)),label:'ハリエットと往復する',player:true,finish:[set('lift.roundDone'),seen(HARRIET,'lift.roundDone','liftGround')]});
  auto(HARRIET,'harriet.finish','往復の記録を残し、通常の案内へ戻る','liftGround',ca(b('lift.roundDone'),cn(b('lift.guided'))),all(fact('lift.roundDone'),fact('lift.guided',false)),[set('lift.guided'),emit('life.C044',[HARRIET],'liftGround')],18,100);
- // Waiting leaves time to speak at either landing before the next empty trip.
+ // A visitor who just missed Harriet needs an empty pickup (14 ticks),
+ // a full trip (24) and time to step out. Do not leave as they arrive.
  prop('lift.emptyReady','ハリエットが乗場で待ち、次の空の往復へ向かう。');
  for(const [from,to]of [['liftGround','liftUpper'],['liftUpper','liftGround']]){
-  auto(HARRIET,`harriet.wait.${from}`,'乗場で利用者を待つ',from!,ca(cn(accepted('lift.signs')),cn(b('lift.oldSign')),cn(b('lift.emptyReady'))),all(not(agreement('lift.signs',[P,HARRIET])),fact('lift.emptyReady',false)),[set('lift.emptyReady'),seen(HARRIET,'lift.emptyReady',from!)],40,4);
-  const id=`harriet.empty.${from}`;action(id,'利用者を待ちながら乗場を往復する',[HARRIET],all(at(HARRIET,from!),not(agreement('lift.signs',[P,HARRIET])),fact('lift.emptyReady')),[{op:'move',actorId:HARRIET,to:to!},set('lift.emptyReady',false),seen(HARRIET,'lift.emptyReady',to!)],24,{movement:{actorId:HARRIET,from:from!,to:to!},resources:[`presence:${HARRIET}`,'lift:O']});rule(HARRIET,id,ca(here(from!),cn(accepted('lift.signs')),cn(b('lift.oldSign')),b('lift.emptyReady')),3);
+  auto(HARRIET,`harriet.wait.${from}`,'乗場で利用者を待つ',from!,ca(cn(accepted('lift.signs')),cn(b('lift.oldSign')),cn(b('lift.emptyReady'))),all(not(agreement('lift.signs',[P,HARRIET])),fact('lift.emptyReady',false)),[set('lift.emptyReady'),seen(HARRIET,'lift.emptyReady',from!)],60,4);
+  const id=`harriet.empty.${from}`;const trip=action(id,'利用者を待ちながら乗場を往復する',[HARRIET],all(at(HARRIET,from!),not(agreement('lift.signs',[P,HARRIET])),fact('lift.emptyReady')),[{op:'move',actorId:HARRIET,to:to!},set('lift.emptyReady',false),seen(HARRIET,'lift.emptyReady',to!)],24,{movement:{actorId:HARRIET,from:from!,to:to!},resources:[`presence:${HARRIET}`,'lift:O']});
+  // Only gate departure. Someone arriving after the doors close must not
+  // abort a trip that has already started.
+  trip.startGuard=all(trip.startGuard,not(at(P,from!)));
+  rule(HARRIET,id,ca(here(from!),cn(accepted('lift.signs')),cn(b('lift.oldSign')),b('lift.emptyReady')),3);
  }
  // The posted patrol copy comes from a second actual survey of A/B's halls.
  const survey=['liftGround',...route('liftGround','inn'),...patrolPoints.slice(1)];
