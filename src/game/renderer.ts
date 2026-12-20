@@ -1,3 +1,5 @@
+import {chase} from './scenes.ts';
+import {drawTheatre} from './theatre-art.ts';
 import {drawSchool} from './school-art.ts';
 import {along,passage} from '../content/walkways.ts';
 import { assets } from './assets.ts';
@@ -14,7 +16,10 @@ const marketOffsets:Record<string,[number,number,number]>={
 
 function objectArt(id:string,s:WorldState){
  if(id==='beddingA'||id==='beddingB'){const key=id.slice(-1);return s.facts[`elsie.${key}.folded`]?'bedding-folded':s.facts[`elsie.${key}.dry`]?'bedding-dry':'bedding-wet';}
- const special:Record<string,string>={clubScript:'letter',clubGlass:'tea',rollBook:'watch-book',privacyCloth:'privacy-cloth',coverCloth:'yellow-cover',lineStub:'ticket-seven',priceCard:'price-card',
+ const special:Record<string,string>={
+   promptCloth:'privacy-cloth',crescentTool:'toolbag',wagePacket:'letter',walkNote:'letter',travelPrint:'sign-new',
+   familyPicture:'address-card',winterCoat:'coat',newPortrait:'address-card',travelBox:'package',brassCart:'cargo',
+   extraTicket:'ticket-seven',shiftBook:'watch-book',cutting:'flower',oldTree:'tree',clubScript:'letter',clubGlass:'tea',rollBook:'watch-book',privacyCloth:'privacy-cloth',coverCloth:'yellow-cover',lineStub:'ticket-seven',priceCard:'price-card',
    grainSack:'flour-sack',grainReceipt:'address-card',flourOne:'flour-sack',flourTwo:'flour-sack',piePoster:'quiet-notice',
    applePie:'apple-pie',plumPie:'plum-pie',greenKeg:'green-keg',redKeg:'red-keg',fatherLoaf:'bread-tray',ninaSlice:'bread-slice',vibrationPads:'vibration-pads',ovenGauge:'oven-gauge',firstFlour:'flour-sack',breadSample:'bread-slice',breadStock:'bread-tray',ovenDial:'oven-dial',breadNotice:'quiet-notice',referenceClock:'clock',clockA:'clock',clockB:'clock',clockC:'clock',postalClock:'clock',repairOrder:'letter',calibrationReport:'address-card',watchBell:'bell',watchLantern:'watch-lantern',watchBook:'watch-book',calebMap:'route-map',patrolCopy:'route-map',rosePiano:'piano',noahClock:'clock',quietNotice:'quiet-notice',plateA:'plate-a',plateH:'plate-h',addressElias:'address-card',addressIris:'address-card',postalBag:'mailbag',postalBundle:'mail-bundle',abelTools:'toolbag',hughBrush:'toolbag',hesterPillow:'pillow',hesterCoat:'coat',stageCushion:'cushion',nellLetter:'letter',samTools:'toolbag',samLadder:'ladder',cradle:'cradle',irisClothes:'coat',eliasCoat:'coat'};
  const lower=id.toLowerCase();return special[id]??(lower.includes('puppet')?'puppet':lower.includes('loan')?'loanShoes':lower.includes('pot')?'pot':lower.includes('package')?'package':lower.includes('shoes')?'shoes':lower.includes('key')?'key':undefined);
@@ -22,7 +27,7 @@ function objectArt(id:string,s:WorldState){
 
 export class BlockRenderer {
  private ctx:CanvasRenderingContext2D;
- private images=new Map<string,HTMLImageElement>();
+ readonly images=new Map<string,HTMLImageElement>();
  private background=document.createElement('canvas');
  private definitions=new Map(content.actions.map(a=>[a.id,a]));
  private zoom=1;
@@ -169,7 +174,8 @@ export class BlockRenderer {
     if(id==='C035')x=p.x+20;
     if(id===P)x=p.x-58;
    }
-   if((id===D||id===B)&&p.id==='yard'&&s.facts['ben.chasing']){const t=(s.tick+subtick)/12+(id===D?0:1.3);x=p.x+Math.cos(t)*36;y=p.y+Math.sin(t)*12;}}
+   if((id===D||id===B)&&p.id==='yard'&&s.facts['ben.chasing']){const pose=chase(s.tick+subtick,s.actions.find(a=>a.definitionId==='dog.watch')?.elapsedTicks);
+    const [dx,dy]=id===D?pose.dog:pose.kid;x=p.x+dx*86;y=p.y+dy*18;}}
   return{x,y,moving:!!movement};
  }
  draw(s:WorldState,path:string[],subtick:number){
@@ -223,6 +229,13 @@ export class BlockRenderer {
   if(s.facts['hester.coatReady']&&!s.facts['hester.pillowHere'])prop('cushion','hester',-27,-48,.5);
   if(s.facts['celia.curtain'])prop('curtain-closed','celia',-39,-70,.65);
   const time=s.tick+subtick;
+  if(s.facts['beam.way0']||s.facts['beam.way1']){
+    const spot=blockPlaceById.get('stage')!;
+    c.fillStyle='#ffecae88';c.beginPath();c.ellipse(spot.x+(s.facts['beam.way0']?24:0),spot.y,29,8,0,0,Math.PI*2);c.fill();
+  }
+  if(s.facts['view.plan'])prop('chair','audience',s.facts['view.way0']?-39:37,5,.58);
+  if(s.facts['root.send']||!s.facts['root.done'])prop('flower','bRoof',36,1,.7);
+  if(s.facts['printout.done'])prop('letter','shuttle',42,-37,.8);
   // Follow only the actual location of each object, even during a saved crossing.
   const isAt=(key:string,where:string)=>s.objects[key]!.custody.kind==='place'&&s.objects[key]!.custody.id===where;
   const progress=(id:string)=>{
@@ -260,6 +273,7 @@ export class BlockRenderer {
   c.restore();
   if(s.facts['hem.wings'])prop('cue-lamp','wings',-29,-59,.53);
   if(s.facts['hem.start'])for(const dx of [-51,27])prop('cue-lamp','stage',dx,-60,.43);
+  drawTheatre(c,s,progress);
   const bay=blockPlaceById.get('cartBay')!;
   c.strokeStyle='#fff9de';c.lineWidth=4;c.strokeRect(bay.x-68,bay.y-56,136,76);
   for(const dx of [-54,47])for(const dy of [-49,5]){c.fillStyle='#6c796d';c.fillRect(bay.x+dx,bay.y+dy,10,11);}
@@ -378,6 +392,12 @@ export class BlockRenderer {
     const jump=Math.max(0,Math.sin(time*.4));pos.y-=jump*13;pos.x+=Math.sin(time*.2)*11;frame=jump>0?5:0;
    }
    if(['C049','C050','C052'].includes(actor.id)&&s.actors[actor.id]!.locationId==='workRest'&&!pos.moving)frame=4;
+   if(actor.id==='C072'&&s.actors.C072!.locationId==='audience'&&!pos.moving)frame=4;
+   if(working&&/^(trial|show)\./.test(working.definitionId)){
+    if(actor.id==='C069'&&working.definitionId.endsWith('.line')&&working.elapsedTicks>=28)frame=4;
+    if(actor.id==='C070')frame=working.elapsedTicks>38?4:0;
+    if(actor.id==='C071')frame=5;
+   }
    if(actor.id==='C072'&&s.facts['hem.free']&&!s.facts['hem.rise'])frame=5;
    if(actor.id==='C036'&&s.facts['nina.eat']&&!pos.moving)frame=4;
    if(actor.id==='C021'&&s.facts['bee.rest'])frame=4;
@@ -385,6 +405,17 @@ export class BlockRenderer {
    if(actor.id==='C013'&&s.facts['nell.sewing']&&!pos.moving)frame=3;
    if(!pos.moving&&held&&!working&&frame===0)frame=3;
    if(actor.id===D)frame=held?3:pos.moving||s.facts['ben.chasing']?Math.floor((s.tick+subtick)/3)%2:2;
+   if(!pos.moving){
+    const id=actor.id,activity=working?.definitionId;
+    if(id==='C074'&&(!s.completions[id]||activity==='beam.done')){frame=5;pos.x+=Math.sin(time*.14)*18;pos.y-=Math.abs(Math.sin(time*.25))*8}
+    if(id==='C080'&&!s.facts['sweep.plan']){frame=3;pos.x+=Math.sin(time*.1)*20}
+    if(id==='C006'&&!s.facts['ruth.returned']){frame=3;pos.y+=Math.sin(time*.6)*2}
+    if(id==='C001'&&!s.facts['meal.ready']&&!working&&s.actors[id]!.locationId==='home'){pos.x+=Math.sin(time*.05)*21;frame=1+Math.floor(time/3)%2}
+    if((id==='C077'&&s.facts['view.seated'])||(id==='C080'&&s.actors[id]!.locationId==='audience'))frame=4;
+    if(id==='C008'&&!s.completions[id]&&!working&&time%32<7)frame=5;
+    if(id==='C078'&&activity==='cue.done'){frame=5;pos.x+=Math.min(18,working!.elapsedTicks*.5)}
+    if(id===B&&s.facts['ben.chasing'])frame=chase(time).rest?3:1+Math.floor(time/2)%2;
+   }
    if(actor.id==='C020'){
     frame=s.facts['finn.sleeping']?4:s.facts['finn.held']?3:s.facts['finn.quiet']?2:Math.floor((s.tick+subtick)/8)%2;
     if(s.facts['finn.held']){const bee=this.position('C021',s,subtick);pos.x=bee.x+8;pos.y=bee.y-12;}else{const room=blockPlaceById.get('vera')!;pos.x=room.x+19;pos.y=room.y-10;}
@@ -393,7 +424,19 @@ export class BlockRenderer {
    if(actor.id===P){c.fillStyle='#ad5f3d';c.fillRect(pos.x-17,pos.y+3,34,4);c.fillStyle='#fff1c9';c.fillRect(pos.x-6,pos.y-52,12,4);c.fillRect(pos.x-3,pos.y-48,6,4);}
    if(!pos.moving&&((actor.id==='C017'&&s.facts['hester.lying'])||(actor.id==='C018'&&s.facts['alf.lying'])||(actor.id==='C024'&&s.facts['noah.lying']))){const bed=blockPlaceById.get(actor.id==='C017'?'hester':actor.id==='C018'?'alfRoom':'martha')!;c.save();c.translate(bed.x-22,bed.y-30);c.rotate(-Math.PI/2);c.drawImage(im,0,0,64,80,-16,-20,32,40);c.restore();}
    else c.drawImage(im,frame*64,0,64,h,pos.x-32*scale,pos.y-(h-7)*scale,64*scale,h*scale);
+   if(actor.id===D&&held){c.fillStyle='#af3032';c.fillRect(pos.x+11,pos.y-14,14,6);c.fillRect(pos.x+11,pos.y-17,6,4);}
    if(actor.id!==D){const priority=['coverCloth','fatherLoaf','ninaSlice','watchLantern','watchBook','calebMap','patrolCopy','noahClock','plateA','plateH','postalBundle','postalBag'];const carried=Object.entries(s.objects).sort(([a],[b])=>(priority.includes(a)?priority.indexOf(a):9)-(priority.includes(b)?priority.indexOf(b):9)).find(([id,o])=>objectArt(id,s)&&o.quantity>0&&o.custody.kind==='actor'&&o.custody.id===actor.id);if(carried&&!(actor.id==='C035'&&s.facts['queue.play'])){const kind=objectArt(carried[0],s);if(kind)this.asset(`props.${kind}`,pos.x-10,pos.y-24,.42);}}
+  }
+  const minute=(960+time/10)%1440;
+  const dark=minute<320?1:minute<445?(445-minute)/125:Math.min(1,Math.max(0,(minute-1010)/170));
+  c.fillStyle='rgba(33,30,78,'+(dark*.32)+')';c.fillRect(0,0,WORLD_WIDTH,WORLD_HEIGHT);
+  if(dark>.01)for(const b of townBuildings){
+   for(let j=0;j<3;j++){
+    const x=b.x+59+j*107,y=b.y+530;
+    const light=c.createRadialGradient(x,y,4,x,y,97);
+    light.addColorStop(0,'rgba(255,202,107,'+dark*.53+')');light.addColorStop(1,'#ffe7b400');
+    c.fillStyle=light;c.fillRect(x-97,y-97,194,194);
+   }
   }
   c.restore();
  }

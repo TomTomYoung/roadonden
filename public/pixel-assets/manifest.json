@@ -1,5 +1,5 @@
 {
-  "version": "town-pixel-0.12.0",
+  "version": "town-pixel-0.13.0",
   "notes": "Integer-grid original pixel art; source SVGs in public/assets are preserved. 100 resident sheets do not imply 100 implemented scenarios.",
   "assets": [
     {
