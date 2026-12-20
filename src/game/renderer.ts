@@ -1,3 +1,4 @@
+import type {Anchor} from './balloons.ts';
 import {isLiftLeg,ridePosition} from '../core/passenger-lift.ts';
 import {chase} from './scenes.ts';
 import {drawTheatre} from './theatre-art.ts';
@@ -28,6 +29,14 @@ function objectArt(id:string,s:WorldState){
 
 export class BlockRenderer {
  private ctx:CanvasRenderingContext2D;
+ private tracked='';
+ private head:Anchor|undefined;
+ thinking=false;
+ track(id:string){this.tracked=id;this.head=undefined}
+ anchor(){return this.head}
+ private remember(x:number,y:number,h:number){
+  this.head={x:x*this.zoom+this.offset.x,head:(y-h)*this.zoom+this.offset.y,foot:y*this.zoom+this.offset.y};
+ }
  readonly images=new Map<string,HTMLImageElement>();
  private background=document.createElement('canvas');
  private definitions=new Map(content.actions.map(a=>[a.id,a]));
@@ -414,6 +423,7 @@ export class BlockRenderer {
    const pos=this.position(actor.id,s,subtick),im=this.images.get(`residents.${actor.id===D?'dog':actor.id}`)!;
    if(actor.id==='C060'&&!pos.moving&&!s.facts['club.reply']&&s.actors.C060!.locationId==='clubStage'){
     const x=pos.x,y=pos.y;
+    if(actor.id===this.tracked)this.remember(x,y,59);
     c.fillStyle='#792f37';c.fillRect(x-17,y-59,36,53);
     for(let i=0;i<3;i++){c.fillStyle='#b6544c';c.fillRect(x-15+i*12,y-59,7,50);}
     c.fillStyle='#e5ba77';c.fillRect(x-17,y-12,36,3);
@@ -464,8 +474,9 @@ export class BlockRenderer {
     if(s.facts['finn.held']){const bee=this.position('C021',s,subtick);pos.x=bee.x+8;pos.y=bee.y-12;}else{const room=blockPlaceById.get('vera')!;pos.x=room.x+19;pos.y=room.y-10;}
    }
    const h=actor.id===D?48:80,scale=actor.id===D?.75:.5;
-   if(actor.id===P){c.fillStyle='#ad5f3d';c.fillRect(pos.x-17,pos.y+3,34,4);c.fillStyle='#fff1c9';c.fillRect(pos.x-6,pos.y-52,12,4);c.fillRect(pos.x-3,pos.y-48,6,4);}
-   if(!pos.moving&&((actor.id==='C017'&&s.facts['hester.lying'])||(actor.id==='C018'&&s.facts['alf.lying'])||(actor.id==='C024'&&s.facts['noah.lying']))){const bed=blockPlaceById.get(actor.id==='C017'?'hester':actor.id==='C018'?'alfRoom':'martha')!;c.save();c.translate(bed.x-22,bed.y-30);c.rotate(-Math.PI/2);c.drawImage(im,0,0,64,80,-16,-20,32,40);c.restore();}
+   if(this.tracked===actor.id)this.remember(pos.x,pos.y,(h-7)*scale);
+   if(actor.id===P){c.fillStyle='#ad5f3d';c.fillRect(pos.x-17,pos.y+3,34,4);if(!this.thinking){c.fillStyle='#fff1c9';c.fillRect(pos.x-6,pos.y-52,12,4);c.fillRect(pos.x-3,pos.y-48,6,4)}}
+   if(!pos.moving&&((actor.id==='C017'&&s.facts['hester.lying'])||(actor.id==='C018'&&s.facts['alf.lying'])||(actor.id==='C024'&&s.facts['noah.lying']))){const bed=blockPlaceById.get(actor.id==='C017'?'hester':actor.id==='C018'?'alfRoom':'martha')!;if(this.tracked===actor.id)this.remember(bed.x-39,bed.y-16,30);c.save();c.translate(bed.x-22,bed.y-30);c.rotate(-Math.PI/2);c.drawImage(im,0,0,64,80,-16,-20,32,40);c.restore();}
    else c.drawImage(im,frame*64,0,64,h,pos.x-32*scale,pos.y-(h-7)*scale,64*scale,h*scale);
    if(actor.id===D&&held){c.fillStyle='#af3032';c.fillRect(pos.x+11,pos.y-14,14,6);c.fillRect(pos.x+11,pos.y-17,6,4);}
    if(actor.id!==D){const priority=['coverCloth','fatherLoaf','ninaSlice','watchLantern','watchBook','calebMap','patrolCopy','noahClock','plateA','plateH','postalBundle','postalBag'];const carried=Object.entries(s.objects).sort(([a],[b])=>(priority.includes(a)?priority.indexOf(a):9)-(priority.includes(b)?priority.indexOf(b):9)).find(([id,o])=>objectArt(id,s)&&o.quantity>0&&o.custody.kind==='actor'&&o.custody.id===actor.id);if(carried&&!(actor.id==='C035'&&s.facts['queue.play'])){const kind=objectArt(carried[0],s);if(kind)this.asset(`props.${kind}`,pos.x-10,pos.y-24,.42);}}

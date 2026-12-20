@@ -253,6 +253,45 @@ main{padding-block:17px;gap:20px}
 .sound-panel .caption-switch{display:flex;align-items:center;margin:9px 0;cursor:pointer}
 .sound-panel .caption-switch input{width:18px;height:18px;margin:0;accent-color:#315d59}
 @media(max-width:440px){#sound-caption{top:168px;font-size:12px}}
+#balloon{
+ --paper:#fffaf0;--ink:#243a3b;--edge:#2a413f;
+ position:fixed;left:0;top:0;z-index:9;isolation:isolate;width:max-content;
+ padding:11px 19px 13px;border:2px solid var(--edge);border-radius:19px;
+ color:var(--ink);background:var(--paper);box-shadow:0 3px 0 #1e34382b,0 6px 16px #10202233;
+ text-align:left;line-height:1.55;font-weight:500;font-family:'Yu Gothic','Hiragino Kaku Gothic ProN',sans-serif;
+ font-size:18px;cursor:pointer;transition:none;touch-action:manipulation
+}
+#balloon:hover{background:var(--paper);outline:2px solid #ffdc9570}
+#balloon strong{font-size:13px;letter-spacing:.05em;color:#975035;display:block;padding-right:52px;margin-bottom:2px}
+#balloon .balloon-hint{position:absolute;right:17px;top:11px;font-size:12px;color:#536864;font-weight:500}
+#balloon .balloon-copy{display:block;line-break:strict;overflow-wrap:anywhere}
+#balloon[data-kind=thought]{--paper:#eff8f6;--edge:#2c5559;border-radius:34px;padding-inline:24px}
+#balloon[data-kind=thought] strong{color:#33615f}
+#balloon[data-kind=thought] small{right:24px}
+#balloon .balloon-tail{position:absolute;left:-2px;top:-2px;width:0;height:0;pointer-events:none}
+#balloon i{display:block;position:absolute}
+#balloon[data-kind=speech] i{left:-10px;top:-3px;width:20px;height:21px;transform-origin:50% 0;background:var(--edge);clip-path:polygon(0 0,100% 0,50% 100%)}
+#balloon[data-kind=speech] i::after{content:"";position:absolute;inset:0 2px 4px;background:var(--paper);clip-path:polygon(0 0,100% 0,50% 100%)}
+#balloon[data-kind=thought] i{transform:translate(-50%,-50%);width:14px;height:14px;background:var(--paper);border:2px solid var(--edge);border-radius:50%;box-shadow:0 1px 3px #19353844}
+#balloon[data-kind=thought] i:nth-child(2){width:10px;height:10px}
+#balloon[data-kind=thought] i:last-child{width:7px;height:7px;border-width:1.5px}
+#balloon.detached{box-shadow:0 3px 18px #142b3455}
+@media(max-width:680px){#balloon{font-size:16px;line-height:1.52;padding:9px 14px 11px}
+ #balloon[data-kind=thought]{padding-inline:18px;border-radius:25px}
+ #balloon strong{font-size:12px;margin-bottom:1px}
+ #balloon .balloon-hint{font-size:11px;top:10px}}
+#modal-body .scene.dialogue{background:transparent;gap:0;padding:6px 0}
+#modal-body .dialogue .portrait{flex:0 0 64px}
+#modal-body .scene.dialogue p{font-size:17px;line-height:1.65;color:#243a3b;background:#fffaf0;border:2px solid #2a413f;border-radius:18px;padding:10px 15px;flex:1}
+.dialogue .reply-tail{position:relative;flex:0 0 15px;z-index:1}
+.dialogue[data-kind=speech] .reply-tail:before,.dialogue[data-kind=speech] .reply-tail:after{content:'';position:absolute;width:19px;height:19px;right:-3px;top:-10px;background:#2a413f;clip-path:polygon(0 50%,100% 0,100% 100%)}
+.dialogue[data-kind=speech] .reply-tail:after{background:#fffaf0;width:15px;height:15px;top:-8px;right:-4px}
+.dialogue[data-kind=thought] .reply-tail{flex:0 0 33px;display:flex;gap:3px;align-items:center}
+.dialogue[data-kind=thought] .reply-tail i{border-radius:100%;border:1.6px solid #2c5559;background:#eff8f6;width:6px;height:6px}
+.dialogue[data-kind=thought] .reply-tail i:nth-child(2){width:8px;height:8px}
+.dialogue[data-kind=thought] .reply-tail i:last-child{width:11px;height:11px}
+#modal-body .scene.dialogue[data-kind=thought] p{background:#eff8f6;border-radius:30px;border-color:#2c5559}
+@media(max-width:550px){#modal-body .scene.dialogue p{font-size:16px;padding:8px 12px}}
 </style></head>
 <body>
 <div id="loading" role="status">ロードンデン　街を準備しています…</div>
@@ -272,6 +311,183 @@ main{padding-block:17px;gap:20px}
 <dialog id="modal" aria-labelledby="modal-title"><button id="close-modal" aria-label="閉じる">×</button><p class="eyebrow" id="modal-kicker">ロードンデン</p><h2 id="modal-title"></h2><div id="modal-body"></div></dialog>
 <script>"use strict";
 (() => {
+  // src/game/balloons.ts
+  var thought = (words) => ({ kind: "thought", actor: "player", words });
+  var spoken = (actor2, words) => ({ kind: "speech", actor: actor2, words });
+  function greetingLine(actor2, text2, completed, description = false) {
+    const observing = description || actor2 === "animal.dog.nora" || actor2 === "C020" || actor2 === "C060" && !completed || completed && ["C017", "C018", "C024"].includes(actor2);
+    return observing ? thought(text2) : spoken(actor2, text2.replace(/^「(.*)」$/, "$1"));
+  }
+  var answers = {
+    "cup.blackout": "C072",
+    "view.way0": "C077",
+    "view.way1": "C077",
+    "nell.call": "C013",
+    "bird.flip": "C051",
+    "bird.turn": "C053"
+  };
+  function linesFor(i) {
+    const { id, text: text2 } = i;
+    if (id.startsWith("offer.")) return [thought("\u63D0\u6848\u3057\u305F\u5185\u5BB9\uFF1A" + text2)];
+    if (id.startsWith("cup.copy.")) return [thought(text2)];
+    const who = answers[id] ?? i.who;
+    const match = /^(?:アルマ|エイモス|オーレン)?「([^「」]+)」([\s\S]*)$/.exec(text2);
+    if (!who || !match) return [thought(text2)];
+    const lines = [spoken(who, match[1])];
+    const after = match[2].trim().replace(/^。/, "");
+    if (after) lines.push(thought(after));
+    return lines;
+  }
+  function sceneLines(text2, actor2) {
+    const reply = /^(.*?)「([^「」]+)」(.*)$/.exec(text2);
+    if (!reply) return [thought(text2)];
+    const parts = [];
+    if (reply[1]?.trim()) parts.push(thought(reply[1].trim()));
+    parts.push(spoken(actor2, reply[2]));
+    if (reply[3]?.trim()) parts.push(thought(reply[3].trim()));
+    return parts;
+  }
+  var clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  function placement(a, w, h, bounds, thinking) {
+    const gap = thinking ? 40 : 20;
+    const { left, right, top, bottom } = bounds;
+    const above = a.head - gap - h;
+    const below = above < top && a.foot + gap + h <= bottom;
+    const y = clamp(below ? a.foot + gap : above, top, bottom - h);
+    const x = clamp(a.x - w * 0.41, left, right - w);
+    const point2 = clamp(a.x - x, 3, w - 3);
+    const root = clamp(point2 + (point2 > w / 2 ? -1 : 1) * (thinking ? 26 : 14), 27, w - 27);
+    return { x, y, root, point: point2, below };
+  }
+  var Balloons = class {
+    box = document.createElement("button");
+    name = document.createElement("strong");
+    label = document.createElement("span");
+    hint = document.createElement("small");
+    connector = document.createElement("span");
+    lines = [];
+    current;
+    ambientKey = "";
+    ambient = false;
+    pinned = false;
+    key = "";
+    identify;
+    constructor(identify) {
+      this.identify = identify;
+      this.box.type = "button";
+      this.box.id = "balloon";
+      this.box.hidden = true;
+      this.label.className = "balloon-copy";
+      this.label.setAttribute("aria-live", "polite");
+      this.hint.className = "balloon-hint";
+      this.connector.className = "balloon-tail";
+      this.connector.setAttribute("aria-hidden", "true");
+      this.box.append(this.name, this.label, this.hint, this.connector);
+      this.box.onclick = () => this.advance();
+      document.body.append(this.box);
+    }
+    get active() {
+      return !!this.current;
+    }
+    get thinking() {
+      return this.current?.kind === "thought";
+    }
+    get actor() {
+      return this.current?.actor;
+    }
+    show(lines, ambient = false) {
+      this.ambient = ambient;
+      this.lines = lines.slice();
+      this.advance();
+    }
+    scene(key, lines) {
+      if (key === this.ambientKey) return;
+      if (this.active && !this.ambient) return;
+      this.ambientKey = key;
+      this.show(lines, true);
+    }
+    reset() {
+      this.ambientKey = "";
+      this.dismiss();
+    }
+    dismiss() {
+      this.show([]);
+    }
+    advance() {
+      const line2 = this.current = this.lines.shift();
+      this.key = "";
+      this.box.hidden = true;
+      if (!line2) return;
+      this.box.dataset.kind = line2.kind;
+      this.box.dataset.actor = line2.actor;
+      this.name.textContent = this.thinking ? "\u3042\u306A\u305F" : this.identify(line2.actor);
+      this.label.textContent = line2.words;
+      this.hint.textContent = this.lines.length ? "\u6B21\u3078" : "\u9589\u3058\u308B";
+      this.box.setAttribute("aria-label", this.name.textContent + "\u3000" + line2.words + "\u3000" + this.hint.textContent);
+      this.connector.replaceChildren();
+      if (this.thinking) {
+        for (let i = 0; i < 3; i++) this.connector.append(document.createElement("i"));
+      } else this.connector.append(document.createElement("i"));
+      this.pinned = false;
+    }
+    hide() {
+      this.box.hidden = true;
+      this.key = "";
+    }
+    draw(canvas2, spot) {
+      if (!this.current) return;
+      const r = canvas2.getBoundingClientRect();
+      const sx = r.width / canvas2.width, sy = r.height / canvas2.height;
+      const fit = canvas2.id === "town" ? Math.min(sx, sy) : 0;
+      const a = spot && {
+        x: r.left + r.width / 2 + (spot.x - canvas2.width / 2) * (fit || sx),
+        head: r.top + r.height / 2 + (spot.head - canvas2.height / 2) * (fit || sy),
+        foot: r.top + r.height / 2 + (spot.foot - canvas2.height / 2) * (fit || sy)
+      };
+      const left = Math.max(8, r.left + 6), right = Math.min(innerWidth - 8, r.right - 6);
+      const top = Math.max(7, r.top), bottom = Math.min(innerHeight - 7, r.bottom);
+      const box2 = this.box;
+      box2.hidden = false;
+      const maxWidth = Math.min(412, Math.max(120, right - left));
+      if (box2.style.maxWidth !== maxWidth + "px") box2.style.maxWidth = maxWidth + "px";
+      const w = box2.offsetWidth, h = box2.offsetHeight;
+      const key = [a?.x, a?.head, a?.foot, top, bottom, left, right, w, h, innerHeight].join("/");
+      if (key === this.key) return;
+      this.key = key;
+      this.pinned = !a || a.x < left - 6 || a.x > right + 6 || a.head < top - 3 || a.head > bottom || bottom < top;
+      box2.classList.toggle("detached", this.pinned);
+      const at2 = (x, y2) => box2.style.transform = "translate3d(" + Math.round(x) + "px," + Math.round(y2) + "px,0)";
+      if (!a || this.pinned) {
+        this.connector.hidden = true;
+        at2((left + right - w) / 2, clamp(bottom - h - 10, 8, innerHeight - h - 18));
+        return;
+      }
+      const gap = this.thinking ? 40 : 20;
+      const above = a.head - gap - h;
+      const logicalTop = above < top && a.foot + h + gap > bottom ? 7 : top;
+      const p2 = placement(a, w, h, { left, right, top: logicalTop, bottom: Math.min(innerHeight - 7, Math.max(bottom, logicalTop + h)) }, this.thinking);
+      const y = above < logicalTop && a.foot + gap + h <= innerHeight - 7 ? a.foot + gap : p2.y;
+      const below = y >= a.foot;
+      const rootY = below ? 0 : h;
+      const delta = below ? -1 : 1;
+      this.connector.hidden = !below && y + h > a.head - 12;
+      at2(p2.x, y);
+      this.connector.style.transform = "translate(" + p2.root + "px," + rootY + "px) scaleY(" + delta + ")";
+      const dx = p2.point - p2.root;
+      if (this.thinking) {
+        const dots = this.connector.children;
+        for (const [j, f] of [0.15, 0.5, 0.83].entries()) {
+          const dot = dots[j];
+          dot.style.left = dx * f + "px";
+          dot.style.top = f * gap + "px";
+        }
+      } else {
+        const arrow = this.connector.firstElementChild;
+        arrow.style.transform = "skewX(" + Math.atan(dx / 18) + "rad)";
+      }
+    }
+  };
+
   // src/game/east.ts
   var platforms = {
     slope: { postSide: [115, 686], postDoor: [434, 681], "back.4": [943, 644], "avenue.4": [822, 716], "X.hall1": [1454, 664], bookshop: [1560, 683], letterDesk: [1282, 669], meeting: [1179, 703] },
@@ -6807,7 +7023,7 @@ main{padding-block:17px;gap:20px}
     return rows;
   }
   function performanceCue(action2, ticks) {
-    if (action2 === "cup.long") return ticks >= 60 ? "\u30AB\u30FC\u30F3\u3002\u6B21\u306E\u7D44\u306E\u9418\u304C\u3001\u5E97\u4E3B\u306E\u58F0\u306B\u91CD\u306A\u3063\u305F\u3002" : lastLine;
+    if (action2 === "cup.long") return ticks >= 60 ? "\u30AB\u30FC\u30F3\u3002\u6B21\u306E\u7D44\u306E\u9418\u304C\u3001\u5E97\u4E3B\u306E\u58F0\u306B\u91CD\u306A\u3063\u305F\u3002" : "\u300C" + lastLine + "\u300D";
     if (action2 === "cup.cut" || action2 === "cup.blackout") return "\u300C\u9589\u5E97\u3067\u3059\u300D\u3000\u5BA2\u306F\u5098\u3092\u958B\u3044\u305F\u3002";
     if (action2.startsWith("cup.light.")) return action2.endsWith("pause") ? "\u30C6\u30FC\u30D6\u30EB\u306E\u7AEF\u306B\u3001\u30AB\u30C3\u30D7\u4E8C\u3064\u5206\u306E\u660E\u304B\u308A\u3002" : "\u6A2A\u3092\u5411\u304F\u3068\u3001\u5507\u306B\u5149\u304C\u5F53\u305F\u308B\u3002";
     if (ticks < 15) return "\u300C\u9589\u5E97\u3067\u3059\u300D\u3000\u5E97\u4E3B\u306F\u672D\u3092\u88CF\u8FD4\u3057\u305F\u3002";
@@ -6888,6 +7104,12 @@ main{padding-block:17px;gap:20px}
     c;
     hits = [];
     sprites;
+    thinking = false;
+    aside = null;
+    anchor(id) {
+      const hit = this.hits.find((h) => h.person === id);
+      if (hit) return { x: hit.x, head: hit.y - hit.h * 0.43, foot: hit.y + hit.h * 0.5 };
+    }
     painted = "";
     async load() {
       await Promise.all([this.back.decode(), this.theatre.decode(), this.eastStreet.decode(), this.counters.decode()]);
@@ -6907,7 +7129,7 @@ main{padding-block:17px;gap:20px}
       c2.fill();
       c2.rotate(tilt);
       c2.drawImage(im, frame2 * 64, 0, 64, sh, -w / 2, -h * 0.96, w, h);
-      if (who === P) {
+      if (who === P && !this.thinking) {
         c2.fillStyle = "#ffe087";
         c2.beginPath();
         c2.moveTo(-14, -h - 22);
@@ -6934,10 +7156,11 @@ main{padding-block:17px;gap:20px}
     }
     draw(s, sub, cover = false) {
       const scene = sceneAt(s.actors[P].locationId), t = s.tick + sub;
-      const stamp = scene + s.actors[P].locationId + String(cover) + " " + Math.floor(t * 3) + " " + s.nextEventId;
+      const stamp = String(this.thinking) + scene + s.actors[P].locationId + String(cover) + " " + Math.floor(t * 3) + " " + s.nextEventId;
       if (stamp === this.painted) return;
       this.painted = stamp;
       this.hits = [];
+      this.aside = null;
       this.c.imageSmoothingEnabled = false;
       if (scene === "court") this.court(s, t, cover);
       else if (scene === "stage") this.stage(s, t);
@@ -7177,7 +7400,7 @@ main{padding-block:17px;gap:20px}
       }
       rect(c2, 0, 732, 1672, 208, "#172932");
       rect(c2, 0, 732, 1672, 4, "#dfaa76");
-      text(c2, eastLine(view, s), 836, 804, 32);
+      this.aside = { actor: "C095", text: eastLine(view, s) };
       const row = links[view];
       for (const [i, [to, label]] of row.entries()) this.tag((i + 0.5) * 1600 / row.length + 36, 878, to, label);
     }
@@ -7281,8 +7504,13 @@ main{padding-block:17px;gap:20px}
       }
       rect(c2, 593, 24, 486, 74, "#23152ad6");
       text(c2, isTea ? "\u30F4\u30A7\u30E9\u306E\u90E8\u5C4B" : rehearsing ? "\u7A3D\u53E4\u5834" : audience ? "\u5BA2\u5E2D" : loc === "lighting" ? "\u7167\u660E\u306E\u4F5C\u696D\u5834" : loc === "wings" ? "\u821E\u53F0\u8896" : loc === "dressing" ? "\u63A7\u5BA4" : "\u8857\u306E\u5C0F\u5287\u5834", 836, 76, 40);
+      if (!this.hits.some((h) => h.person === P)) {
+        const x = [94, 1578, 295, 1360].find((x2) => !this.hits.some((h) => h.person && Math.abs(x2 - h.x) < 114)) ?? 94;
+        draw(P, x, 720, audience ? 4 : 0, 143, x > 836);
+      }
       rect(c2, 0, 732, 1672, 208, "#18182c");
-      text(c2, line2, 836, 796, 30);
+      if (key || isTea || audience) this.aside = { actor: chair ? "C078" : "C069", text: line2 };
+      else text(c2, line2, 836, 796, 30);
       for (const [i, [to, label]] of [["rehearsal", "\u7A3D\u53E4\u5834"], ["lighting", "\u7167\u660E"], ["wings", "\u821E\u53F0\u8896"], ["stage", "\u821E\u53F0"], ["audience", "\u5BA2\u5E2D"], ["theatreDoor", "\u5165\u53E3"]].entries()) this.tag(278 + 223 * i, 875, to, label);
     }
   };
@@ -10437,8 +10665,8 @@ main{padding-block:17px;gap:20px}
         a.appliedEffectIds.push(effectId);
         if (e.op === "inform") {
           const belief = this.state.actors[e.speakerId].beliefs[e.propositionId];
-          const spoken = this.event("engine.spoken", [e.speakerId], this.state.actors[e.speakerId].locationId, { recipientId: e.recipientId, propositionId: e.propositionId, stance: belief.stance }, [...belief.evidenceEventIds, a.startEventId]);
-          this.queue(spoken.id, e.recipientId, { kind: "testimony", propositionId: e.propositionId, stance: belief.stance, sourceId: e.speakerId });
+          const spoken2 = this.event("engine.spoken", [e.speakerId], this.state.actors[e.speakerId].locationId, { recipientId: e.recipientId, propositionId: e.propositionId, stance: belief.stance }, [...belief.evidenceEventIds, a.startEventId]);
+          this.queue(spoken2.id, e.recipientId, { kind: "testimony", propositionId: e.propositionId, stance: belief.stance, sourceId: e.speakerId });
         } else if (e.op === "observe") {
           for (const id of e.actorIds) {
             const value = this.state.facts[e.propositionId];
@@ -11138,6 +11366,19 @@ main{padding-block:17px;gap:20px}
       }, { passive: false });
     }
     ctx;
+    tracked = "";
+    head;
+    thinking = false;
+    track(id) {
+      this.tracked = id;
+      this.head = void 0;
+    }
+    anchor() {
+      return this.head;
+    }
+    remember(x, y, h) {
+      this.head = { x: x * this.zoom + this.offset.x, head: (y - h) * this.zoom + this.offset.y, foot: y * this.zoom + this.offset.y };
+    }
     images = /* @__PURE__ */ new Map();
     background = document.createElement("canvas");
     definitions = new Map(dinnerContent.actions.map((a) => [a.id, a]));
@@ -11692,6 +11933,7 @@ main{padding-block:17px;gap:20px}
         const pos = this.position(actor2.id, s, subtick), im = this.images.get(`residents.${actor2.id === D ? "dog" : actor2.id}`);
         if (actor2.id === "C060" && !pos.moving && !s.facts["club.reply"] && s.actors.C060.locationId === "clubStage") {
           const x = pos.x, y2 = pos.y;
+          if (actor2.id === this.tracked) this.remember(x, y2, 59);
           c2.fillStyle = "#792f37";
           c2.fillRect(x - 17, y2 - 59, 36, 53);
           for (let i = 0; i < 3; i++) {
@@ -11780,15 +12022,19 @@ main{padding-block:17px;gap:20px}
           }
         }
         const h = actor2.id === D ? 48 : 80, scale = actor2.id === D ? 0.75 : 0.5;
+        if (this.tracked === actor2.id) this.remember(pos.x, pos.y, (h - 7) * scale);
         if (actor2.id === P) {
           c2.fillStyle = "#ad5f3d";
           c2.fillRect(pos.x - 17, pos.y + 3, 34, 4);
-          c2.fillStyle = "#fff1c9";
-          c2.fillRect(pos.x - 6, pos.y - 52, 12, 4);
-          c2.fillRect(pos.x - 3, pos.y - 48, 6, 4);
+          if (!this.thinking) {
+            c2.fillStyle = "#fff1c9";
+            c2.fillRect(pos.x - 6, pos.y - 52, 12, 4);
+            c2.fillRect(pos.x - 3, pos.y - 48, 6, 4);
+          }
         }
         if (!pos.moving && (actor2.id === "C017" && s.facts["hester.lying"] || actor2.id === "C018" && s.facts["alf.lying"] || actor2.id === "C024" && s.facts["noah.lying"])) {
           const bed = blockPlaceById.get(actor2.id === "C017" ? "hester" : actor2.id === "C018" ? "alfRoom" : "martha");
+          if (this.tracked === actor2.id) this.remember(bed.x - 39, bed.y - 16, 30);
           c2.save();
           c2.translate(bed.x - 22, bed.y - 30);
           c2.rotate(-Math.PI / 2);
@@ -11852,6 +12098,30 @@ main{padding-block:17px;gap:20px}
   var scenes = new Scenes(stageCanvas, renderer.images);
   var sound = new StreetSound((text2) => toast(text2, true));
   var audioControls = wireSound(sound, $("sound"));
+  var balloons = new Balloons((id) => dinnerContent.actors.find((a) => a.id === id)?.displayName ?? "\u58F0");
+  function drawStreet(sub) {
+    if (modal.open) {
+      balloons.hide();
+      return;
+    }
+    const closeUp = !stageCanvas.hidden;
+    if (closeUp) {
+      scenes.thinking = balloons.thinking;
+      scenes.draw(state, sub);
+      const aside = scenes.aside;
+      if (aside) balloons.scene(aside.actor + aside.text, sceneLines(aside.text, aside.actor));
+      else balloons.scene("", []);
+      const speaker = balloons.actor;
+      if (speaker) balloons.draw(stageCanvas, scenes.anchor(speaker));
+    } else {
+      balloons.scene("", []);
+      renderer.thinking = balloons.thinking;
+      renderer.track(balloons.actor ?? "");
+      renderer.drawMini(mini, state);
+      renderer.draw(state, path, sub);
+      if (balloons.active) balloons.draw(canvas, renderer.anchor());
+    }
+  }
   var near = true;
   var focusWalk;
   var destination = null;
@@ -11998,6 +12268,7 @@ main{padding-block:17px;gap:20px}
     $("running").textContent = modal.open || paused || document.hidden ? "\u8857\u306E\u6642\u9593\u306F\u6B62\u307E\u3063\u3066\u3044\u307E\u3059" : fast ? "\u3053\u3053\u3067\u3001\u5C11\u3057\u5F85\u3063\u3066\u3044\u307E\u3059" : "\u8857\u306F\u52D5\u3044\u3066\u3044\u307E\u3059";
   }
   function open(title, kicker = "\u5165\u5C45\u8005\u306E\u624B\u5143") {
+    balloons.hide();
     fast = false;
     sound.preview();
     modal.classList.remove("opening", "recollections");
@@ -12031,6 +12302,7 @@ main{padding-block:17px;gap:20px}
     }
     stopRoute();
     paused = false;
+    balloons.reset();
     close();
     startAction(i.id);
   }
@@ -12045,18 +12317,27 @@ main{padding-block:17px;gap:20px}
       return;
     }
     const person2 = dinnerContent.actors.find((a) => a.id === who);
+    balloons.reset();
     sound.effect("click");
     open(person2.displayName, who === "C020" || ["C017", "C018", "C024"].includes(who) && state.completions[who] ? "\u69D8\u5B50\u3092\u898B\u308B" : "\u58F0\u3092\u304B\u3051\u308B");
     const remark = who === "C072" && state.actors[who].locationId === "audience" ? "\u300C\u3053\u3053\u304B\u3089\u3060\u3068\u3001\u79C1\u304C\u7E2B\u3063\u305F\u88FE\u3082\u3088\u304F\u898B\u3048\u308B\u306E\u300D" : who === "C069" && state.actors[who].locationId === "wings" ? "\u300C\u4E09\u3064\u76EE\u306F\u805E\u3053\u3048\u305F\u308F\u3002\u79C1\u306E\u51FA\u756A\u3001\u3082\u3046\u904E\u304E\u305F\uFF1F\u300D" : who === "C070" && state.actors[who].locationId === "stage" ? "\u300C\u706F\u308A\u306E\u6D88\u3057\u65B9\u3082\u3001\u3053\u306E\u9801\u306B\u66F8\u3044\u3066\u304A\u3053\u3046\u300D" : who === "C069" && !state.completions[who] && state.actors[who].locationId === "rehearsal" ? "\u300C\u304A\u5BA2\u3055\u3093\u306E\u3064\u3082\u308A\u3067\u898B\u3066\u3066\u3002\u5098\u3092\u7F6E\u304F\u3068\u3057\u305F\u3089\u3001\u3069\u3053\uFF1F\u300D" : null;
-    paragraph(remark ?? (state.completions[who] ? completionWords[who] ?? greetings[who] : greetings[who] ?? person2.normalLife));
+    const reply = remark ?? (state.completions[who] ? completionWords[who] ?? greetings[who] : greetings[who] ?? person2.normalLife);
+    const line2 = greetingLine(who, reply, !!state.completions[who], reply === person2.normalLife);
+    const inward = line2.kind === "thought";
+    paragraph(line2.words);
     const quote = body.lastElementChild;
     const portrait = new Image();
-    portrait.src = assets["residents." + (who === "animal.dog.nora" ? "dog" : who)].src;
-    portrait.alt = "";
+    portrait.src = assets["residents." + (inward ? P : who)].src;
+    portrait.alt = inward ? "\u3042\u306A\u305F" : person2.displayName;
     portrait.className = "portrait";
     const dialogue = document.createElement("div");
-    dialogue.className = "scene";
-    dialogue.append(portrait, quote);
+    dialogue.className = "scene dialogue";
+    dialogue.dataset.kind = inward ? "thought" : "speech";
+    const tail = document.createElement("span");
+    tail.className = "reply-tail";
+    tail.setAttribute("aria-hidden", "true");
+    if (inward) for (let i = 0; i < 3; i++) tail.append(document.createElement("i"));
+    dialogue.append(portrait, tail, quote);
     body.append(dialogue);
     if (state.completions[who] && !state.knownCompletions[who]) sim.enqueue({ kind: person2.completionObservation ? "observeCompletion" : "askCompletion", actorId: P, recipientId: who });
     state = sim.frameState();
@@ -12559,6 +12840,7 @@ main{padding-block:17px;gap:20px}
     paused = false;
     fast = false;
     seenEvent = state.nextEventId - 1;
+    balloons.reset();
     sound.locate(state);
     sound.effect("accept");
     const issue = restoreOuting(restart ? freshOuting() : saves.loaded);
@@ -12911,6 +13193,7 @@ main{padding-block:17px;gap:20px}
     );
     paragraph("\u90E8\u5C4B\u3084\u901A\u308A\u3092\u9078\u3076\u3068\u3001\u5ECA\u4E0B\u3084\u968E\u6BB5\u3092\u901A\u3063\u3066\u6B69\u304D\u307E\u3059\u3002\u5730\u56F3\u3067\u4EBA\u540D\u3092\u9078\u3076\u3068\u3001\u76F8\u624B\u304C\u79FB\u52D5\u3057\u3066\u3082\u9053\u3092\u9078\u3073\u76F4\u3057\u3066\u4F1A\u3044\u306B\u884C\u304D\u307E\u3059\u3002\u6B69\u3044\u3066\u3044\u308B\u9593\u3082\u884C\u304D\u5148\u3092\u5909\u66F4\u3067\u304D\u307E\u3059\u3002");
     paragraph("\u76F8\u624B\u304C\u8FD4\u4E8B\u3092\u3057\u305F\u308A\u3001\u4ED5\u4E8B\u3092\u7D42\u3048\u305F\u308A\u3059\u308B\u307E\u3067\u5C11\u3057\u6642\u9593\u304C\u304B\u304B\u308A\u307E\u3059\u3002\u4F1A\u8A71\u3084\u624B\u5E33\u3092\u9589\u3058\u308B\u3068\u3001\u8857\u306E\u6642\u9593\u304C\u9032\u307F\u307E\u3059\u3002");
+    paragraph("\u4E09\u89D2\u306E\u3057\u3063\u307D\u306F\u8A71\u3057\u3066\u3044\u308B\u4EBA\u3092\u3001\u4E38\u4E09\u3064\u306F\u3042\u306A\u305F\u306E\u8003\u3048\u3092\u793A\u3057\u307E\u3059\u3002\u5439\u304D\u51FA\u3057\u3092\u62BC\u3059\u3068\u6B21\u306E\u6587\u306B\u9032\u307F\u3001\u6700\u5F8C\u306E\u6587\u3067\u9589\u3058\u307E\u3059\u3002Esc \u3067\u307E\u3068\u3081\u3066\u9589\u3058\u3089\u308C\u307E\u3059\u3002");
     paragraph("\u5730\u56F3\u3092\u30C9\u30E9\u30C3\u30B0\u3057\u3066\u79FB\u52D5\u3001\u4E8C\u672C\u6307\u30FB\uFF0B\u2212\u30FB\u30DB\u30A4\u30FC\u30EB\u3067\u62E1\u5927\u7E2E\u5C0F\u3002\u300C\u5168\u4F53\u300D\u3067\u8857\u3092\u898B\u6E21\u3057\u3001\u300C\u3042\u306A\u305F\u3078\u300D\u3067\u81EA\u5206\u306B\u623B\u308A\u307E\u3059\u3002");
     paragraph("\u77E2\u5370 / WASD \u3067\u6B69\u304F\u3001E \u3067\u4F1A\u8A71\u3001M \u3067\u5730\u56F3\u3001I \u3067\u6301\u3061\u7269\u3001J \u3067\u624B\u5E33\u3001Esc \u3067\u4E00\u6642\u505C\u6B62\u30FB\u518D\u958B\u3002");
     paragraph("\u300C\u8857\u89D2\u3078\u300D\u3067\u4E2D\u5EAD\u3001\u5287\u5834\u3001\u90F5\u4FBF\u5742\u3001\u6771\u53E3\u3078\u5411\u304B\u3048\u307E\u3059\u3002\u300C\u5730\u56F3\u3067\u6B69\u304F\u300D\u3067\u5168\u4F53\u3092\u898B\u6E21\u305B\u307E\u3059\u3002\u8FD1\u666F\u3067\u4EBA\u7269\u3092\u9078\u3076\u3068\u3001\u305D\u306E\u4EBA\u306E\u3068\u3053\u308D\u307E\u3067\u6B69\u3044\u3066\u8A71\u3057\u304B\u3051\u307E\u3059\u3002").className = "welcome-note";
@@ -13073,8 +13356,8 @@ main{padding-block:17px;gap:20px}
       if (event.type === "engine.action.finished" && event.actorIds.includes(P)) {
         const i = interactions.find((i2) => i2.id === event.payload.actionId);
         if (i) {
-          toast(interactionText(i));
           if (i.id.startsWith("farewell.")) ending(i.id === "farewell.stay");
+          else balloons.show(linesFor(i));
         }
       }
       if (event.type === "engine.action.rejected" && event.actorIds.includes(P) && state.commandLog.some((c2) => c2.command.kind === "start" && c2.command.actionId === event.payload.actionId && c2.tick === event.tick)) {
@@ -13151,6 +13434,18 @@ main{padding-block:17px;gap:20px}
     renderUI();
   };
   document.addEventListener("keydown", (e) => {
+    if (!modal.open && balloons.active && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        balloons.dismiss();
+        return;
+      }
+      if ((e.key === "Enter" || e.key === " ") && !(e.target instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        balloons.advance();
+        return;
+      }
+    }
     if (modal.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.key === "Enter" || e.key === " ") && e.target instanceof HTMLButtonElement) return;
     const key = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", " "].includes(key)) e.preventDefault();
@@ -13248,7 +13543,7 @@ main{padding-block:17px;gap:20px}
     if (hit.board) {
       const readBoard = interactions.find((i) => i.id === "early.look");
       if (readBoard && usable(readBoard)) contextAction(readBoard);
-      else toast(state.facts["early.look"] ? "\u99C5\u65B9\u9762\u306E\u4FBF\u306F\u6BCE\u6642\u4E8C\u5341\u5206\u767A\u3002" : "\u6B69\u304D\u7D42\u3048\u3066\u304B\u3089\u3001\u4E57\u5834\u306E\u8868\u793A\u3092\u78BA\u304B\u3081\u3088\u3046\u3002");
+      else balloons.show([thought(state.facts["early.look"] ? "\u99C5\u65B9\u9762\u306E\u4FBF\u306F\u6BCE\u6642\u4E8C\u5341\u5206\u767A\u3002" : "\u6B69\u304D\u7D42\u3048\u3066\u304B\u3089\u3001\u4E57\u5834\u306E\u8868\u793A\u3092\u78BA\u304B\u3081\u3088\u3046\u3002")]);
       return;
     }
     if (hit.person && hit.person !== P && state.actors[hit.person].locationId === hit.to) talk2(hit.person);
@@ -13416,13 +13711,7 @@ main{padding-block:17px;gap:20px}
       toast(`\u8857\u3092\u4E00\u6642\u505C\u6B62\u3057\u307E\u3057\u305F\uFF1A${error instanceof Error ? error.message : String(error)}`, true);
     }
     const sub = paused || modal.open || document.hidden ? 0 : Math.min(1, Math.max(0, now - lastTickTime) * (fast || walkingQuickly() ? 4 : 1) / 100);
-    if (!modal.open) {
-      if (!stageCanvas.hidden) scenes.draw(state, sub);
-      else {
-        renderer.drawMini(mini, state);
-        renderer.draw(state, path, sub);
-      }
-    }
+    drawStreet(sub);
     requestAnimationFrame(frame);
   }
   Promise.all([renderer.load(), scenes.load()]).then(() => {
