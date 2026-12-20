@@ -43,7 +43,7 @@ export function scriptNotes(s:WorldState){
 
 // Show only the line being played where the player is standing. No skipped time on re-opening the guide.
 export function performanceCue(action:string,ticks:number){
-  if(action==='cup.long')return ticks>=60?'カーン。次の組の鐘が、店主の声に重なった。':lastLine;
+  if(action==='cup.long')return ticks>=60?'カーン。次の組の鐘が、店主の声に重なった。':'「'+lastLine+'」';
   if(action==='cup.cut'||action==='cup.blackout')return '「閉店です」　客は傘を開いた。';
   if(action.startsWith('cup.light.'))return action.endsWith('pause')?'テーブルの端に、カップ二つ分の明かり。':'横を向くと、唇に光が当たる。';
   if(ticks<15)return '「閉店です」　店主は札を裏返した。';

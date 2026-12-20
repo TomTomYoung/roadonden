@@ -1,3 +1,4 @@
+import {Balloons,greetingLine,linesFor,sceneLines,thought} from './balloons.ts';
 import {corners,viewTitles} from './east.ts';
 import {Scenes,sceneAt} from './scenes.ts';
 import {wireSound} from './audio-controls.ts';
@@ -28,6 +29,26 @@ const $ = <T extends HTMLElement>(id:string) => document.getElementById(id) as T
 const canvas=$<HTMLCanvasElement>('town'),renderer=new BlockRenderer(canvas);
 const stageCanvas=$<HTMLCanvasElement>('scene'),scenes=new Scenes(stageCanvas,renderer.images),sound=new StreetSound(text=>toast(text,true));
 const audioControls=wireSound(sound,$('sound'));
+const balloons=new Balloons(id=>content.actors.find(a=>a.id===id)?.displayName??'声');
+function drawStreet(sub:number){
+ if(modal.open){balloons.hide();return}
+ const closeUp=!stageCanvas.hidden;
+ if(closeUp){
+  scenes.thinking=balloons.thinking;
+  scenes.draw(state,sub);
+  const aside=scenes.aside;
+  if(aside)balloons.scene(aside.actor+aside.text,sceneLines(aside.text,aside.actor));
+  else balloons.scene('',[]);
+  const speaker=balloons.actor;
+  if(speaker)balloons.draw(stageCanvas,scenes.anchor(speaker));
+ }else{
+  balloons.scene('',[]);
+  renderer.thinking=balloons.thinking;
+  renderer.track(balloons.actor??'');
+  renderer.drawMini(mini,state);renderer.draw(state,path,sub);
+  if(balloons.active)balloons.draw(canvas,renderer.anchor());
+ }
+}
 let near=true,focusWalk:Walk|undefined,destination:Destination|null=null;
 const modal=$<HTMLDialogElement>('modal'),body=$('modal-body');
 const sim=new Simulation(prepareContent(content)),clock=new FixedClock();
@@ -84,24 +105,31 @@ function paragraph(text:string,parent:HTMLElement=body){const e=document.createE
 function moving(who:string,s:WorldState=state){return s.actions.find(a=>definitions.get(a.definitionId)?.movement&&definitions.get(a.definitionId)!.actorIds.includes(who));}
 function occupied(){return state.actions.find(a=>!definitions.get(a.definitionId)!.concurrent&&definitions.get(a.definitionId)!.actorIds.includes(P));}
 function syncPause(){sound.focus(modal.open,paused);clock.setPaused(paused||modal.open||document.hidden);lastFrame=performance.now();$('scene-pause').textContent=$('pause').textContent=paused?'街を動かす':'一時停止';$('running').textContent=modal.open||paused||document.hidden?'街の時間は止まっています':fast?'ここで、少し待っています':'街は動いています';}
-function open(title:string,kicker='入居者の手元'){fast=false;sound.preview();modal.classList.remove('opening','recollections');modal.scrollTop=0;$('modal-title').textContent=title;$('modal-kicker').textContent=kicker;body.replaceChildren();if(!modal.open)modal.showModal();syncPause();renderGuide();}
+function open(title:string,kicker='入居者の手元'){balloons.hide();fast=false;sound.preview();modal.classList.remove('opening','recollections');modal.scrollTop=0;$('modal-title').textContent=title;$('modal-kicker').textContent=kicker;body.replaceChildren();if(!modal.open)modal.showModal();syncPause();renderGuide();}
 function close(){if(modal.contains($('toast')))document.body.append($('toast'));modal.close();syncPause();renderUI();(stageCanvas.hidden?canvas:stageCanvas).focus({preventScroll:true});}
 $('close-modal').onclick=close;modal.addEventListener('cancel',e=>{e.preventDefault();close();});
 function usable(i:Interaction){return check(i.visible,state)&&actionResources(definitions.get(i.id)!).every(r=>state.reservations[r]===undefined);}
-function act(i:Interaction){if(committed()){toast('到着してから、もう一度試しましょう。');return}stopRoute();paused=false;close();startAction(i.id);}
+function act(i:Interaction){if(committed()){toast('到着してから、もう一度試しましょう。');return}stopRoute();paused=false;balloons.reset();close();startAction(i.id);}
 function startAction(actionId:string){
  sim.enqueue({kind:'start',actorId:P,actionId});
  state=sim.frameState();renderGuide();
 }
-function talk(who:string){if(committed()||moving(who)||state.actors[who]?.locationId!==state.actors[P]!.locationId){toast('歩き終えてから声をかけよう。');return;}const person=content.actors.find(a=>a.id===who)!;sound.effect('click');open(person.displayName,who==='C020'||(['C017','C018','C024'].includes(who)&&state.completions[who])?'様子を見る':'声をかける');
+function talk(who:string){if(committed()||moving(who)||state.actors[who]?.locationId!==state.actors[P]!.locationId){toast('歩き終えてから声をかけよう。');return;}const person=content.actors.find(a=>a.id===who)!;balloons.reset();sound.effect('click');open(person.displayName,who==='C020'||(['C017','C018','C024'].includes(who)&&state.completions[who])?'様子を見る':'声をかける');
  const remark=who==='C072'&&state.actors[who]!.locationId==='audience'?'「ここからだと、私が縫った裾もよく見えるの」':
    who==='C069'&&state.actors[who]!.locationId==='wings'?'「三つ目は聞こえたわ。私の出番、もう過ぎた？」':
    who==='C070'&&state.actors[who]!.locationId==='stage'?'「灯りの消し方も、この頁に書いておこう」':
    who==='C069'&&!state.completions[who]&&state.actors[who]!.locationId==='rehearsal'?'「お客さんのつもりで見てて。傘を置くとしたら、どこ？」':null;
- paragraph(remark??(state.completions[who]?completionWords[who]??greetings[who]!:greetings[who]??person.normalLife));
+ const reply=remark??(state.completions[who]?completionWords[who]??greetings[who]!:greetings[who]??person.normalLife);
+ const line=greetingLine(who,reply,!!state.completions[who],reply===person.normalLife);
+ const inward=line.kind==='thought';
+ paragraph(line.words);
  const quote=body.lastElementChild!;
- const portrait=new Image();portrait.src=assets['residents.'+(who==='animal.dog.nora'?'dog':who)]!.src;portrait.alt='';portrait.className='portrait';
- const dialogue=document.createElement('div');dialogue.className='scene';dialogue.append(portrait,quote);body.append(dialogue);
+ const portrait=new Image();portrait.src=assets['residents.'+(inward?P:who)]!.src;portrait.alt=inward?'あなた':person.displayName;portrait.className='portrait';
+ const dialogue=document.createElement('div');dialogue.className='scene dialogue';dialogue.dataset.kind=inward?'thought':'speech';
+ const tail=document.createElement('span');tail.className='reply-tail';
+ tail.setAttribute('aria-hidden','true');
+ if(inward)for(let i=0;i<3;i++)tail.append(document.createElement('i'));
+ dialogue.append(portrait,tail,quote);body.append(dialogue);
  if(state.completions[who]&&!state.knownCompletions[who])sim.enqueue({kind:person.completionObservation?'observeCompletion':'askCompletion',actorId:P,recipientId:who});
  state=sim.frameState();
  if(who==='C069'&&state.actors[who]!.locationId==='rehearsal')showPages();
@@ -375,7 +403,7 @@ function saveMenu(resumeOnly=false){
 }
 function afterLoad(restart=false){
  state=sim.frameState();paused=false;fast=false;seenEvent=state.nextEventId-1;
- sound.locate(state);sound.effect('accept');
+ balloons.reset();sound.locate(state);sound.effect('accept');
  const issue=restoreOuting(restart?freshOuting():saves.loaded);
  uiSignature='';renderer.follow();close();renderUI();
  toast(restart?'新しい街で歩き始めました。':issue??(destination?'保存した道の続きから歩きます。':'保存した街から再開しました。'));
@@ -593,6 +621,7 @@ function help(welcome=false){
    button('市場通りの寄り道',marketMenu,'start market-link'),button('工房裏の午後',yardMenu,'start yard-link'),button('工房の青い鳥',loomMenu,'start loom-link'),button('放課後の制作室',schoolMenu,'start school-link'),button('小劇場の二人',theatreMenu,'start theatre-link'));
  paragraph('部屋や通りを選ぶと、廊下や階段を通って歩きます。地図で人名を選ぶと、相手が移動しても道を選び直して会いに行きます。歩いている間も行き先を変更できます。');
  paragraph('相手が返事をしたり、仕事を終えたりするまで少し時間がかかります。会話や手帳を閉じると、街の時間が進みます。');
+ paragraph('三角のしっぽは話している人を、丸三つはあなたの考えを示します。吹き出しを押すと次の文に進み、最後の文で閉じます。Esc でまとめて閉じられます。');
  paragraph('地図をドラッグして移動、二本指・＋−・ホイールで拡大縮小。「全体」で街を見渡し、「あなたへ」で自分に戻ります。');
  paragraph('矢印 / WASD で歩く、E で会話、M で地図、I で持ち物、J で手帳、Esc で一時停止・再開。');
  paragraph('「街角へ」で中庭、劇場、郵便坂、東口へ向かえます。「地図で歩く」で全体を見渡せます。近景で人物を選ぶと、その人のところまで歩いて話しかけます。').className='welcome-note';
@@ -683,7 +712,10 @@ function renderUI(){updateView();const where=state.actors[P]!.locationId,locatio
  $('cancel').textContent=committed()?'次の道へ進まない':destination?'待つのをやめる':'いまの行動を中断';
 }
 function tick(){sim.step();state=sim.frameState();lastTickTime=performance.now();const events=state.events.slice(Math.max(0,state.events.length-(state.nextEventId-1-seenEvent)));seenEvent=state.nextEventId-1;
- for(const event of events){if(event.type==='engine.agreement.accepted'&&!event.actorIds.includes(P)&&event.locationId===state.actors[P]!.locationId)toast(`${content.actors.find(a=>a.id===event.actorIds[0])!.displayName}が提案を受け入れた。`);if(event.type==='engine.action.finished'&&event.actorIds.includes(P)){const i=interactions.find(i=>i.id===event.payload.actionId);if(i){toast(interactionText(i));if(i.id.startsWith('farewell.'))ending(i.id==='farewell.stay');}}if(event.type==='engine.action.rejected'&&event.actorIds.includes(P)&&state.commandLog.some(c=>c.command.kind==='start'&&c.command.actionId===event.payload.actionId&&c.tick===event.tick)){toast('今は手が空いていないか、状況が変わりました。少し待って、もう一度。');stopRoute();}
+ for(const event of events){if(event.type==='engine.agreement.accepted'&&!event.actorIds.includes(P)&&event.locationId===state.actors[P]!.locationId)toast(`${content.actors.find(a=>a.id===event.actorIds[0])!.displayName}が提案を受け入れた。`);if(event.type==='engine.action.finished'&&event.actorIds.includes(P)){const i=interactions.find(i=>i.id===event.payload.actionId);if(i){
+   if(i.id.startsWith('farewell.'))ending(i.id==='farewell.stay');
+   else balloons.show(linesFor(i));
+  }}if(event.type==='engine.action.rejected'&&event.actorIds.includes(P)&&state.commandLog.some(c=>c.command.kind==='start'&&c.command.actionId===event.payload.actionId&&c.tick===event.tick)){toast('今は手が空いていないか、状況が変わりました。少し待って、もう一度。');stopRoute();}
  if(event.type==='engine.information.received'&&event.actorIds.includes(P)&&event.payload.channel==='completion'){toast('その人の暮らしが一歩進んだ。手帳に書き留めた。');fast=false;}}
  if(Object.keys(state.completions).length===100&&events.some(e=>e.type==='engine.goal.completed'))toast('管理人室に、鍵の返却日のお知らせが届いています。');
  if(!modal.open&&!state.pending.length)advanceRoute();
@@ -709,7 +741,14 @@ $('cancel').onclick=()=>{
  else toast('ここで待つのをやめました。');
  uiSignature='';renderUI();
 };
-document.addEventListener('keydown',e=>{if(modal.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||((e.key==='Enter'||e.key===' ')&&e.target instanceof HTMLButtonElement))return;const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(key))e.preventDefault();if(key==='escape'){paused=!paused;syncPause();renderGuide();}if(key==='m')mapMenu();if(key==='i')inventory();if(key==='j')notebook();if(key==='e'||key==='enter'){const person=content.actors.find(a=>a.id!==P&&state.actors[a.id]!.locationId===state.actors[P]!.locationId&&!moving(a.id));if(person)talk(person.id);}
+document.addEventListener('keydown',e=>{
+ if(!modal.open&&balloons.active&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  if(e.key==='Escape'){e.preventDefault();balloons.dismiss();return}
+  if((e.key==='Enter'||e.key===' ')&&!(e.target instanceof HTMLButtonElement)){
+   e.preventDefault();balloons.advance();return;
+  }
+ }
+ if(modal.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||((e.key==='Enter'||e.key===' ')&&e.target instanceof HTMLButtonElement))return;const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(key))e.preventDefault();if(key==='escape'){paused=!paused;syncPause();renderGuide();}if(key==='m')mapMenu();if(key==='i')inventory();if(key==='j')notebook();if(key==='e'||key==='enter'){const person=content.actors.find(a=>a.id!==P&&state.actors[a.id]!.locationId===state.actors[P]!.locationId&&!moving(a.id));if(person)talk(person.id);}
  const directions:Record<string,number[]>={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};const dir=directions[key];if(dir){const p=places.get(legEnd(state))!;const candidates=p.links.map(id=>places.get(id)!).map(q=>({q,dot:((q.x-p.x)*dir[0]!+(q.y-p.y)*dir[1]!)/Math.hypot(q.x-p.x,q.y-p.y)})).sort((a,b)=>b.dot-a.dot);if(candidates[0]!.dot>.2)walk(candidates[0]!.q.id);}});
 document.addEventListener('visibilitychange',syncPause);
 let currentView='';
@@ -761,7 +800,7 @@ stageCanvas.onclick=e=>{
  if(hit.board){
   const readBoard=interactions.find(i=>i.id==='early.look');
   if(readBoard&&usable(readBoard))contextAction(readBoard);
-  else toast(state.facts['early.look']?'駅方面の便は毎時二十分発。':'歩き終えてから、乗場の表示を確かめよう。');
+  else balloons.show([thought(state.facts['early.look']?'駅方面の便は毎時二十分発。':'歩き終えてから、乗場の表示を確かめよう。')]);
   return;
  }
  if(hit.person&&hit.person!==P&&state.actors[hit.person]!.locationId===hit.to)talk(hit.person);
@@ -872,7 +911,7 @@ function frame(now:number){const delta=Math.max(0,Math.min(100,now-lastFrame));l
  clock.advance(delta,tick);
  for(let i=1;i<4&&!paused&&!modal.open&&!document.hidden&&(fast||walkingQuickly());i++)clock.advance(delta,tick);
  }catch(error){paused=true;syncPause();toast(`街を一時停止しました：${error instanceof Error?error.message:String(error)}`,true);}const sub=paused||modal.open||document.hidden?0:Math.min(1,Math.max(0,now-lastTickTime)*(fast||walkingQuickly()?4:1)/100);
- if(!modal.open){if(!stageCanvas.hidden)scenes.draw(state,sub);else{renderer.drawMini(mini,state);renderer.draw(state,path,sub)}}
+ drawStreet(sub);
  requestAnimationFrame(frame);}
 Promise.all([renderer.load(),scenes.load()]).then(()=>{
  $('loading').remove();

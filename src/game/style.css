@@ -252,3 +252,42 @@ main{padding-block:17px;gap:20px}
 .sound-panel .caption-switch{display:flex;align-items:center;margin:9px 0;cursor:pointer}
 .sound-panel .caption-switch input{width:18px;height:18px;margin:0;accent-color:#315d59}
 @media(max-width:440px){#sound-caption{top:168px;font-size:12px}}
+#balloon{
+ --paper:#fffaf0;--ink:#243a3b;--edge:#2a413f;
+ position:fixed;left:0;top:0;z-index:9;isolation:isolate;width:max-content;
+ padding:11px 19px 13px;border:2px solid var(--edge);border-radius:19px;
+ color:var(--ink);background:var(--paper);box-shadow:0 3px 0 #1e34382b,0 6px 16px #10202233;
+ text-align:left;line-height:1.55;font-weight:500;font-family:'Yu Gothic','Hiragino Kaku Gothic ProN',sans-serif;
+ font-size:18px;cursor:pointer;transition:none;touch-action:manipulation
+}
+#balloon:hover{background:var(--paper);outline:2px solid #ffdc9570}
+#balloon strong{font-size:13px;letter-spacing:.05em;color:#975035;display:block;padding-right:52px;margin-bottom:2px}
+#balloon .balloon-hint{position:absolute;right:17px;top:11px;font-size:12px;color:#536864;font-weight:500}
+#balloon .balloon-copy{display:block;line-break:strict;overflow-wrap:anywhere}
+#balloon[data-kind=thought]{--paper:#eff8f6;--edge:#2c5559;border-radius:34px;padding-inline:24px}
+#balloon[data-kind=thought] strong{color:#33615f}
+#balloon[data-kind=thought] small{right:24px}
+#balloon .balloon-tail{position:absolute;left:-2px;top:-2px;width:0;height:0;pointer-events:none}
+#balloon i{display:block;position:absolute}
+#balloon[data-kind=speech] i{left:-10px;top:-3px;width:20px;height:21px;transform-origin:50% 0;background:var(--edge);clip-path:polygon(0 0,100% 0,50% 100%)}
+#balloon[data-kind=speech] i::after{content:"";position:absolute;inset:0 2px 4px;background:var(--paper);clip-path:polygon(0 0,100% 0,50% 100%)}
+#balloon[data-kind=thought] i{transform:translate(-50%,-50%);width:14px;height:14px;background:var(--paper);border:2px solid var(--edge);border-radius:50%;box-shadow:0 1px 3px #19353844}
+#balloon[data-kind=thought] i:nth-child(2){width:10px;height:10px}
+#balloon[data-kind=thought] i:last-child{width:7px;height:7px;border-width:1.5px}
+#balloon.detached{box-shadow:0 3px 18px #142b3455}
+@media(max-width:680px){#balloon{font-size:16px;line-height:1.52;padding:9px 14px 11px}
+ #balloon[data-kind=thought]{padding-inline:18px;border-radius:25px}
+ #balloon strong{font-size:12px;margin-bottom:1px}
+ #balloon .balloon-hint{font-size:11px;top:10px}}
+#modal-body .scene.dialogue{background:transparent;gap:0;padding:6px 0}
+#modal-body .dialogue .portrait{flex:0 0 64px}
+#modal-body .scene.dialogue p{font-size:17px;line-height:1.65;color:#243a3b;background:#fffaf0;border:2px solid #2a413f;border-radius:18px;padding:10px 15px;flex:1}
+.dialogue .reply-tail{position:relative;flex:0 0 15px;z-index:1}
+.dialogue[data-kind=speech] .reply-tail:before,.dialogue[data-kind=speech] .reply-tail:after{content:'';position:absolute;width:19px;height:19px;right:-3px;top:-10px;background:#2a413f;clip-path:polygon(0 50%,100% 0,100% 100%)}
+.dialogue[data-kind=speech] .reply-tail:after{background:#fffaf0;width:15px;height:15px;top:-8px;right:-4px}
+.dialogue[data-kind=thought] .reply-tail{flex:0 0 33px;display:flex;gap:3px;align-items:center}
+.dialogue[data-kind=thought] .reply-tail i{border-radius:100%;border:1.6px solid #2c5559;background:#eff8f6;width:6px;height:6px}
+.dialogue[data-kind=thought] .reply-tail i:nth-child(2){width:8px;height:8px}
+.dialogue[data-kind=thought] .reply-tail i:last-child{width:11px;height:11px}
+#modal-body .scene.dialogue[data-kind=thought] p{background:#eff8f6;border-radius:30px;border-color:#2c5559}
+@media(max-width:550px){#modal-body .scene.dialogue p{font-size:16px;padding:8px 12px}}

@@ -1,3 +1,4 @@
+import type {Anchor} from './balloons.ts';
 import eastStreetURL from '../../public/scenes/east.webp';
 import counterURL from '../../public/scenes/counters.webp';
 import {drawBus,stationBoards,eastAt,eastLine,platforms,links,type EastView} from './east.ts';
@@ -48,6 +49,12 @@ export class Scenes{
  private c:CanvasRenderingContext2D;
  private hits:{x:number;y:number;w:number;h:number;to:string;person?:string;board?:boolean}[]=[];
  private sprites:Map<string,HTMLImageElement>;
+ thinking=false;
+ aside:{actor:string;text:string}|null=null;
+ anchor(id:string):Anchor|undefined{
+  const hit=this.hits.find(h=>h.person===id);
+  if(hit)return {x:hit.x,head:hit.y-hit.h*.43,foot:hit.y+hit.h*.5};
+ }
  private painted='';
  constructor(private canvas:HTMLCanvasElement,sprites:Map<string,HTMLImageElement>){
   this.c=canvas.getContext('2d')!;this.sprites=sprites;this.back.src=imageURL;this.theatre.src=theatreURL;this.eastStreet.src=eastStreetURL;this.counters.src=counterURL;
@@ -62,7 +69,7 @@ export class Scenes{
   c.save();c.translate(Math.round(x),Math.round(y));c.scale(flip?-1:1,1);
   c.fillStyle='#321e3e57';c.beginPath();c.ellipse(0,0,w*.38,h*.052,0,0,Math.PI*2);c.fill();
   c.rotate(tilt);c.drawImage(im,frame*64,0,64,sh,-w/2,-h*.96,w,h);
-  if(who===P){c.fillStyle='#ffe087';c.beginPath();c.moveTo(-14,-h-22);c.lineTo(14,-h-22);c.lineTo(0,-h-6);c.fill()}
+  if(who===P&&!this.thinking){c.fillStyle='#ffe087';c.beginPath();c.moveTo(-14,-h-22);c.lineTo(14,-h-22);c.lineTo(0,-h-6);c.fill()}
   c.restore();
  }
  private tag(x:number,y:number,to:string,label:string){
@@ -74,9 +81,9 @@ export class Scenes{
  }
  draw(s:WorldState,sub:number,cover=false){
   const scene=sceneAt(s.actors[P]!.locationId),t=s.tick+sub;
-  const stamp=scene+s.actors[P]!.locationId+String(cover)+' '+Math.floor(t*3)+' '+s.nextEventId;
+  const stamp=String(this.thinking)+scene+s.actors[P]!.locationId+String(cover)+' '+Math.floor(t*3)+' '+s.nextEventId;
   if(stamp===this.painted)return;
-  this.painted=stamp;this.hits=[];this.c.imageSmoothingEnabled=false;
+  this.painted=stamp;this.hits=[];this.aside=null;this.c.imageSmoothingEnabled=false;
   if(scene==='court')this.court(s,t,cover);else if(scene==='stage')this.stage(s,t);else if(scene)this.east(scene,s,t);
  }
  private court(s:WorldState,t:number,cover:boolean){
@@ -249,7 +256,7 @@ export class Scenes{
    this.hits.push({x,y:y-h*.5,w:h*.82,h,to:loc,person:id});
   }
   rect(c,0,732,1672,208,'#172932');rect(c,0,732,1672,4,'#dfaa76');
-  text(c,eastLine(view,s),836,804,32);
+  this.aside={actor:'C095',text:eastLine(view,s)};
   const row=links[view];
   for(const [i,[to,label]] of row.entries())this.tag((i+.5)*1600/row.length+36,878,to,label);
  }
@@ -337,7 +344,14 @@ export class Scenes{
   }
   rect(c,593,24,486,74,'#23152ad6');
   text(c,isTea?'ヴェラの部屋':rehearsing?'稽古場':audience?'客席':loc==='lighting'?'照明の作業場':loc==='wings'?'舞台袖':loc==='dressing'?'控室':'街の小劇場',836,76,40);
-  rect(c,0,732,1672,208,'#18182c');text(c,line,836,796,30);
+  if(!this.hits.some(h=>h.person===P)){
+   // The player is in the foreground, never on the actors' performance marks.
+   const x=[94,1578,295,1360].find(x=>!this.hits.some(h=>h.person&&Math.abs(x-h.x)<114))??94;
+   draw(P,x,720,audience?4:0,143,x>836);
+  }
+  rect(c,0,732,1672,208,'#18182c');
+  if(key||isTea||audience)this.aside={actor:chair?'C078':'C069',text:line};
+  else text(c,line,836,796,30);
   for(const [i,[to,label]] of [['rehearsal','稽古場'],['lighting','照明'],['wings','舞台袖'],['stage','舞台'],['audience','客席'],['theatreDoor','入口']].entries())this.tag(278+223*i,875,to!,label!);
  }
 }

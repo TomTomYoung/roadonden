@@ -27,6 +27,18 @@ async function interact(id,location){
  await first.click();
  console.log('PASS',id,location);
 }
+async function balloon(actor,kind,words){
+ const box=page.locator('#balloon[data-actor="'+actor+'"][data-kind="'+kind+'"]');
+ await box.waitFor({state:'visible',timeout:15000});
+ assert.match(await box.innerText(),words);
+ const tail=box.locator('.balloon-tail');
+ assert.equal(await tail.evaluate(t=>t.hidden),false);
+ assert.equal(await tail.locator('i').count(),kind==='speech'?1:3);
+ assert.ok(await box.evaluate(b=>{
+  const r=b.getBoundingClientRect();
+  return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;
+ }));
+}
 try {
  await page.goto(pathToFileURL(path.resolve('index.html')).href,{timeout:90000});
  await page.waitForSelector('dialog[open]');
@@ -47,6 +59,23 @@ try {
  await next('talk.nora','home');
  await page.screenshot({path:'test-results/guide-home.png'});
  await interact('talk.nora','home');
+ await balloon('C001','speech',/201号室/);
+ await page.setViewportSize({width:1280,height:800});
+ await page.click('#far-view');
+ await page.waitForSelector('#town:visible');
+ await balloon('C001','speech',/201号室/);
+ const before=await page.locator('#balloon i').boundingBox();
+ await page.click('#zoom-in');
+ await page.waitForFunction(()=>JSON.parse(document.querySelector('#town').dataset.camera).zoom>1);
+ await balloon('C001','speech',/201号室/);
+ const after=await page.locator('#balloon i').boundingBox();
+ assert.ok(Math.abs(before.y-after.y)>10 || Math.abs(before.x-after.x)>10);
+ await page.click('#close-view');
+ await page.waitForSelector('#scene:visible');
+ await page.locator('#scene').focus();
+ await page.keyboard.press('Escape');
+ await page.locator('#balloon').waitFor({state:'hidden'});
+ await page.setViewportSize({width:375,height:760});
  await interact('offer.delivery','home');
  await interact('talk.permission','home');
  await next('tell.order','home');
@@ -67,8 +96,12 @@ try {
  assert.ok(await page.locator('#guide').isVisible(),'the guide should resume with the save');
  await interact('tell.permission','market');
  await interact('take.package','market');
+ await balloon('player','thought',/包みを預かった/);
  await next('deliver.package','market');
  await page.click('#inventory');assert.match(await page.innerText('#modal-body'),/野菜の包み/);await page.click('#close-modal');
+ await balloon('player','thought',/包みを預かった/);
+ await page.keyboard.press('Enter');
+ await page.locator('#balloon').waitFor({state:'hidden'});
  await action.click();
  await interact('deliver.package','home');
  await next('tell.receipt','home');
