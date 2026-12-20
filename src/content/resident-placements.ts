@@ -341,35 +341,35 @@ export const residentPlacements = [
     "name": "フランシス シフト",
     "initialLocation": "machine",
     "destination": "workRest",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C050",
     "name": "サイラス ベルト",
     "initialLocation": "machine",
     "destination": "workRest",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C051",
     "name": "ウィル ウィーブ",
     "initialLocation": "loom",
     "destination": "finished",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C052",
     "name": "モイラ スチーム",
     "initialLocation": "heated",
     "destination": "workRest",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C053",
     "name": "サイリル パターン",
     "initialLocation": "pattern",
     "destination": "finished",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C054",
@@ -383,14 +383,14 @@ export const residentPlacements = [
     "name": "アーサー ウォーター",
     "initialLocation": "water",
     "destination": "water",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C056",
     "name": "イヴォ ジョイント",
     "initialLocation": "wood",
     "destination": "wood",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C057",
@@ -404,42 +404,42 @@ export const residentPlacements = [
     "name": "クイン ボックス",
     "initialLocation": "finished",
     "destination": "tools",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C059",
     "name": "アイダ ベル",
     "initialLocation": "clubExit",
     "destination": "clubExit",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C060",
     "name": "バート ペーパー",
     "initialLocation": "clubCraft",
     "destination": "clubStage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C061",
     "name": "オリーブ カップ",
     "initialLocation": "clubDrink",
     "destination": "clubExit",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C062",
     "name": "フィリップ ゲート",
     "initialLocation": "clubExit",
-    "destination": "pickupFront",
-    "implemented": false
+    "destination": "T.hall1",
+    "implemented": true
   },
   {
     "id": "C063",
     "name": "ミナ ブラシ",
     "initialLocation": "clubDry",
     "destination": "clubDry",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C064",
@@ -452,71 +452,71 @@ export const residentPlacements = [
     "id": "C065",
     "name": "ソフィー ドア",
     "initialLocation": "pickupFront",
-    "destination": "pickupBack",
-    "implemented": false
+    "destination": "south.3",
+    "implemented": true
   },
   {
     "id": "C066",
     "name": "グレアム ホーム",
     "initialLocation": "pickupBack",
-    "destination": "pickupFront",
-    "implemented": false
+    "destination": "south.3",
+    "implemented": true
   },
   {
     "id": "C067",
     "name": "ルーシー スパイン",
     "initialLocation": "clubBooks",
     "destination": "reading",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C068",
     "name": "アーチー マーブル",
     "initialLocation": "playRoom",
     "destination": "playRoom",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C069",
     "name": "ヴェラ ステージ",
-    "initialLocation": "stage",
+    "initialLocation": "dressing",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C070",
     "name": "ジュリアン スクリプト",
     "initialLocation": "script",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C071",
     "name": "オーレン ロープ",
     "initialLocation": "curtain",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C072",
     "name": "アルマ ヘム",
     "initialLocation": "costume",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C073",
     "name": "フェリックス ライト",
     "initialLocation": "lighting",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C074",
     "name": "グウェン ステップ",
     "initialLocation": "rehearsal",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C075",
@@ -530,56 +530,56 @@ export const residentPlacements = [
     "name": "ペトラ シート",
     "initialLocation": "audience",
     "destination": "audience",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C077",
     "name": "エイモス ビュー",
     "initialLocation": "audience",
     "destination": "audience",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C078",
     "name": "デイジー キュー",
     "initialLocation": "theatreDoor",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C079",
     "name": "ヒューゴ プロンプト",
     "initialLocation": "wings",
     "destination": "stage",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C080",
     "name": "デラ ブルーム",
     "initialLocation": "cleaning",
     "destination": "theatreDoor",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C081",
     "name": "ミリアム ポスト",
     "initialLocation": "sorting",
     "destination": "mailShelf",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C082",
     "name": "ジョージ レジャー",
     "initialLocation": "management",
     "destination": "accounts",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C083",
     "name": "ペニー レター",
     "initialLocation": "letterDesk",
     "destination": "letterDesk",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C084",
@@ -593,35 +593,35 @@ export const residentPlacements = [
     "name": "フレデリック プレス",
     "initialLocation": "print",
     "destination": "print",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C086",
     "name": "イヴォンヌ タイプ",
     "initialLocation": "proof",
     "destination": "print",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C087",
     "name": "ウィルフレッド バース",
     "initialLocation": "letterRoom",
     "destination": "letterRoom",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C088",
     "name": "エイヴァ チャイム",
     "initialLocation": "notice",
     "destination": "meeting",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C089",
     "name": "サイモン アカウント",
     "initialLocation": "accounts",
     "destination": "accounts",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C090",
@@ -635,69 +635,69 @@ export const residentPlacements = [
     "name": "ローランド フェア",
     "initialLocation": "stay1",
     "destination": "shuttle",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C092",
     "name": "エヴリン ケース",
     "initialLocation": "packing",
     "destination": "dispatch",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C093",
     "name": "ローレンス ポートレート",
     "initialLocation": "portrait",
     "destination": "portrait",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C094",
     "name": "ヴァイオレット ポーター",
     "initialLocation": "cartStore",
     "destination": "shuttle",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C095",
     "name": "レジナルド タイド",
     "initialLocation": "waiting",
     "destination": "shuttle",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C096",
     "name": "レナード ハーバー",
     "initialLocation": "shuttle",
     "destination": "avenue.5",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C097",
     "name": "オードリー チケット",
     "initialLocation": "booking",
     "destination": "shuttle",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C098",
     "name": "クリストファー イン",
     "initialLocation": "stayDesk",
     "destination": "hostRoom",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C099",
     "name": "ウェンディ ナイト",
     "initialLocation": "hostRoom",
     "destination": "stayDesk",
-    "implemented": false
+    "implemented": true
   },
   {
     "id": "C100",
     "name": "エスター グロウ",
     "initialLocation": "bRoof",
     "destination": "plantGround",
-    "implemented": false
+    "implemented": true
   }
 ] as const;

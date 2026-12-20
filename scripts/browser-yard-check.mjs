@@ -43,7 +43,7 @@ async function play(key){
  assert.equal(await guide.innerText(),key==='fare'?'手帳を開く':'次の寄り道を選ぶ');await screen(key+'-end');
  await page.click('#save-menu');const pending=page.waitForEvent('download');await button('セーブをJSONファイルで持ち出す').click();
  const file=dir+'/'+key+'.json';await(await pending).saveAs(file);const save=JSON.parse(await readFile(file,'utf8'));
- assert.equal(save.contentVersion,'town-0.10.0');assert.ok(save.state.completions[completed]);
+ assert.equal(save.contentVersion,'town-0.13.0');assert.ok(save.state.completions[completed]);
  if(key==='haul'){
   for(const who of ['C037','C038','C039','C042','C046'])assert.ok(save.state.completions[who]);
   assert.equal(save.state.objects.paintBox.custody.id,'freightHigh');assert.equal(save.state.objects.cartBody.custody.id,'cartBay');
@@ -59,7 +59,7 @@ try{
   await page.waitForFunction(()=>!document.querySelector('dialog[open]'));await page.click('#help');
  }
  await button('工房裏の午後').click();assert.equal(await page.locator('.yard-row').count(),7);
- assert.equal(await page.locator('#town').getAttribute('data-assets-ready'),'234');
+ assert.equal(await page.locator('#town').getAttribute('data-assets-ready'),'252');
  for(const [width,height] of [[320,568],[1280,900]]){
   await page.setViewportSize({width,height});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1));
