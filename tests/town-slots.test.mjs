@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pack,unpack,townSlots} from '../src/storage/town-slots.ts';
+import {pack,unpack,townSlots,currentSlots,streetSlots} from '../src/storage/town-slots.ts';
 import {Saves} from '../src/storage/saves.ts';
 
 test('town slot encoding preserves consecutive repeated phrases, Unicode, and a saturated dictionary',()=>{
@@ -26,4 +26,40 @@ test('slot failures propagate, both autosaves and manual saves are lossless, JSO
   assert.throws(()=>unpack('RD9L1:9999999999:123'),/圧縮/);
   assert.throws(()=>unpack('RD9L1:11:'+String.fromCharCode(256)),/圧縮/);
   assert.throws(()=>townSlots({setItem(){throw new Error('quota');}}).setItem('k',history),/quota/);
+});
+
+function journey(){
+ const events=Array.from({length:1500},(_,i)=>{
+  const id=i*3+1,tick=Math.floor(i/4),instanceId=i%71+1;
+  const payload=i%3?{instanceId,effectId:instanceId+':玄関:鳴らす',actionId:'walk',retryAt:tick+12}:{sourceEventId:id-1};
+  return {id,tick,type:'engine.action.finished',actorIds:['C081'],subjectIds:[],locationId:'sorting',payload,causalEventIds:i>1?[id-6,id-3]:[]};
+ });
+ return {schemaVersion:2,contentVersion:'town-0.14.0',state:{events,tick:500}};
+}
+test('event table and delta streams preserve text, IDs with gaps, causes, repeated ticks and payloads',()=>{
+ const text=JSON.stringify(journey()),archive=pack(text);
+ assert.match(archive,/^RD14H1:/);assert.ok(archive.length<text.length/5);
+ assert.equal(unpack(archive),text);
+ for(const broken of [archive.slice(0,-1),'RD14H1:9:9:abc','RD14H1:9:9:'.concat(archive),'RD14H1:1:1:{[]'])assert.throws(()=>unpack(broken),/圧縮/);
+});
+test('unrecognized event layouts always round-trip without the event table',()=>{
+ const save=journey(),first=save.state.events[0];
+ for(const e of [{payload:{},...first},{...first,extra:1},{...first,payload:{retryAt:null}}]){
+  save.state.events[0]=e;const json=JSON.stringify(save);
+  assert.doesNotMatch(pack(json),/^RD14H1:/);assert.equal(unpack(pack(json)),json);
+ }
+});
+test('the five new slots initially read v14 and never overwrite its saves',()=>{
+ const data=new Map(),old='roadonden:town:v14:',world=journey(),suffixes=['manual:1','manual:2','manual:3','auto','previous'];
+ const store=streetSlots({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)});
+ const before=JSON.stringify(world),legacy=JSON.stringify(world,null,1);
+ for(const k of suffixes){data.set(old+k,pack(legacy));assert.equal(store.getItem(currentSlots+k),legacy)}
+ const sim={save:()=>world},saves=new Saves(store,currentSlots);
+ for(const n of [1,2,3])saves.write(sim,n);
+ saves.autosave(sim);world.state.tick++;saves.autosave(sim);
+ for(const k of suffixes){
+  assert.equal(store.getItem(currentSlots+k),k==='auto'?JSON.stringify(world):before);
+  assert.equal(unpack(data.get(old+k)),legacy);
+ }
+ assert.equal(saves.export(sim),JSON.stringify(world));
 });

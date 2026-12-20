@@ -1,3 +1,4 @@
+import {corners,viewTitles} from './east.ts';
 import {Scenes,sceneAt} from './scenes.ts';
 import {StreetSound} from './sound.ts';
 import {walks,lastWords,nextStop,type Walk} from '../content/neighbours.ts';
@@ -5,7 +6,7 @@ import {theatreGuide,scriptNotes,performanceCue} from './theatre-guide.ts';
 import {isSchool,schoolStories,schoolGuide,type SchoolStory} from './school-guide.ts';
 import {loomGuide,loomStories,type LoomStory} from './loom-guide.ts';
 import {fareUnlocked,yardGuide,yardStories,type YardStory} from './yard-guide.ts';
-import {townSlots} from '../storage/town-slots.ts';
+import {townSlots,streetSlots,currentSlots} from '../storage/town-slots.ts';
 import {marketWalks,ticketGuide} from './market-guide.ts';
 import { dinnerGuide, searchKey } from './guide.ts';
 import { assets } from './assets.ts';
@@ -24,17 +25,17 @@ import type { WorldState } from '../core/types.ts';
 const $ = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
 const canvas=$<HTMLCanvasElement>('town'),renderer=new BlockRenderer(canvas);
 const stageCanvas=$<HTMLCanvasElement>('scene'),scenes=new Scenes(stageCanvas,renderer.images),sound=new StreetSound();
-let near=true,focusWalk:Walk|undefined;
+let near=true,focusWalk:Walk|undefined,visit:{place:string;person:string}|undefined;
 const modal=$<HTMLDialogElement>('modal'),body=$('modal-body');
 const sim=new Simulation(content),clock=new FixedClock();
-const saves=new Saves(townSlots({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)}),'roadonden:town:v14:');
+const saves=new Saves(streetSlots({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)}),currentSlots);
 let guiding=false,marketGuide=false;
 let yardStory:YardStory|null=null;
 type SideStory=LoomStory|SchoolStory|'cup';
 const sideGuide=(key:SideStory)=>key==='cup'?theatreGuide(state):isSchool(key)?schoolGuide(state,key):loomGuide(state,key);
 let loomStory:SideStory|null=null;
 const currentGuide=()=>loomStory?sideGuide(loomStory):yardStory?yardGuide(state,yardStory):marketGuide?ticketGuide(state):dinnerGuide(state);
-let state=sim.frameState(),paused=false,fast=false,path:string[]=[],lastFrame=performance.now(),lastTickTime=lastFrame,seenEvent=0,toastTimer=0,uiSignature='';
+let state=sim.frameState(),paused=false,fast=false,brisk=false,path:string[]=[],lastFrame=performance.now(),lastTickTime=lastFrame,seenEvent=0,toastTimer=0,uiSignature='';
 const definitions=new Map(content.actions.map(a=>[a.id,a]));
 const places=new Map(content.places.map(p=>[p.id,p]));
 const completionWords:Record<string,string>={...lastWords,
@@ -83,7 +84,7 @@ function open(title:string,kicker='入居者の手元'){fast=false;modal.classLi
 function close(){if(modal.contains($('toast')))document.body.append($('toast'));modal.close();syncPause();renderUI();(stageCanvas.hidden?canvas:stageCanvas).focus({preventScroll:true});}
 $('close-modal').onclick=close;modal.addEventListener('cancel',e=>{e.preventDefault();close();});
 function usable(i:Interaction){return check(i.visible,state)&&actionResources(definitions.get(i.id)!).every(r=>state.reservations[r]===undefined);}
-function act(i:Interaction){path=[];paused=false;close();startAction(i.id);}
+function act(i:Interaction){path=[];visit=undefined;paused=false;close();startAction(i.id);}
 function startAction(actionId:string){
  sim.enqueue({kind:'start',actorId:P,actionId});
  state=sim.frameState();renderGuide();
@@ -116,8 +117,10 @@ function contextAction(i:Interaction){open(i.label,'あたりを見る');
    display.append(image);body.append(display);
  }
  paragraph(i.text.startsWith('「')?'相手に声をかけてみよう。':`ここで「${i.label}」を試せます。`);body.append(button('やってみる',()=>act(i),'primary'));}
-function walk(to:string){if(state.facts['quay.playerHolding']){toast('荷を支えている。受け台へ下ろすまでは離れられない。');return;}if(occupied()||state.pending.some(p=>p.command.kind==='start'&&p.command.actorId===P)){toast('いまの行動が終わってから歩こう。');return;}path=playerRoute(state.actors[P]!.locationId,to,state);fast=false;renderer.follow();if(path.length){paused=false;syncPause();startNextWalk();}else if(to!==state.actors[P]!.locationId)toast('戸が閉じている。入口や側窓で用件を伝えよう。');}
-function startNextWalk(){if(!path.length||occupied())return;const from=state.actors[P]!.locationId,to=path[0]!,id=walkId(P,from,to),a=definitions.get(id)!;if(a.resources.some(r=>state.reservations[r]!==undefined))return;if(!check(a.startGuard,state)){path=[];toast('戸が閉じている。入口でできることを探してみよう。');return;}path.shift();startAction(id);}
+function walk(to:string,person?:string){if(state.facts['quay.playerHolding']){toast('荷を支えている。受け台へ下ろすまでは離れられない。');return;}if(occupied()||state.pending.some(p=>p.command.kind==='start'&&p.command.actorId===P)){toast('いまの行動が終わってから歩こう。');return;}path=playerRoute(state.actors[P]!.locationId,to,state);
+ visit=person&&path.length?{place:to,person}:undefined;
+ fast=false;renderer.follow();if(path.length){paused=false;syncPause();startNextWalk();}else if(to!==state.actors[P]!.locationId)toast('戸が閉じている。入口や側窓で用件を伝えよう。');}
+function startNextWalk(){if(!path.length||occupied())return;const from=state.actors[P]!.locationId,to=path[0]!,id=walkId(P,from,to),a=definitions.get(id)!;if(a.resources.some(r=>state.reservations[r]!==undefined))return;if(!check(a.startGuard,state)){path=[];visit=undefined;toast('戸が閉じている。入口でできることを探してみよう。');return;}path.shift();startAction(id);}
 function inventory(){open('持ち物');const held=content.objects.filter(o=>state.objects[o.id]!.custody.kind==='actor'&&(state.objects[o.id]!.custody as {id:string}).id===P);if(!held.length)paragraph('いま、預かっているものはありません。');for(const o of held){const row=document.createElement('div');row.className='journal-entry';paragraph(o.name,row);const owner=content.actors.find(a=>a.id===o.ownerId)!.displayName;const sub=document.createElement('small');sub.textContent=`持ち主：${owner}　数量：${state.objects[o.id]!.quantity}`;row.append(sub);body.append(row);}for(const l of content.loans??[])if(l.id==='shoes'&&state.loans[l.id]?.status==='borrowed'&&state.actors[P]!.accepted['loan.leo'])paragraph(`貸出の約束：${l.policy}`);paragraph('手渡しや返却は、相手や返却場所のそばで行えます。');}
 function interactionText(i:Interaction){
  return i.id.startsWith('offer.')?'提案した内容：'+i.text:i.text;
@@ -205,8 +208,8 @@ function saveMenu(resumeOnly=false){
  const stack=document.createElement('div');stack.className='stack';for(const slot of ['auto','previous'] as const)stack.append(button(slot==='auto'?'最新の自動保存から再開':'一つ前の自動保存から再開',()=>{saves.read(sim,slot);afterLoad();}));
  if(!resumeOnly)stack.append(button('セーブをJSONファイルで持ち出す',()=>{const blob=new Blob([saves.export(sim)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='roadonden-town-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}));body.append(stack);
  const label=document.createElement('label');label.className='file-label';label.textContent='JSONセーブを読み込む';const input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{try{const file=input.files?.[0];if(file){saves.import(sim,await file.text());afterLoad();}}catch(error){toast(`読み込めませんでした：${error instanceof Error?error.message:String(error)}`,true);} };label.append(input);body.append(label);
- paragraph('自動保存は通常速度で約2分ごと。小劇場版のJSONも読み込めます。引き継いだ街は新しい保存枠に記録します。');
- const standalone=globalThis.location?.pathname.endsWith('/Roadonden-100-0.14.0.html');
+ paragraph('自動保存は通常速度で約2分ごと。同じブラウザーに残る0.14.0の記録も各枠から再開できます。小劇場版のJSONも読み込めます。引き継いだ街は新しい保存枠に記録します。');
+ const standalone=globalThis.location?.pathname.includes('/Roadonden-');
  if(standalone)paragraph('旧版も遊ぶ場合は、旧版同梱のZIPを展開して index.html を開いてください。');
  const blockLegacy=document.createElement('a');blockLegacy.href='legacy/block-0.3.0.html';blockLegacy.textContent='旧・三棟版を開く（block-0.3.0のセーブ用）';const townLegacy=document.createElement('a');townLegacy.href='legacy/town-0.4.0.html';townLegacy.textContent='前の全体マップ版を開く（town-0.4.0のセーブ用）';const previousTown=document.createElement('a');previousTown.href='legacy/town-0.5.0.html';previousTown.textContent='前の全体マップ版を開く（town-0.5.0のセーブ用）';const v6Town=document.createElement('a');v6Town.href='legacy/town-0.6.0.html';v6Town.textContent='前の全体マップ版を開く（town-0.6.0のセーブ用）';const v7Town=document.createElement('a');v7Town.href='legacy/town-0.7.0.html';v7Town.textContent='前の全体マップ版を開く（town-0.7.0のセーブ用）';const v8Town=document.createElement('a');v8Town.href='legacy/town-0.8.0.html';v8Town.textContent='前の全体マップ版を開く（town-0.8.0のセーブ用）';const v9Town=document.createElement('a');v9Town.href='legacy/town-0.9.0.html';v9Town.textContent='市場通り版を開く（town-0.9.0のセーブ用）';const v10Town=document.createElement('a');v10Town.href='legacy/town-0.10.0.html';v10Town.textContent='工房裏の午後を開く（town-0.10.0のセーブ用）';const v11Town=document.createElement('a');v11Town.href='legacy/town-0.11.0.html';v11Town.textContent='工房の青い鳥を開く（town-0.11.0のセーブ用）';const v12Town=document.createElement('a');
  const v13Town=document.createElement('a');v13Town.href='legacy/town-0.13.0.html';v13Town.textContent='小劇場の二人を開く（0.13.0）';
@@ -223,7 +226,7 @@ function saveMenu(resumeOnly=false){
  else body.append(button('最初から歩き直す',()=>{open('最初から歩き直しますか');paragraph('現在の進行だけを初期状態に戻します。保存枠に残した記録は消えません。');body.append(button('最初から始める',()=>{sim.load(new Simulation(content).save());afterLoad(true);},'primary'));}));
 }
 function afterLoad(restart=false){
- guiding=false;focusWalk=undefined;$('guide').hidden=true;near=true;state=sim.frameState();path=[];paused=false;fast=false;seenEvent=state.nextEventId-1;
+ guiding=false;focusWalk=undefined;$('guide').hidden=true;near=true;state=sim.frameState();path=[];visit=undefined;paused=false;fast=false;seenEvent=state.nextEventId-1;
  uiSignature='';renderer.follow();close();renderUI();
  toast(restart?'新しい街で歩き始めました。':'保存した街から再開しました。');
 }
@@ -438,7 +441,7 @@ function help(welcome=false){
  paragraph('相手が返事をしたり、仕事を終えたりするまで少し時間がかかります。会話や手帳を閉じると、街の時間が進みます。');
  paragraph('地図をドラッグして移動、＋−やホイールで拡大・縮小。「全体」で街を見渡し、「あなたへ」で自分に戻ります。');
  paragraph('矢印 / WASD で歩く、E で会話、M で地図、I で持ち物、J で手帳、Esc で一時停止・再開。');
- paragraph('100人と犬の暮らしが進みます。中庭と小劇場では「街に寄る」で人物のしぐさを見られます。ほかの場所では地図のまま歩けます。').className='welcome-note';
+ paragraph('「街角へ」で中庭、劇場、郵便坂、東口へ向かえます。「地図で歩く」で全体を見渡せます。近景で人物を選ぶと、その人のところまで歩いて話しかけます。').className='welcome-note';
  body.append(button('街を歩く',close,'start'));
 }
 
@@ -508,11 +511,18 @@ function renderUI(){updateView();const where=state.actors[P]!.locationId,locatio
  $('wait').textContent=fast?'待つのをやめる':'少し待つ';$('cancel').hidden=!task||task.definitionId===`hold.${P}`;$('cancel').textContent=task&&definitions.get(task.definitionId)!.movement?'次の道へ進まない':'いまの行動を中断';
 }
 function tick(){sim.step();state=sim.frameState();lastTickTime=performance.now();const events=state.events.slice(Math.max(0,state.events.length-(state.nextEventId-1-seenEvent)));seenEvent=state.nextEventId-1;
- for(const event of events){if(event.type==='engine.agreement.accepted'&&!event.actorIds.includes(P)&&event.locationId===state.actors[P]!.locationId)toast(`${content.actors.find(a=>a.id===event.actorIds[0])!.displayName}が提案を受け入れた。`);if(event.type==='engine.action.finished'&&event.actorIds.includes(P)){const i=interactions.find(i=>i.id===event.payload.actionId);if(i){toast(interactionText(i));if(i.id.startsWith('farewell.'))ending(i.id==='farewell.stay');}}if(event.type==='engine.action.rejected'&&event.actorIds.includes(P)&&state.commandLog.some(c=>c.command.kind==='start'&&c.command.actionId===event.payload.actionId&&c.tick===event.tick)){toast('今は手が空いていないか、状況が変わりました。少し待って、もう一度。');path=[];}
+ for(const event of events){if(event.type==='engine.agreement.accepted'&&!event.actorIds.includes(P)&&event.locationId===state.actors[P]!.locationId)toast(`${content.actors.find(a=>a.id===event.actorIds[0])!.displayName}が提案を受け入れた。`);if(event.type==='engine.action.finished'&&event.actorIds.includes(P)){const i=interactions.find(i=>i.id===event.payload.actionId);if(i){toast(interactionText(i));if(i.id.startsWith('farewell.'))ending(i.id==='farewell.stay');}}if(event.type==='engine.action.rejected'&&event.actorIds.includes(P)&&state.commandLog.some(c=>c.command.kind==='start'&&c.command.actionId===event.payload.actionId&&c.tick===event.tick)){toast('今は手が空いていないか、状況が変わりました。少し待って、もう一度。');path=[];visit=undefined;}
  if(event.type==='engine.information.received'&&event.actorIds.includes(P)&&event.payload.channel==='completion'){toast('その人の暮らしが一歩進んだ。手帳に書き留めた。');fast=false;}}
  if(Object.keys(state.completions).length===100&&events.some(e=>e.type==='engine.goal.completed'))toast('管理人室に、鍵の返却日のお知らせが届いています。');
  if(!modal.open&&!occupied()&&path.length&&!state.pending.length)startNextWalk();
- sound.play(state,fast||modal.open||paused);
+ if(visit&&!modal.open&&!occupied()&&!path.length&&!state.pending.length){
+  const {person,place}=visit;visit=undefined;
+  if(place===state.actors[P]!.locationId){
+   if(state.actors[person]?.locationId===place&&!moving(person))talk(person);
+   else toast('もう移動したようです。地図で今いる場所を探せます。');
+  }
+ }
+ sound.play(state,fast||walkingQuickly()||modal.open||paused);
  if(state.tick%1200===0)try{saves.autosave(sim);}catch(error){toast(`自動保存できませんでした：${error instanceof Error?error.message:String(error)}`,true);}
  renderUI();}
 
@@ -524,8 +534,8 @@ $('follow').onclick=()=>renderer.follow();
 for(const d of districts){const e=button(d.name,()=>renderer.focus(d.x,d.id==='market'?1000:450));e.dataset.district=d.id;$('districts').append(e);}
 const mini=$<HTMLCanvasElement>('minimap');mini.onclick=e=>renderer.miniFocus(mini,e);
 $('map').onclick=mapMenu;$('inventory').onclick=inventory;$('notebook').onclick=notebook;$('save-menu').onclick=()=>saveMenu();$('help').onclick=()=>help();
-$('pause').onclick=()=>{paused=!paused;syncPause();renderGuide();};$('wait').onclick=()=>{paused=false;fast=!fast;path=[];syncPause();uiSignature='';renderUI();};
-$('cancel').onclick=()=>{const a=occupied();if(a){path=[];if(definitions.get(a.definitionId)!.movement)toast('今の道を歩き終えたら、そこで止まります。');else sim.enqueue({kind:'cancel',actorId:P,instanceId:a.id});}};
+$('pause').onclick=()=>{paused=!paused;syncPause();renderGuide();};$('wait').onclick=()=>{paused=false;fast=!fast;path=[];visit=undefined;syncPause();uiSignature='';renderUI();};
+$('cancel').onclick=()=>{const a=occupied();if(a){path=[];visit=undefined;if(definitions.get(a.definitionId)!.movement)toast('今の道を歩き終えたら、そこで止まります。');else sim.enqueue({kind:'cancel',actorId:P,instanceId:a.id});}};
 document.addEventListener('keydown',e=>{if(modal.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||((e.key==='Enter'||e.key===' ')&&e.target instanceof HTMLButtonElement))return;const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '].includes(key))e.preventDefault();if(key==='escape'){paused=!paused;syncPause();renderGuide();}if(key==='m')mapMenu();if(key==='i')inventory();if(key==='j')notebook();if(key==='e'||key==='enter'){const person=content.actors.find(a=>a.id!==P&&state.actors[a.id]!.locationId===state.actors[P]!.locationId&&!moving(a.id));if(person)talk(person.id);}
  const directions:Record<string,number[]>={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};const dir=directions[key];if(dir){const p=places.get(state.actors[P]!.locationId)!;const candidates=p.links.map(id=>places.get(id)!).map(q=>({q,dot:((q.x-p.x)*dir[0]!+(q.y-p.y)*dir[1]!)/Math.hypot(q.x-p.x,q.y-p.y)})).sort((a,b)=>b.dot-a.dot);if(candidates[0]!.dot>.2)walk(candidates[0]!.q.id);}});
 document.addEventListener('visibilitychange',syncPause);
@@ -537,18 +547,35 @@ function updateView(){
  currentView=key;stageCanvas.hidden=!visible;canvas.hidden=visible;
  $('scene-tools').hidden=!visible;
  document.body.classList.toggle('near',visible);
- $('view-title').textContent=visible?(spot==='court'?'西口の中庭':'小劇場の人々'):'街の全体マップ';
- $('scene-tip').textContent=spot==='court'?'人や部屋を選んで歩く　◆ あなた':'気になる人を選んで話す';
+ $('view-title').textContent=visible&&spot?viewTitles[spot]:'街の全体マップ';
+ $('scene-tip').textContent=spot==='stage'?'舞台や客席の人物を選んで話す':'人を選んで話しに行く　◆ あなた';
  $('scene-pause').textContent=paused?'街を動かす':'一時停止';
  $('close-view').setAttribute('aria-pressed',String(visible));
  $('far-view').setAttribute('aria-pressed',String(!visible));
 }
+function streetMenu(){
+ open('街角へ歩く','ロードンデン　／　景色の見える場所');
+ paragraph('行き先まで、いつもの通りや階段を歩いて向かいます。');
+ for(const [id,label] of corners){
+  const destination=button(label,()=>{
+   if(occupied()){toast('いまの道を歩き終えてから選べます。');return}
+   near=true;close();walk(id);
+  },'start');
+  destination.dataset.corner=id;
+  body.append(destination);
+ }
+}
+$('corners').onclick=streetMenu;
+$('pace').onclick=()=>{
+ brisk=!brisk;
+ $('pace').setAttribute('aria-pressed',String(brisk));
+ $('pace').textContent=brisk?'歩行 ×4':'歩行 ×1';
+ toast(brisk?'歩いている間だけ、街の時間も一緒に4倍速で進みます。':'いつもの速さで歩きます。');
+};
+function walkingQuickly(){return brisk&&!!moving(P)}
 $('close-view').onclick=()=>{
- if(!sceneAt(state.actors[P]!.locationId)){
-  open('街に寄る','見たい場所まで歩く');
-  for(const [id,name] of [['street','西口の中庭'],['audience','小劇場の客席'],['stage','舞台'],['rehearsal','稽古場']] as const)
-   body.append(button(name,()=>{near=true;close();walk(id)},'start'));
- }else {near=true;updateView()}
+ if(!sceneAt(state.actors[P]!.locationId))streetMenu();
+ else {near=true;updateView()}
 };
 $('far-view').onclick=()=>{near=false;renderer.follow();updateView()};
 $('scene-pause').onclick=()=>{$('pause').click();updateView()};
@@ -556,7 +583,13 @@ $('sound').onclick=async()=>{try{const on=await sound.toggle();$('sound').textCo
  catch{toast('この環境では音を再生できません。',true)}};
 stageCanvas.onclick=e=>{
  const hit=scenes.hit(e);if(!hit||modal.open)return;
- if(hit.to!==state.actors[P]!.locationId){walk(hit.to);return}
+ if(hit.to!==state.actors[P]!.locationId){walk(hit.to,hit.person);return}
+ if(hit.board){
+  const readBoard=interactions.find(i=>i.id==='early.look');
+  if(readBoard&&usable(readBoard))contextAction(readBoard);
+  else toast(state.facts['early.look']?'駅方面の便は毎時二十分発。':'歩き終えてから、乗場の表示を確かめよう。');
+  return;
+ }
  if(hit.person&&hit.person!==P&&state.actors[hit.person]!.locationId===hit.to)talk(hit.person);
  else toast('ここでは「声をかける」と「あたりを見る」が使えます。');
 };
@@ -657,7 +690,11 @@ function ending(stay:boolean){
  body.append(button('思い出を見る',desk,'start'),button('この街をもう少し歩く',close,'start primary'));
 }
 
-function frame(now:number){const delta=Math.max(0,Math.min(100,now-lastFrame));lastFrame=now;try{clock.advance(delta*(fast?4:1),tick);}catch(error){paused=true;syncPause();toast(`街を一時停止しました：${error instanceof Error?error.message:String(error)}`,true);}const sub=paused||modal.open||document.hidden?0:Math.min(1,(now-lastTickTime)/100);
+function frame(now:number){const delta=Math.max(0,Math.min(100,now-lastFrame));lastFrame=now;try{// Check after each substep. Arrival, an automatic conversation, or the
+ // end of a wait can occur on the first of four ticks in this frame.
+ clock.advance(delta,tick);
+ for(let i=1;i<4&&!paused&&!modal.open&&!document.hidden&&(fast||walkingQuickly());i++)clock.advance(delta,tick);
+ }catch(error){paused=true;syncPause();toast(`街を一時停止しました：${error instanceof Error?error.message:String(error)}`,true);}const sub=paused||modal.open||document.hidden?0:Math.min(1,Math.max(0,now-lastTickTime)*(fast||walkingQuickly()?4:1)/100);
  if(!modal.open){if(!stageCanvas.hidden)scenes.draw(state,sub);else{renderer.drawMini(mini,state);renderer.draw(state,path,sub)}}
  requestAnimationFrame(frame);}
 Promise.all([renderer.load(),scenes.load()]).then(()=>{

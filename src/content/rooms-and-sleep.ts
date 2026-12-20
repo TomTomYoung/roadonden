@@ -155,7 +155,7 @@ export function installRoomsAndSleep(t:Tools){
  propose('bee.level','平らな床で様子を見ることを相談する',[BEE],{who:BEE},'ビー自身がゆりかごを平らな床へ置き、そばで子の呼吸と眠りを確かめる。',all(knows(BEE,'cradle.edge'),fact('finn.stable',false),not(agreement('bee.hold',[P,BEE]))));
  propose('bee.hold','本人の腕で抱いて落ち着ける方法を相談する',[BEE],{who:BEE},'ビー自身が抱いて寝かせ、眠りが安定するまで見守る。主人公は赤ん坊を運ばない。',all(knows(P,'bee.rocking'),fact('finn.stable',false),not(agreement('bee.level',[P,BEE]))));
  auto(BEE,'bee.level','ゆりかごを平らな床へ置き、脚を確かめる','vera',ca(accepted('bee.level'),cn(b('cradle.level'))),all(at(FINN,'vera'),held('cradle',place('vera')),fact('cradle.level',false)),[set('cradle.level')],25,85);
- auto(BEE,'bee.hold','フィンを自分の腕で抱く','vera',ca(accepted('bee.hold'),cn(b('finn.held'))),all(at(FINN,'vera'),fact('finn.held',false),fact('finn.stable',false)),[set('finn.held')],15,85);
+ auto(BEE,'bee.hold','フィンを自分の腕で抱く','vera',ca(accepted('bee.hold'),cn(b('finn.held')),cn(b('finn.stable'))),all(at(FINN,'vera'),fact('finn.held',false),fact('finn.stable',false)),[set('finn.held')],15,85);
  const safe=any(fact('cradle.level'),fact('finn.held'));
  action('bee.soothe','子の身体と呼吸を見ながら落ち着くのを待つ',[BEE,FINN],all(at(BEE,'vera'),at(FINN,'vera'),safe,fact('finn.quiet',false)),[set('finn.quiet')],35);
  rule(BEE,'bee.soothe',ca(here('vera'),{op:'any',conditions:[b('cradle.level'),b('finn.held')]},cn(b('finn.quiet'))),80);

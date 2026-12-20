@@ -1,3 +1,4 @@
+import {compactHistory,restoreHistory} from './history.ts';
 import type {Store} from './saves.ts';
 
 // Keep exported JSON intact. Compress only localStorage values, where five copies
@@ -8,7 +9,16 @@ const prefix='RD9L1:';
 const limit=0xd800;
 const maxBytes=64*1024*1024;
 
+const historyPrefix='RD14H1:';
 export function pack(json:string):string{
+  const data=compactHistory(json);
+  if(!data)return encode(json);
+  // Start a fresh dictionary for each stream. Otherwise the first 55k
+  // phrases from names and evidence would also have to encode numeric deltas.
+  const [head,table,rows]=data.map(encode) as [string,string,string];
+  return historyPrefix+head.length+':'+table.length+':'+head+table+rows;
+}
+function encode(json:string):string{
   if(json.length<1024)return json;
   const bytes=new TextEncoder().encode(json);
   if(bytes.length>maxBytes)return json;
@@ -27,6 +37,14 @@ export function pack(json:string):string{
 }
 
 export function unpack(value:string):string{
+  if(!value.startsWith(historyPrefix))return decode(value);
+  const match=/^RD14H1:([0-9]{1,8}):([0-9]{1,8}):/.exec(value);
+  if(!match)throw new Error('保存枠の圧縮履歴が壊れています。');
+  const start=match[0].length,end=start+Number(match[1]),offset=end+Number(match[2]);
+  if(offset>=value.length)throw new Error('保存枠の圧縮履歴が壊れています。');
+  return restoreHistory(decode(value.slice(start,end)),decode(value.slice(end,offset)),decode(value.slice(offset)));
+}
+function decode(value:string):string{
   if(!value.startsWith(prefix))return value;
   const separator=value.indexOf(':',prefix.length);
   const length=Number(value.slice(prefix.length,separator));
@@ -63,4 +81,19 @@ export function townSlots(storage:Store):Store{
     getItem(key){const value=storage.getItem(key);return value===null?null:unpack(value);},
     setItem(key,value){storage.setItem(key,pack(value));}
   };
+}
+
+// The original v14 reader cannot decode the new event table. Share the save
+// format for import/export but never write the table into an older game's slot.
+export const currentSlots='roadonden:town:v14.1:';
+const priorSlots='roadonden:town:v14:';
+export function streetSlots(storage:Store):Store{
+ return townSlots({
+  getItem(key){
+   const current=storage.getItem(key);
+   if(current!==null||!key.startsWith(currentSlots))return current;
+   return storage.getItem(priorSlots+key.slice(currentSlots.length));
+  },
+  setItem(key,value){storage.setItem(key,value)}
+ });
 }

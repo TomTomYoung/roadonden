@@ -717,7 +717,9 @@
       const d = c2.loans.find((x) => x.id === id);
       if (l.status === "returned") requireThat(sameCustody(s.objects[d.objectId].custody, { kind: "place", id: d.returnLocationId }) || sameCustody(s.objects[d.objectId].custody, { kind: "actor", id: d.lenderId }), "\u8FD4\u5374\u5148\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
     }
-    const earlierEvents = /* @__PURE__ */ new Set();
+    const earlierEvents = /* @__PURE__ */ new Map();
+    const received = /* @__PURE__ */ new Map();
+    const accepted = /* @__PURE__ */ new Map();
     let previousId = 0;
     let previousTick = 0;
     for (const e of s.events) {
@@ -736,7 +738,19 @@
       Object.values(e.payload).forEach((v) => val(v, "payload"));
       array(e.causalEventIds, "event.causes");
       e.causalEventIds.forEach((id) => requireThat(earlierEvents.has(id), "\u56E0\u679C\u5143\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093"));
-      earlierEvents.add(e.id);
+      earlierEvents.set(e.id, e);
+      if (e.type === "engine.information.received" && typeof e.payload.sourceEventId === "number") {
+        for (const id of e.actorIds) {
+          if (!received.has(id)) received.set(id, /* @__PURE__ */ new Set());
+          received.get(id).add(e.payload.sourceEventId);
+        }
+      }
+      if (e.type === "engine.agreement.accepted") {
+        for (const id of e.actorIds) {
+          if (!accepted.has(id)) accepted.set(id, []);
+          accepted.get(id).push(e);
+        }
+      }
     }
     requireThat(s.nextEventId > previousId, "\u6B21\u306E\u30A4\u30D9\u30F3\u30C8\u756A\u53F7\u304C\u91CD\u8907\u3057\u307E\u3059");
     const startedInstances = s.events.filter((e) => e.type === "engine.action.started");
@@ -745,7 +759,7 @@
       return e.payload.instanceId;
     });
     requireThat(new Set(startIds).size === startIds.length, "\u958B\u59CB\u3057\u305F\u884C\u70BA\u756A\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
-    requireThat(s.nextActionId === Math.max(0, ...startIds) + 1, "\u6B21\u306E\u884C\u70BA\u756A\u53F7\u304C\u5C65\u6B74\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
+    requireThat(s.nextActionId === startIds.reduce((top, id) => Math.max(top, id), 0) + 1, "\u6B21\u306E\u884C\u70BA\u756A\u53F7\u304C\u5C65\u6B74\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
     for (const [id, a] of Object.entries(s.actors)) {
       record2(a, "actor");
       ref(a.locationId, c2.places, "actor.place");
@@ -762,9 +776,9 @@
         str(b.sourceId, "belief.source");
         str(b.revisionReason, "revisionReason");
         array(b.evidenceEventIds, "evidence");
-        b.evidenceEventIds.forEach((eid) => requireThat(s.events.some((e) => e.id === eid && e.tick <= b.acquiredAt), "\u8A8D\u8B58\u306E\u8A3C\u62E0\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093"));
+        b.evidenceEventIds.forEach((eid) => requireThat((earlierEvents.get(eid)?.tick ?? Infinity) <= b.acquiredAt, "\u8A8D\u8B58\u306E\u8A3C\u62E0\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093"));
         if (b.sourceKind !== "memory") {
-          const evidence = b.evidenceEventIds.map((eid) => s.events.find((e) => e.id === eid));
+          const evidence = b.evidenceEventIds.map((eid) => earlierEvents.get(eid));
           const source = evidence.find((e) => b.sourceKind === "observation" ? e.type === "engine.observed" && e.actorIds.includes(id) && e.payload.clueId === b.sourceId && e.payload.propositionId === pid && (e.payload.value ? "believe" : "deny") === b.stance : e.type === "engine.spoken" && e.actorIds.includes(b.sourceId) && e.payload.recipientId === id && e.payload.propositionId === pid && e.payload.stance === b.stance);
           requireThat(source && evidence.some((e) => e.type === "engine.information.received" && e.actorIds.includes(id) && e.tick === b.acquiredAt && e.payload.sourceEventId === source.id), "\u8A8D\u8B58\u306E\u53D6\u5F97\u7D4C\u8DEF\u304C\u3042\u308A\u307E\u305B\u3093");
           requireThat(b.sourceKind !== "inference", "\u63A8\u8AD6\u306B\u3088\u308B\u8A8D\u8B58\u751F\u6210\u306F\u307E\u3060\u672A\u5BFE\u5FDC\u3067\u3059");
@@ -776,8 +790,11 @@
         requireThat(version <= c2.agreements.find((x) => x.id === aid).version, "\u672A\u77E5\u306E\u7D04\u675F\u7248");
       }
       for (const [aid, version] of Object.entries(a.accepted)) requireThat(a.offered[aid] === version, "\u77E5\u3089\u306A\u3044\u7D04\u675F\u3092\u53D7\u8AFE\u3057\u3066\u3044\u307E\u3059");
-      for (const [aid, version] of Object.entries(a.accepted)) requireThat(s.events.some((e) => e.type === "engine.agreement.accepted" && e.actorIds.includes(id) && e.payload.agreementId === aid && e.payload.version === version), "\u53D7\u8AFE\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
-      for (const [aid, version] of Object.entries(a.offered)) requireThat(s.events.some((e) => e.type === "engine.information.received" && e.actorIds.includes(id) && s.events.some((source) => source.id === e.payload.sourceEventId && source.type === "engine.agreement.offered" && source.payload.agreementId === aid && source.payload.version === version)), "\u63D0\u6848\u3092\u53D7\u3051\u53D6\u3063\u305F\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
+      for (const [aid, version] of Object.entries(a.accepted)) requireThat(accepted.get(id)?.some((e) => e.payload.agreementId === aid && e.payload.version === version), "\u53D7\u8AFE\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
+      for (const [aid, version] of Object.entries(a.offered)) requireThat([...received.get(id) ?? []].some((eid) => {
+        const source = earlierEvents.get(eid);
+        return source?.type === "engine.agreement.offered" && source.payload.agreementId === aid && source.payload.version === version;
+      }), "\u63D0\u6848\u3092\u53D7\u3051\u53D6\u3063\u305F\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
       for (const [rid, retry] of Object.entries(a.retryAt)) {
         requireThat(c2.actors.find((x) => x.id === id).rules.some((r) => r.id === rid), "\u672A\u77E5\u306E\u518D\u8A66\u884C\u898F\u5247");
         int(retry, "retryAt");
@@ -818,7 +835,8 @@
       strings(a.resources, "action.resources");
       unique(a.resources, "action.resources");
       requireThat([...a.resources].sort().join("|") === (a.phase === "running" ? actionResources(d) : recoveryResources(d)).join("|"), "\u4E88\u7D04\u304C\u884C\u70BA\u5B9A\u7FA9\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
-      requireThat(s.events.some((e) => e.id === a.startEventId && e.tick === a.startedAt && e.type === "engine.action.started" && e.payload.instanceId === a.id && e.payload.actionId === a.definitionId), "\u884C\u70BA\u958B\u59CB\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
+      const begin = earlierEvents.get(a.startEventId);
+      requireThat(begin?.tick === a.startedAt && begin.type === "engine.action.started" && begin.payload.instanceId === a.id && begin.payload.actionId === a.definitionId, "\u884C\u70BA\u958B\u59CB\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
       strings(a.appliedEffectIds, "appliedEffectIds");
       requireThat(a.abortReason === null || typeof a.abortReason === "string", "\u4E2D\u65AD\u7406\u7531\u304C\u4E0D\u6B63\u3067\u3059");
       if (a.phase === "running") requireThat(a.abortReason === null && a.appliedEffectIds.length === 0 && a.elapsedTicks === s.tick - a.startedAt, "\u5B9F\u884C\u4E2D\u884C\u70BA\u306E\u9032\u884C\u304C\u4E0D\u6B63\u3067\u3059");
@@ -833,20 +851,23 @@
       ref(id, c2.actors, "completion.actor");
       record2(completion, "completion");
       const actor2 = c2.actors.find((a) => a.id === id);
-      const e = s.events.find((e2) => e2.id === completion.eventId);
+      const e = earlierEvents.get(completion.eventId);
       requireThat(e?.type === "engine.goal.completed" && e.actorIds.includes(id) && e.tick === completion.achievedAt, "\u9054\u6210\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
       requireThat(completion.goalVersion === 1 && completion.postGoalContractVersion === actor2.postGoalContract.version, "\u9054\u6210\u306E\u7248\u304C\u4E0D\u6B63\u3067\u3059");
       array(completion.evidenceEventIds, "completion.evidence");
       requireThat(completion.evidenceEventIds.length > 0, "\u751F\u6D3B\u5B9F\u884C\u306E\u8A3C\u62E0\u304C\u3042\u308A\u307E\u305B\u3093");
-      completion.evidenceEventIds.forEach((eid) => requireThat(s.events.some((e2) => e2.id === eid && e2.actorIds.includes(id) && actor2.goalEvidence.includes(e2.type) && e2.tick <= completion.achievedAt), "\u751F\u6D3B\u5B9F\u884C\u306E\u8A3C\u62E0\u304C\u4E0D\u6B63\u3067\u3059"));
+      completion.evidenceEventIds.forEach((eid) => {
+        const proof = earlierEvents.get(eid);
+        requireThat(proof?.actorIds.includes(id) && actor2.goalEvidence.includes(proof.type) && proof.tick <= completion.achievedAt, "\u751F\u6D3B\u5B9F\u884C\u306E\u8A3C\u62E0\u304C\u4E0D\u6B63\u3067\u3059");
+      });
       requireThat(s.actors[id].routineMode === "ordinary", "\u9054\u6210\u5F8C\u306E\u901A\u5E38\u751F\u6D3B\u3078\u79FB\u884C\u3057\u3066\u3044\u307E\u305B\u3093");
     }
-    for (const [id, eid] of Object.entries(s.knownCompletions)) requireThat(s.completions[id]?.eventId === eid && s.events.some((e) => e.type === "engine.information.received" && e.actorIds.includes("player") && e.payload.sourceEventId === eid), "\u4E3B\u4EBA\u516C\u306E\u9054\u6210\u78BA\u8A8D\u306B\u53D6\u5F97\u7D4C\u8DEF\u304C\u3042\u308A\u307E\u305B\u3093");
+    for (const [id, eid] of Object.entries(s.knownCompletions)) requireThat(s.completions[id]?.eventId === eid && received.get("player")?.has(eid), "\u4E3B\u4EBA\u516C\u306E\u9054\u6210\u78BA\u8A8D\u306B\u53D6\u5F97\u7D4C\u8DEF\u304C\u3042\u308A\u307E\u305B\u3093");
     for (const d of s.deliveries) {
       record2(d, "delivery");
       int(d.dueAt, "delivery.dueAt", s.tick + 1);
       ref(d.recipientId, c2.actors, "delivery.recipient");
-      requireThat(s.events.some((e) => e.id === d.eventId), "\u914D\u9001\u5143\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
+      requireThat(earlierEvents.has(d.eventId), "\u914D\u9001\u5143\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
       str(d.sourceId, "delivery.source");
       switch (d.kind) {
         case "observation":

@@ -1,6 +1,6 @@
 {
   "name": "roadonden",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,6 +11,7 @@
     "check": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "build": "node scripts/build.mjs",
+    "test:town": "node scripts/walk-all.mjs",
     "verify": "npm run check && npm test && npm run build"
   },
   "devDependencies": {

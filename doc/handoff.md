@@ -1,6 +1,12 @@
 # ハンドオフ
 
-2026年12月20日更新　TomTomYoung/roadonden　town-0.14.0
+2026年12月20日更新　TomTomYoung/roadonden　0.14.1
+
+## 郵便坂から東口まで
+
+郵便坂・郵便室・東口の停留所・旅の宿は `src/game/east.ts` と `src/game/scenes.ts` を参照。近景で人物を選んだときは到着時に相手の位置を再確認します。「歩行 ×4」は時間の刻み方を保ちながら、歩行中だけ同じシミュレーションを速く進めます。
+
+長時間試験で、寝かしつけたあとのビーの再試行と、張り紙を留めたあとのファニーの往復を解消しました。保存の検査では受信履歴と証拠を索引で引きます。
 
 ## 百人の夕暮れ
 
@@ -10,7 +16,7 @@
 
 「二つ目のカップ」は控室と台本の確認室から始まります。案内は幕が未解決の時だけ「いち、にい、さん」を挟みます。試演後、役者が提案し、役者と作者が別々に署名します。正本の差し替え頁と両者の受諾、灯り、袖の合図帳、客席、緞帳の状態を本番中も検査します。ヴェラの達成は終幕を演じ終えた時、ジュリアンの達成は客席での感想確認です。詳細は [二つ目のカップ](dinner-status.md#二つ目のカップ) を参照。
 
-登録と行動は `src/content/theatre.ts`、案内と手帳は `src/game/theatre-guide.ts`、舞台の道具と照明は `src/game/theatre-art.ts` にあります。アルマの縫製のための移動は `hem.free` で終了します。以後の客席行きと競合させないでください。照明係と踊り手の個別の物語は次の範囲です。
+登録と行動は `src/content/theatre.ts`、案内と手帳は `src/game/theatre-guide.ts`、舞台の道具と照明は `src/game/theatre-art.ts` にあります。アルマの縫製のための移動は `hem.free` で終了します。以後の客席行きと競合させないでください。照明係と踊り手の話は「寄り道」の「追いかけてくる光」にあります。
 
 ## 放課後の制作室
 
@@ -92,18 +98,16 @@ C037〜C043・C046〜C047の9人、屋外5地点、小道具14点を追加しま
 
 市場の登録は `src/content/market.ts`、計量・粉袋・返却樽は `src/content/market-deliveries.ts`、窯との接続は `src/content/supplies-and-calibration.ts` です。歩行カタログを作る前に全員を登録し、一般観測を設定するときに乳児を除外します。案内は `src/game/market-guide.ts`、描画は `src/game/renderer.ts` を参照してください。ドット絵252点を `npm run assets` で再生成できます。
 
-保存は `schemaVersion: 2`、`roadonden:town:v14:`。手動3枠と自動2世代を `src/storage/town-slots.ts` で圧縮し、短い記録はそのまま書きます。書出し用JSONは可読なままです。空き容量の上限はブラウザーに依存します。旧版は保存画面から該当する版を開いてください。小劇場版はJSONまたは読める旧保存枠から引き継げます。
+保存は `schemaVersion: 2`、`contentVersion: town-0.14.0`、`roadonden:town:v14.1:`。空き枠は旧 `roadonden:town:v14:` を参照します。長い履歴は `src/storage/history.ts` で重複をまとめ、保存時刻やイベント番号の差を記録します。手動3枠と自動2世代を `src/storage/town-slots.ts` で圧縮し、短い記録はそのまま書きます。書出し用JSONは可読なままです。空き容量の上限はブラウザーに依存します。旧版は保存画面から該当する版を開いてください。小劇場版はJSONまたは読める旧保存枠から引き継げます。
 
 前版は `legacy/town-0.13.0.html` に保存し、旧版を指す相対リンクを調整しました。
 
 ## 検証
 
-Node.js 24以上で `npm ci`、`npm run verify`。従来の132件に今回の5件を加えました。小劇場の6件は二つの終幕に対応するお茶の検査を含みます。
+Node.js 24以上で `npm ci`、`npm run verify`。`npm run test:town` は長時間の通し試験です。前の章の記録を使って再検査する場合は、例えば `npm run test:town -- theatre` で小劇場の直後から再開できます。小劇場の6件は二つの終幕に対応するお茶の検査を含みます。
 
 ブラウザー検査は `scripts/browser-theatre-check.mjs`、`scripts/browser-school-check.mjs`、`browser-loom-check.mjs`、`browser-yard-check.mjs`、`browser-market-check.mjs`、`browser-welcome-check.mjs`、`browser-dinner-check.mjs`、`browser-rooms-check.mjs`、`browser-postal-check.mjs`、`browser-nightwatch-check.mjs`、`browser-supplies-check.mjs`、`browser-check.mjs` を個別に実行します。必要に応じて `PLAYWRIGHT_MODULE` と `CHROMIUM_EXECUTABLE` を設定してください。
 
 ## 次の作業
 
-全100人を同じ街で通す長時間試験を追加し、達成後に残る接客、同時作業、離れた場所の合図、移動中のロードを検査します。
-
-近景の次の候補は郵便坂と東口。地図と同じ接続、時間、持ち物の所在を保ちます。
+別解を選ぶ順番を変えて同じ街を通すこと、移動中の保存と再開を実ブラウザーで確認することが残っています。次の近景の候補は市場通りと共同工房です。
