@@ -197,28 +197,44 @@ export function validateState(input: unknown, c: Content): asserts input is Worl
   Object.values(s.facts).forEach(v => val(v, 'fact')); Object.values(s.services).forEach(v => bool(v, 'service'));
   sameKeys(s.loans, (c.loans ?? []).map(l => l.id), 'loans');
   for (const [id, l] of Object.entries(s.loans)) { record(l, 'loan'); requireThat(['available','borrowed','returned'].includes(l.status), '貸借状態が不正です'); if (l.borrowedAt !== null) { int(l.borrowedAt, 'borrowedAt'); requireThat(l.borrowedAt <= s.tick, '未来の貸借'); } if (l.returnedAt !== null) { int(l.returnedAt, 'returnedAt'); requireThat(l.borrowedAt !== null && l.returnedAt >= l.borrowedAt && l.returnedAt <= s.tick, '返却時刻が不正です'); } requireThat((l.status === 'available') === (l.borrowedAt === null) && (l.status === 'returned') === (l.returnedAt !== null), '貸借記録が一致しません'); const d = c.loans!.find(x => x.id === id)!; if (l.status === 'returned') requireThat(sameCustody(s.objects[d.objectId]!.custody, {kind:'place',id:d.returnLocationId}) || sameCustody(s.objects[d.objectId]!.custody, {kind:'actor',id:d.lenderId}), '返却先が一致しません'); }
-  const earlierEvents = new Set<number>();
+  // IDs must increase but may have gaps. Validate evidence against the exact
+  // event once instead of scanning the entire town history for each belief.
+  const earlierEvents = new Map<number, WorldState['events'][number]>();
+  const received = new Map<string, Set<number>>();
+  const accepted = new Map<string, WorldState['events']>();
   let previousId = 0; let previousTick = 0;
   for (const e of s.events) {
     record(e, 'event'); int(e.id, 'event.id', previousId + 1); int(e.tick, 'event.tick', previousTick); requireThat(e.tick <= s.tick, '未来のイベント'); previousId = e.id; previousTick = e.tick;
     str(e.type, 'event.type'); strings(e.actorIds, 'event.actors'); e.actorIds.forEach(id => ref(id, c.actors, 'event.actor')); strings(e.subjectIds, 'event.subjects'); ref(e.locationId, c.places, 'event.place'); record(e.payload, 'payload'); Object.values(e.payload).forEach(v => val(v, 'payload'));
     array(e.causalEventIds, 'event.causes'); e.causalEventIds.forEach(id => requireThat(earlierEvents.has(id), '因果元の出来事がありません'));
-    earlierEvents.add(e.id);
+    earlierEvents.set(e.id,e);
+    if(e.type==='engine.information.received'&&typeof e.payload.sourceEventId==='number'){
+      for(const id of e.actorIds){
+        if(!received.has(id))received.set(id,new Set());
+        received.get(id)!.add(e.payload.sourceEventId);
+      }
+    }
+    if(e.type==='engine.agreement.accepted'){
+      for(const id of e.actorIds){
+        if(!accepted.has(id))accepted.set(id,[]);
+        accepted.get(id)!.push(e);
+      }
+    }
   }
   requireThat(s.nextEventId > previousId, '次のイベント番号が重複します');
   const startedInstances = s.events.filter(e => e.type === 'engine.action.started');
   const startIds = startedInstances.map(e => { int(e.payload.instanceId, 'started.instanceId', 1); return e.payload.instanceId; });
   requireThat(new Set(startIds).size === startIds.length, '開始した行為番号が重複しています');
-  requireThat(s.nextActionId === Math.max(0, ...startIds) + 1, '次の行為番号が履歴と一致しません');
+  requireThat(s.nextActionId === startIds.reduce((top,id)=>Math.max(top,id),0) + 1, '次の行為番号が履歴と一致しません');
   for (const [id, a] of Object.entries(s.actors)) {
     record(a, 'actor'); ref(a.locationId, c.places, 'actor.place'); requireThat(['problem','ordinary'].includes(a.routineMode), '生活状態が不正です');
     for (const k of ['beliefs','accepted','offered','retryAt'] as const) record(a[k], `actor.${k}`);
     for (const [pid, b] of Object.entries(a.beliefs)) {
       record(b, 'belief'); ref(pid, c.propositions, 'belief.proposition'); requireThat(b.propositionId === pid, '認識IDが一致しません'); stance(b.stance); int(b.acquiredAt, 'acquiredAt'); requireThat(b.acquiredAt <= s.tick, '未来の認識');
       requireThat(['memory','observation','testimony','inference'].includes(b.sourceKind), '認識の出典が不正です'); str(b.sourceId, 'belief.source'); str(b.revisionReason, 'revisionReason'); array(b.evidenceEventIds, 'evidence');
-      b.evidenceEventIds.forEach(eid => requireThat(s.events.some(e => e.id === eid && e.tick <= b.acquiredAt), '認識の証拠イベントがありません'));
+      b.evidenceEventIds.forEach(eid => requireThat((earlierEvents.get(eid)?.tick??Infinity) <= b.acquiredAt, '認識の証拠イベントがありません'));
       if (b.sourceKind !== 'memory') {
-        const evidence = b.evidenceEventIds.map(eid => s.events.find(e => e.id === eid)!);
+        const evidence = b.evidenceEventIds.map(eid => earlierEvents.get(eid)!);
         const source = evidence.find(e => b.sourceKind === 'observation'
           ? e.type === 'engine.observed' && e.actorIds.includes(id) && e.payload.clueId === b.sourceId && e.payload.propositionId === pid && (e.payload.value ? 'believe' : 'deny') === b.stance
           : e.type === 'engine.spoken' && e.actorIds.includes(b.sourceId) && e.payload.recipientId === id && e.payload.propositionId === pid && e.payload.stance === b.stance);
@@ -228,8 +244,11 @@ export function validateState(input: unknown, c: Content): asserts input is Worl
     }
     for (const k of ['accepted','offered'] as const) for (const [aid, version] of Object.entries(a[k])) { ref(aid, c.agreements, k); int(version, 'agreement.version', 1); requireThat(version <= c.agreements.find(x => x.id === aid)!.version, '未知の約束版'); }
     for (const [aid, version] of Object.entries(a.accepted)) requireThat(a.offered[aid] === version, '知らない約束を受諾しています');
-    for (const [aid, version] of Object.entries(a.accepted)) requireThat(s.events.some(e => e.type === 'engine.agreement.accepted' && e.actorIds.includes(id) && e.payload.agreementId === aid && e.payload.version === version), '受諾の出来事がありません');
-    for (const [aid, version] of Object.entries(a.offered)) requireThat(s.events.some(e => e.type === 'engine.information.received' && e.actorIds.includes(id) && s.events.some(source => source.id === e.payload.sourceEventId && source.type === 'engine.agreement.offered' && source.payload.agreementId === aid && source.payload.version === version)), '提案を受け取った出来事がありません');
+    for (const [aid, version] of Object.entries(a.accepted)) requireThat(accepted.get(id)?.some(e => e.payload.agreementId === aid && e.payload.version === version), '受諾の出来事がありません');
+    for (const [aid, version] of Object.entries(a.offered)) requireThat([...(received.get(id)??[])].some(eid=>{
+      const source=earlierEvents.get(eid);
+      return source?.type==='engine.agreement.offered'&&source.payload.agreementId===aid&&source.payload.version===version;
+    }), '提案を受け取った出来事がありません');
     for (const [rid, retry] of Object.entries(a.retryAt)) { requireThat(c.actors.find(x => x.id === id)!.rules.some(r => r.id === rid), '未知の再試行規則'); int(retry, 'retryAt'); }
   }
   for (const [id, o] of Object.entries(s.objects)) {
@@ -246,7 +265,8 @@ export function validateState(input: unknown, c: Content): asserts input is Worl
     const d = c.actions.find(x => x.id === a.definitionId)!;
     requireThat(a.phase === 'running' || (a.phase === 'recovering' && d.recovery), '行為の段階が不正です'); int(a.startedAt, 'startedAt'); requireThat(a.startedAt <= s.tick, '未来の行為'); int(a.elapsedTicks, 'elapsedTicks'); requireThat(a.elapsedTicks < (a.phase === 'running' ? d.durationTicks : d.recovery!.durationTicks), '終了済み行為が残っています');
     strings(a.resources, 'action.resources'); unique(a.resources, 'action.resources'); requireThat([...a.resources].sort().join('|') === (a.phase === 'running' ? actionResources(d) : recoveryResources(d)).join('|'), '予約が行為定義と一致しません');
-    requireThat(s.events.some(e => e.id === a.startEventId && e.tick === a.startedAt && e.type === 'engine.action.started' && e.payload.instanceId === a.id && e.payload.actionId === a.definitionId), '行為開始の証拠がありません');
+    const begin=earlierEvents.get(a.startEventId);
+    requireThat(begin?.tick === a.startedAt && begin.type === 'engine.action.started' && begin.payload.instanceId === a.id && begin.payload.actionId === a.definitionId, '行為開始の証拠がありません');
     strings(a.appliedEffectIds, 'appliedEffectIds'); requireThat(a.abortReason === null || typeof a.abortReason === 'string', '中断理由が不正です');
     if (a.phase === 'running') requireThat(a.abortReason === null && a.appliedEffectIds.length === 0 && a.elapsedTicks === s.tick - a.startedAt, '実行中行為の進行が不正です');
     else requireThat(typeof a.abortReason === 'string' && JSON.stringify(a.appliedEffectIds) === JSON.stringify(d.onAbort.map((_, i) => `${a.id}:running:abort:${i}`)) && s.events.some(e => e.type === 'engine.action.aborted' && e.payload.instanceId === a.id && Math.min(s.tick - e.tick, d.recovery!.durationTicks - 1) === a.elapsedTicks), '復旧の進行または適用済み効果が不正です');
@@ -255,14 +275,17 @@ export function validateState(input: unknown, c: Content): asserts input is Worl
   requireThat(JSON.stringify(Object.entries(locked).sort()) === JSON.stringify(Object.entries(s.reservations).sort()), '予約台帳が実行中行為と一致しません');
   for (const [id, completion] of Object.entries(s.completions)) {
     ref(id, c.actors, 'completion.actor'); record(completion, 'completion'); const actor = c.actors.find(a => a.id === id)!;
-    const e = s.events.find(e => e.id === completion.eventId); requireThat(e?.type === 'engine.goal.completed' && e.actorIds.includes(id) && e.tick === completion.achievedAt, '達成の出来事がありません');
+    const e = earlierEvents.get(completion.eventId); requireThat(e?.type === 'engine.goal.completed' && e.actorIds.includes(id) && e.tick === completion.achievedAt, '達成の出来事がありません');
     requireThat(completion.goalVersion === 1 && completion.postGoalContractVersion === actor.postGoalContract.version, '達成の版が不正です'); array(completion.evidenceEventIds, 'completion.evidence'); requireThat(completion.evidenceEventIds.length > 0, '生活実行の証拠がありません');
-    completion.evidenceEventIds.forEach(eid => requireThat(s.events.some(e => e.id === eid && e.actorIds.includes(id) && actor.goalEvidence.includes(e.type) && e.tick <= completion.achievedAt), '生活実行の証拠が不正です'));
+    completion.evidenceEventIds.forEach(eid => {
+      const proof=earlierEvents.get(eid);
+      requireThat(proof?.actorIds.includes(id) && actor.goalEvidence.includes(proof.type) && proof.tick <= completion.achievedAt, '生活実行の証拠が不正です');
+    });
     requireThat(s.actors[id]!.routineMode === 'ordinary', '達成後の通常生活へ移行していません');
   }
-  for (const [id, eid] of Object.entries(s.knownCompletions)) requireThat(s.completions[id]?.eventId === eid && s.events.some(e => e.type === 'engine.information.received' && e.actorIds.includes('player') && e.payload.sourceEventId === eid), '主人公の達成確認に取得経路がありません');
+  for (const [id, eid] of Object.entries(s.knownCompletions)) requireThat(s.completions[id]?.eventId === eid && received.get('player')?.has(eid), '主人公の達成確認に取得経路がありません');
   for (const d of s.deliveries) {
-    record(d, 'delivery'); int(d.dueAt, 'delivery.dueAt', s.tick + 1); ref(d.recipientId, c.actors, 'delivery.recipient'); requireThat(s.events.some(e => e.id === d.eventId), '配送元イベントがありません'); str(d.sourceId, 'delivery.source');
+    record(d, 'delivery'); int(d.dueAt, 'delivery.dueAt', s.tick + 1); ref(d.recipientId, c.actors, 'delivery.recipient'); requireThat(earlierEvents.has(d.eventId), '配送元イベントがありません'); str(d.sourceId, 'delivery.source');
     switch (d.kind) {
       case 'observation': case 'testimony': ref(d.propositionId, c.propositions, 'delivery.proposition'); stance(d.stance); break;
       case 'agreement': ref(d.agreementId, c.agreements, 'delivery.agreement'); int(d.version, 'delivery.version', 1); requireThat(d.version === c.agreements.find(a => a.id === d.agreementId)!.version, '配送する約束の版が不正です'); break;

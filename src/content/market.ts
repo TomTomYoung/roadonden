@@ -203,7 +203,7 @@ function installStalls(t:Tools) {
   local('pie.waiting','ファニーが下書きを持って店先に来た。',counter,false,all(at(FANNY,counter),held('piePoster',actor(FANNY))));
   step([GILES,FANNY],'pie.approved',counter,'店主と「最後の取り置きまで」の一行を読み合わせる',
     'ジャイルズが、閉店を四時としない今日の札を確認した。',b('pie.waiting'),held('piePoster',actor(FANNY)));
-  travel(FANNY,board,b('pie.approved'));
+  travel(FANNY,board,ca(b('pie.approved'),cn(b('pie.posted'))));
   step(FANNY,'pie.posted',board,'小さな日付を隠さず、今日の札を留める',
     '本日の予定　四時の鐘のあとも、最後の取り置きのお客さままで。',b('pie.approved'),
     held('piePoster',actor(FANNY)),[transfer('piePoster',actor(FANNY),place(board)),emit('life.C031',[FANNY],board)]);

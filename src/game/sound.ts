@@ -1,3 +1,4 @@
+import {departure} from './east.ts';
 import type {WorldState} from '../core/types.ts';
 import {blockPlaceById} from '../content/block.ts';
 // The world clock schedules gestures. Pausing never queues a future measure.
@@ -35,7 +36,13 @@ export class StreetSound {
   if(s.facts['rose.sounding']&&t%5===0)pulse('basil',[440,523,659,587][Math.floor(t/5)%4]!,.52,.037);
   if(!s.facts['bird.shelf']&&t%9===0)pulse('loom',t%18?115:79,.19,.057,'triangle');
   if(s.actions.some(a=>a.definitionId==='bell.test'&&a.elapsedTicks===4))pulse('H.hall2',1174,1.2,.06);
+  // Ambient sounds are attenuated by the real listener position.
+  const exit=departure(s);
+  if(exit!==undefined&&t>=exit&&t-exit<42&&t%3===0)pulse('shuttle',57+(t-exit)*1.16,.31,.038,'triangle');
   for(const q of s.actions){
+   if(q.definitionId==='seat.done'&&[3,9].includes(q.elapsedTicks))pulse('shuttle',q.elapsedTicks===3?622:494,.48,.051);
+   if(q.definitionId==='shift.way0'&&q.elapsedTicks===3)pulse('stayDesk',1046,.86,.045);
+   if(q.definitionId==='beatrice.sort'&&q.elapsedTicks%6===1)pulse('sorting',t%2?188:142,.084,.043,'triangle');
    if(q.definitionId.startsWith('walk.player.')&&q.elapsedTicks%4===1)this.note(93,.09,.033,'triangle');
    if(/^(show|trial|teaScene)\./.test(q.definitionId)&&q.elapsedTicks===37)this.note(950,.26,.022);
    if(q.definitionId==='cup.long'&&q.elapsedTicks===60)pulse('rehearsal',784,1,.065);

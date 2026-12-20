@@ -1,3 +1,6 @@
+import eastStreetURL from '../../public/scenes/east.webp';
+import counterURL from '../../public/scenes/counters.webp';
+import {drawBus,stationBoards,eastAt,eastLine,platforms,links,type EastView} from './east.ts';
 import theatreURL from '../../public/scenes/theatre.webp';
 import imageURL from '../../public/scenes/courtyard.webp';
 import type {WorldState} from '../core/types.ts';
@@ -36,18 +39,20 @@ function rect(c:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,col
 function shoe(c:CanvasRenderingContext2D,x:number,y:number){
  rect(c,x,y,27,16,'#581e30');rect(c,x+21,y+6,18,12,'#581e30');rect(c,x+3,y+3,18,9,'#df4731');rect(c,x+15,y+8,21,6,'#df4731');rect(c,x+21,y+8,9,3,'#ffc386');
 }
-export function sceneAt(where:string){return spots[where]?'court':wings.has(where)?'stage':null}
+export function sceneAt(where:string){return spots[where]?'court':wings.has(where)?'stage':eastAt(where)??null}
 export class Scenes{
  private back=new Image();
  private theatre=new Image();
+ private eastStreet=new Image();
+ private counters=new Image();
  private c:CanvasRenderingContext2D;
- private hits:{x:number;y:number;w:number;h:number;to:string;person?:string}[]=[];
+ private hits:{x:number;y:number;w:number;h:number;to:string;person?:string;board?:boolean}[]=[];
  private sprites:Map<string,HTMLImageElement>;
  private painted='';
  constructor(private canvas:HTMLCanvasElement,sprites:Map<string,HTMLImageElement>){
-  this.c=canvas.getContext('2d')!;this.sprites=sprites;this.back.src=imageURL;this.theatre.src=theatreURL;
+  this.c=canvas.getContext('2d')!;this.sprites=sprites;this.back.src=imageURL;this.theatre.src=theatreURL;this.eastStreet.src=eastStreetURL;this.counters.src=counterURL;
  }
- async load(){await Promise.all([this.back.decode(),this.theatre.decode()])}
+ async load(){await Promise.all([this.back.decode(),this.theatre.decode(),this.eastStreet.decode(),this.counters.decode()])}
  hit(event:MouseEvent){
   const r=this.canvas.getBoundingClientRect(),x=(event.clientX-r.left)*1672/r.width,y=(event.clientY-r.top)*940/r.height;
   return [...this.hits].reverse().find(h=>Math.abs(x-h.x)<=h.w/2&&Math.abs(y-h.y)<=h.h/2);
@@ -62,15 +67,17 @@ export class Scenes{
  }
  private tag(x:number,y:number,to:string,label:string){
   const c=this.c,w=label.length*27+42;
-  c.fillStyle='#1e223bd9';c.beginPath();c.roundRect(x-w/2,y-23,w,46,16);c.fill();
+  const link=y===878;
+  c.fillStyle=link?'#2b4a52':'#1e223bd9';c.beginPath();c.roundRect(x-w/2,y-23,w,46,16);c.fill();
+  if(link){c.strokeStyle='#638184';c.lineWidth=2;c.stroke()}
   text(c,label,x,y+9,25);this.hits.push({x,y,w:w+16,h:70,to});
  }
  draw(s:WorldState,sub:number,cover=false){
   const scene=sceneAt(s.actors[P]!.locationId),t=s.tick+sub;
-  const stamp=scene+String(cover)+' '+Math.floor(t*3)+' '+s.nextEventId;
+  const stamp=scene+s.actors[P]!.locationId+String(cover)+' '+Math.floor(t*3)+' '+s.nextEventId;
   if(stamp===this.painted)return;
   this.painted=stamp;this.hits=[];this.c.imageSmoothingEnabled=false;
-  if(scene==='court')this.court(s,t,cover);else this.stage(s,t);
+  if(scene==='court')this.court(s,t,cover);else if(scene==='stage')this.stage(s,t);else if(scene)this.east(scene,s,t);
  }
  private court(s:WorldState,t:number,cover:boolean){
   const c=this.c;
@@ -150,6 +157,101 @@ export class Scenes{
   this.tag(184,540,'inn','管理人室');this.tag(1440,504,'market','食品店');
   this.tag(945,662,'street','中庭');this.tag(1552,676,'garden','囲い');
   this.tag(960,75,'yard',s.actors[D]!.locationId==='yard'?'犬のいる通路':'囲いへの通路');
+ }
+ private east(view:EastView,s:WorldState,t:number){
+  const c=this.c,inside=view==='counter'||view==='lobby',nightBus=view==='station',post=view==='slope';
+  const sheet=inside?this.counters:this.eastStreet,mid=Math.floor(sheet.height/2),bottom=nightBus||view==='lobby';
+  c.drawImage(sheet,0,bottom?mid+3:0,sheet.width,mid-5,0,0,1672,732);
+  const minute=(960+t/10)%1440;
+  const dusk=minute<300?1:minute<420?1-(minute-300)/120:Math.min(1,Math.max(0,(minute-1040)/110));
+  if(dusk>0)rect(c,0,0,1672,732,'rgba(20,28,81,'+dusk*(inside?.23:.52)+')');
+  const lights:Record<EastView,Point[]>={slope:[[316,423],[566,414],[1225,393]],counter:[[582,97],[1191,97]],station:[[1061,325],[384,362],[1558,420]],lobby:[[321,350],[1337,88]]};
+  for(const [x,y] of lights[view]){
+   const radius=132+3*Math.cos(x+t*.09),lamp=c.createRadialGradient(x,y,0,x,y,radius);
+   lamp.addColorStop(0,'#ffda79b3');lamp.addColorStop(1,'#ffc36500');
+   c.fillStyle=lamp;c.fillRect(x-radius,y-radius,radius*2,radius*2);
+  }
+  const prop=(id:string,x:number,y:number,size=85)=>c.drawImage(this.sprites.get('props.'+id)!,x,y,size,size);
+  const held=(id:string,by:string)=>{
+   const custody=s.objects[id]?.custody;
+   return custody&&custody.kind!=='consumed'&&custody.id===by;
+  };
+  const zone=(to:string,x:number,y:number,w:number,h:number)=>this.hits.push({to,x,y,w,h});
+  if(post){
+   zone('postSide',129,503,137,292);zone('postDoor',443,504,196,302);
+   zone('sorting',681,473,225,160);zone('back.4',1015,477,264,450);
+   zone('bookshop',1438,500,430,320);
+   if(s.facts['post.repaired'])rect(c,334,607,203,7,'#ffe7b1');
+   if(s.facts['post.open'])rect(c,400,409,79,196,'#312539');
+   this.tag(161,300,'postSide','別入口');this.tag(462,309,'postDoor','郵便局');
+   this.tag(1474,281,'bookshop','本と手紙の店');
+  }else if(view==='counter'){
+   zone('sorting',544,425,879,381);zone('mailShelf',1303,410,360,425);zone('postSide',1562,434,167,400);
+   if(held('postalBag','sorting'))prop('mailbag',866,404,99);
+   if(held('postalBundle','mailShelf'))prop('mail-bundle',1296,265);
+   if(held('nellLetter','mailShelf'))prop('letter',1170,365,106);
+   if(s.facts['nell.received'])prop('watch-book',592,414,88);
+   this.tag(451,209,'sorting','仕分け台');this.tag(1327,206,'mailShelf','受渡し棚');
+  }else if(nightBus){
+   zone('stayDesk',217,456,374,406);zone('waiting',1060,510,427,229);
+   zone('shuttle',1348,437,184,411);zone('booking',1563,487,190,326);
+   drawBus(c,s,t);
+   if(held('travelBox','shuttle'))prop('package',1337,532,99);
+   const boards=stationBoards(s);
+   rect(c,614,54,458,80,'#23213bf2');rect(c,618,58,450,4,'#ffdfa0');
+   text(c,boards.platform,843,106,32,'#ffdfa0');
+   rect(c,1088,60,395,69,'#58392f');rect(c,1092,64,387,61,'#ffedc8');
+   text(c,boards.paper,1285,105,28,s.facts['printout.done']?'#1c5c58':'#8b4434');
+   this.hits.push({x:1048,y:94,w:870,h:96,to:'shuttle',board:true});
+   this.tag(197,309,'stayDesk','旅の宿');this.tag(1514,265,'booking','予約窓口');
+  }else{
+   zone('stayDesk',268,422,486,458);zone('packing',1360,380,509,493);zone('back.5',831,418,443,463);
+   if(held('winterCoat','packing'))prop('coat',1251,281,140);
+   if(held('familyPicture','packing'))prop('address-card',1497,451,100);
+   prop('watch-book',130,388,94);
+   this.tag(289,180,'stayDesk','帳場');this.tag(1344,201,'packing','荷造り');
+  }
+  const marks=platforms[view],occupied=new Map<string,number>();
+  const cast=Object.entries(s.actors).filter(([,a])=>marks[a.locationId]).sort(([a],[b])=>Number(a===P)-Number(b===P));
+  const totals=new Map<string,number>();
+  for(const [,a] of cast)totals.set(a.locationId,1+(totals.get(a.locationId)??0));
+  const people=cast.map(([id,a])=>{
+   const loc=a.locationId,point=marks[loc]!,index=occupied.get(loc)??0;
+   occupied.set(loc,index+1);
+   const count=totals.get(loc)!,span=Math.min(115,440/count);
+   const left=Math.max(84,Math.min(1588-span*(count-1),point[0]-span*(count-1)*.5));
+   let x=left+index*span,y=point[1],flip=x>960,frame=loc==='waiting'?4:0;
+   const run=s.actions.find(q=>actions.get(q.definitionId)!.actorIds.includes(id));
+   if(run){
+    const def=actions.get(run.definitionId)!;
+    if(def.movement){
+     const end=marks[def.movement.to],rate=Math.min(1,(run.elapsedTicks+t-s.tick)/def.durationTicks);
+     if(end){x=mix(x,end[0],rate);y=mix(y,end[1],rate);flip=end[0]<point[0]}
+     else y-=rate*20;
+     frame=1+Math.floor(t*.52)%2;
+    }else frame=3;
+   }
+   if(id==='C090')frame=4;
+   return {id,x,y,frame,flip,loc,h:count>3?110:id===P?161:148};
+  });
+  for(const {id,x,y,frame,flip,loc,h} of people.sort((a,b)=>a.y-b.y)){
+   this.sprite(id,x,y,frame,h,flip);
+   if(id==='C090'){
+    c.strokeStyle='#283547';c.lineWidth=7;c.beginPath();c.arc(x-14,y-32,32,0,Math.PI*2);c.stroke();
+    c.strokeStyle='#c9dcca';c.lineWidth=3;c.stroke();rect(c,x-10,y-35,57,8,'#283547');
+    c.fillStyle='#283547';c.beginPath();c.arc(x+43,y-12,11,0,Math.PI*2);c.fill();
+   }
+   if(held('nellLetter',id))prop('letter',x+9,y-101,58);
+   if(held('postalBag',id))prop('mailbag',x-68,y-84,72);
+   if(held('travelBox',id))prop('package',x-28,y-85,64);
+   if(held('extraTicket',id))prop('ticket-seven',x+19,y-96,61);
+   if(held('cutting',id))prop('flower',x-40,y-105,73);
+   this.hits.push({x,y:y-h*.5,w:h*.82,h,to:loc,person:id});
+  }
+  rect(c,0,732,1672,208,'#172932');rect(c,0,732,1672,4,'#dfaa76');
+  text(c,eastLine(view,s),836,804,32);
+  const row=links[view];
+  for(const [i,[to,label]] of row.entries())this.tag((i+.5)*1600/row.length+36,878,to,label);
  }
  private stage(s:WorldState,t:number){
   const c=this.c,loc=s.actors[P]!.locationId;
