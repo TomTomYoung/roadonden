@@ -1,10 +1,22 @@
 # ハンドオフ
 
-2026年12月17日更新　TomTomYoung/roadonden　town-0.11.0
+2026年12月20日更新　TomTomYoung/roadonden　town-0.14.0
+
+## 百人の夕暮れ
+
+住民100人、主人公と犬。新しい25人は `src/content/neighbours.ts` に登録しています。近景、音、終演後の訪問、18本の寄り道、引継ぎと検査状況は [百人の夕暮れ](10-evenings.md) を参照してください。
+
+## 小劇場の二人
+
+「二つ目のカップ」は控室と台本の確認室から始まります。案内は幕が未解決の時だけ「いち、にい、さん」を挟みます。試演後、役者が提案し、役者と作者が別々に署名します。正本の差し替え頁と両者の受諾、灯り、袖の合図帳、客席、緞帳の状態を本番中も検査します。ヴェラの達成は終幕を演じ終えた時、ジュリアンの達成は客席での感想確認です。詳細は [二つ目のカップ](dinner-status.md#二つ目のカップ) を参照。
+
+登録と行動は `src/content/theatre.ts`、案内と手帳は `src/game/theatre-guide.ts`、舞台の道具と照明は `src/game/theatre-art.ts` にあります。アルマの縫製のための移動は `hem.free` で終了します。以後の客席行きと競合させないでください。照明係と踊り手の個別の物語は次の範囲です。
+
+## 放課後の制作室
+
+「放課後の制作室」の七つの案内は、幕の台詞、飲み物、絵、終了札、待合、退出当番、本とビー玉です。アイダが発表を閉じた後もバートに話せます。正面でも裏でも親子は合流し、一緒に住宅路へ進みます。引渡しの署名が廊下に残るので、フィリップが後から来ても当番を終えられます。
 
 ## 工房の青い鳥
-
-**30棟・339地点、動作を実装した住民64人と犬。** 100人の配置と人物設定は揃っています。残り36人の動作と全員の結末は未実装です。
 
 起動画面、手帳、「？」から五つの案内を選べます。「飛ばない二羽」で布の向きを合わせて受取棚へ行き、「いち、にい、さん」を選ぶと、舞台でツバメの裾を使えます。劇場を先に進める場合は衣装の裏地が使えます。[場面と分岐](dinner-status.md#工房の青い鳥) を参照してください。
 
@@ -26,11 +38,17 @@
 
 ## 制作方針
 
-街の規模感は戸越銀座の商店街と周辺住宅街。現画面は全体マップ、素材はドット絵です。まずこの全体マップで100人・十場面・別解・共同作業・達成後の暮らし・保存・結末を完成させます。その後にMOONを基準としたエリアごとの探索シーンへ進み、必要ならPhaserを検討します。現在はCanvasを継続します。
+30棟・339地点の全体マップを維持し、同じ世界の中庭と劇場周辺を近景で描いています。描画はCanvas、音はWeb Audioです。
 
 市場にパンの列、石けり広場、市場のベンチ、パイ屋台、粉袋の荷受け場を追加しました。建物は必要なら増やせます。O棟の共用エレベーターと荷物用昇降機は独立しています。共用エレベーターの往復案内は動きますが、完全な呼出し・開閉扉・定員の設備モデルは未実装です。
 
-## 今回の実装
+## 戸口を経由する歩行
+
+`src/content/walkways.ts` は既存の隣接関係から366区間の往復を作ります。戸口・廊下・踊り場・街路を順に結び、足元の中心から上下左右に12座標分を含めた全区間を壁と照合します。通行できない区間はビルド時にエラーになります。鍵や許可、使用中の昇降機などの制約は従来どおり行動時にも検査します。区間の所要時間と到着処理を維持し、歩行位置と案内線を同じ道のりで計算します。エリア別の自由移動や、家具や住民同士の衝突回避は未実装です。
+
+人物の登録と制作室の出来事は `src/content/after-school.ts`、待合とビー玉は `src/content/school-yard.ts`、案内と小道具は `src/game/school-guide.ts` と `src/game/school-art.ts`。小劇場版までの範囲はC001〜C072、C075、C084、C090の75人です。
+
+## 青い鳥版の実装
 
 C049〜C053・C055・C056・C058・C071・C072が加わり、C001〜C058、C064、C071、C072、C075、C084、C090の64人になりました。工房と給水は `src/content/loom.ts`、木工と舞台は `src/content/loom-stage.ts`、案内は `src/game/loom-guide.ts` にあります。10人の衣装差分と小道具18点を加えました。
 
@@ -74,18 +92,18 @@ C037〜C043・C046〜C047の9人、屋外5地点、小道具14点を追加しま
 
 市場の登録は `src/content/market.ts`、計量・粉袋・返却樽は `src/content/market-deliveries.ts`、窯との接続は `src/content/supplies-and-calibration.ts` です。歩行カタログを作る前に全員を登録し、一般観測を設定するときに乳児を除外します。案内は `src/game/market-guide.ts`、描画は `src/game/renderer.ts` を参照してください。ドット絵252点を `npm run assets` で再生成できます。
 
-保存は `schemaVersion: 2`、`roadonden:town:v11:`。手動3枠と自動2世代を `src/storage/town-slots.ts` で圧縮し、短い記録はそのまま書きます。書出し用JSONは可読なままです。空き容量の上限はブラウザーに依存します。旧版は保存画面から該当する版を開いてください。自動変換はありません。
+保存は `schemaVersion: 2`、`roadonden:town:v14:`。手動3枠と自動2世代を `src/storage/town-slots.ts` で圧縮し、短い記録はそのまま書きます。書出し用JSONは可読なままです。空き容量の上限はブラウザーに依存します。旧版は保存画面から該当する版を開いてください。小劇場版はJSONまたは読める旧保存枠から引き継げます。
 
-前版は `legacy/town-0.10.0.html` に保存し、旧版を指す相対リンクを調整しました。前版のハンドオフ・状況・配置表は `doc/history/2026-12-17-town-0.10.0/` に保存しました。
+前版は `legacy/town-0.13.0.html` に保存し、旧版を指す相対リンクを調整しました。
 
 ## 検証
 
-Node.js 24以上で `npm ci`、`npm run verify`。型検査、自動テスト120件、ビルドを確認しました。[工房と舞台の検査](06-validation-plan.md#工房と舞台の検査) を参照してください。生成したHTMLとSVGもコミットします。
+Node.js 24以上で `npm ci`、`npm run verify`。従来の132件に今回の5件を加えました。小劇場の6件は二つの終幕に対応するお茶の検査を含みます。
 
-ブラウザー検査は `scripts/browser-loom-check.mjs`、`browser-yard-check.mjs`、`browser-market-check.mjs`、`browser-welcome-check.mjs`、`browser-dinner-check.mjs`、`browser-rooms-check.mjs`、`browser-postal-check.mjs`、`browser-nightwatch-check.mjs`、`browser-supplies-check.mjs`、`browser-check.mjs` を個別に実行します。必要に応じて `PLAYWRIGHT_MODULE` と `CHROMIUM_EXECUTABLE` を設定してください。
+ブラウザー検査は `scripts/browser-theatre-check.mjs`、`scripts/browser-school-check.mjs`、`browser-loom-check.mjs`、`browser-yard-check.mjs`、`browser-market-check.mjs`、`browser-welcome-check.mjs`、`browser-dinner-check.mjs`、`browser-rooms-check.mjs`、`browser-postal-check.mjs`、`browser-nightwatch-check.mjs`、`browser-supplies-check.mjs`、`browser-check.mjs` を個別に実行します。必要に応じて `PLAYWRIGHT_MODULE` と `CHROMIUM_EXECUTABLE` を設定してください。
 
 ## 次の作業
 
-次は活動室のC059〜C063です。バートが幕の陰から自分で出られるきっかけ、ミナの「待って」が誰に向いていたか、送り出す子と残る子の引継ぎを分けて実装します。小劇場の幕と活動室の幕は別の現物です。
+全100人を同じ街で通す長時間試験を追加し、達成後に残る接客、同時作業、離れた場所の合図、移動中のロードを検査します。
 
-その後は活動室、劇場、郵便、出発の残る人物を追加し、全100人の別解・解決順・有限資源・保存・画面外進行・通常サービス・結末を検査します。全体マップ完成後にエリア探索へ移行します。場面を切り替えても世界、認識、実行中の行為、記録を維持してください。
+近景の次の候補は郵便坂と東口。地図と同じ接続、時間、持ち物の所在を保ちます。

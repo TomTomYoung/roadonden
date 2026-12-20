@@ -19,11 +19,218 @@
   </main><footer>仕様・未実装範囲は doc/foundation-status.md / doc/handoff.md を参照してください。</footer>
   <script>"use strict";
 (() => {
+  // src/core/upgrade.ts
+  var additions14 = {
+    actors: [
+      "C073",
+      "C074",
+      "C076",
+      "C077",
+      "C078",
+      "C079",
+      "C080",
+      "C081",
+      "C082",
+      "C083",
+      "C085",
+      "C086",
+      "C087",
+      "C088",
+      "C089",
+      "C091",
+      "C092",
+      "C093",
+      "C094",
+      "C095",
+      "C096",
+      "C097",
+      "C098",
+      "C099",
+      "C100"
+    ],
+    facts: [
+      "teaScene.served",
+      "voice.C073",
+      "voice.C074",
+      "voice.C076",
+      "voice.C077",
+      "voice.C078",
+      "voice.C079",
+      "voice.C080",
+      "voice.C081",
+      "voice.C082",
+      "voice.C083",
+      "voice.C085",
+      "voice.C086",
+      "voice.C087",
+      "voice.C088",
+      "voice.C089",
+      "voice.C091",
+      "voice.C092",
+      "voice.C093",
+      "voice.C094",
+      "voice.C095",
+      "voice.C096",
+      "voice.C097",
+      "voice.C098",
+      "voice.C099",
+      "voice.C100",
+      "beam.look",
+      "beam.plan",
+      "beam.way0",
+      "beam.way1",
+      "beam.agree.together",
+      "beam.agree",
+      "beam.done.together",
+      "beam.done",
+      "view.look",
+      "view.plan",
+      "view.way0",
+      "view.way1",
+      "view.seated.together",
+      "view.seated",
+      "view.done",
+      "cue.look",
+      "cue.plan",
+      "cue.way0",
+      "cue.way1",
+      "cue.agree.together",
+      "cue.agree",
+      "cue.done.together",
+      "cue.done",
+      "sweep.look",
+      "sweep.plan",
+      "sweep.way0",
+      "sweep.done",
+      "postbag.look",
+      "postbag.plan",
+      "postbag.way0",
+      "postbag.done",
+      "plane.look",
+      "plane.plan",
+      "plane.way0",
+      "plane.done",
+      "parting.look",
+      "parting.plan",
+      "parting.way0",
+      "parting.way1",
+      "parting.done.together",
+      "parting.done",
+      "parting.leave",
+      "printout.look",
+      "printout.plan",
+      "printout.way0",
+      "printout.proof",
+      "printout.done",
+      "initial.look",
+      "initial.plan",
+      "initial.way0",
+      "initial.done",
+      "poem.look",
+      "poem.plan",
+      "poem.way0",
+      "poem.way1",
+      "poem.reply.together",
+      "poem.reply",
+      "poem.done.together",
+      "poem.done",
+      "pay.look",
+      "pay.plan",
+      "pay.way0",
+      "pay.done",
+      "case.look",
+      "case.plan",
+      "case.way0",
+      "case.way1",
+      "case.pack",
+      "case.done",
+      "sketch.look",
+      "sketch.plan",
+      "sketch.way0",
+      "sketch.paint",
+      "sketch.done",
+      "wheel.look",
+      "wheel.plan",
+      "wheel.way0",
+      "wheel.way1",
+      "wheel.load",
+      "wheel.push",
+      "wheel.handed",
+      "wheel.done",
+      "seat.look",
+      "seat.plan",
+      "seat.way0",
+      "seat.checked.together",
+      "seat.checked",
+      "seat.done",
+      "early.look",
+      "early.plan",
+      "early.way0",
+      "early.way1",
+      "early.done",
+      "shift.look",
+      "shift.plan",
+      "shift.way0",
+      "shift.accept.together",
+      "shift.accept",
+      "shift.first",
+      "shift.done",
+      "root.look",
+      "root.plan",
+      "root.way0",
+      "root.way1",
+      "root.send",
+      "root.done",
+      "farewell.stay",
+      "farewell.leave"
+    ],
+    objects: [
+      "promptCloth",
+      "doorBroom",
+      "crescentTool",
+      "wagePacket",
+      "walkNote",
+      "travelPrint",
+      "familyPicture",
+      "winterCoat",
+      "newPortrait",
+      "travelBox",
+      "brassCart",
+      "extraTicket",
+      "shiftBook",
+      "cutting",
+      "oldTree"
+    ],
+    services: [
+      "ordinary.C076",
+      "ordinary.C079",
+      "ordinary.C085",
+      "ordinary.C096",
+      "ordinary.C099"
+    ]
+  };
+  function record(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
+  function upgradeTheatre(candidate, initial) {
+    if (!record(candidate) || candidate.schemaVersion !== 2 || candidate.contentVersion !== "town-0.13.0") return;
+    if (!record(candidate.state)) throw new Error("\u8857\u306E\u8A18\u9332\u3092\u8AAD\u307F\u53D6\u308C\u307E\u305B\u3093\u3002");
+    for (const table of Object.keys(additions14)) {
+      const dest = candidate.state[table];
+      if (!record(dest)) throw new Error("\u4FDD\u5B58\u30C7\u30FC\u30BF\u304C\u4E0D\u8DB3\u3057\u3066\u3044\u307E\u3059\u3002");
+      for (const id of additions14[table]) {
+        if (Object.hasOwn(dest, id)) throw new Error("\u5C0F\u5287\u5834\u7248\u3068\u767E\u4EBA\u7248\u306E\u8A18\u9332\u304C\u6DF7\u5728\u3057\u3066\u3044\u307E\u3059\u3002");
+        dest[id] = structuredClone(initial[table][id]);
+      }
+    }
+    candidate.contentVersion = "town-0.14.0";
+  }
+
   // src/core/validation.ts
   function requireThat(ok, message2) {
     if (!ok) throw new Error(message2);
   }
-  function record(x, path) {
+  function record2(x, path) {
     requireThat(x !== null && typeof x === "object" && !Array.isArray(x), `${path}: \u30AA\u30D6\u30B8\u30A7\u30AF\u30C8\u304C\u5FC5\u8981\u3067\u3059`);
   }
   function array(x, path) {
@@ -62,7 +269,7 @@
     return a.kind === b.kind && (a.kind === "consumed" || b.kind !== "consumed" && a.id === b.id);
   }
   function custody(x, c2) {
-    record(x, "custody");
+    record2(x, "custody");
     switch (x.kind) {
       case "actor":
         ref(x.id, c2.actors, "custody.actor");
@@ -82,7 +289,7 @@
   }
   function guard(x, c2, choice = false, depth = 0) {
     requireThat(depth < 32, "\u6761\u4EF6\u306E\u5165\u308C\u5B50\u304C\u6DF1\u3059\u304E\u307E\u3059");
-    record(x, "condition");
+    record2(x, "condition");
     const actor2 = (id) => ref(id, c2.actors, "condition.actor");
     switch (x.op) {
       case "always":
@@ -169,7 +376,7 @@
     }
   }
   function effect(x, c2) {
-    record(x, "effect");
+    record2(x, "effect");
     switch (x.op) {
       case "move":
         ref(x.actorId, c2.actors, "effect.actor");
@@ -290,7 +497,7 @@
     ];
   }
   function validateContent(input) {
-    record(input, "content");
+    record2(input, "content");
     const c2 = input;
     requireThat(c2.namespace === "redesign-v1" && c2.tickMs === 100, "\u540D\u524D\u7A7A\u9593\u307E\u305F\u306F\u56FA\u5B9A\u6642\u8A08\u304C\u4E0D\u6B63\u3067\u3059");
     str(c2.version, "content.version");
@@ -298,7 +505,7 @@
     for (const key of ["places", "propositions", "actors", "objects", "clues", "agreements", "actions"]) {
       array(c2[key], key);
       c2[key].forEach((x) => {
-        record(x, key);
+        record2(x, key);
         str(x.id, `${key}.id`);
       });
       unique(c2[key].map((x) => x.id), key);
@@ -342,7 +549,7 @@
       if (a.kind === "resident") requireThat(/^C(00[1-9]|0[1-9]\d|100)$/.test(a.id), "\u4F4F\u6C11ID\u304C\u4E0D\u6B63\u3067\u3059");
       array(a.initialBeliefs, "initialBeliefs");
       a.initialBeliefs.forEach((b) => {
-        record(b, "belief");
+        record2(b, "belief");
         ref(b.propositionId, c2.propositions, "belief");
         stance(b.stance);
         str(b.reason, "memory.reason");
@@ -363,7 +570,7 @@
       strings(a.goalEvidence, "goalEvidence");
       requireThat(a.goalEvidence.every((t) => !t.startsWith("engine.")), "\u5185\u90E8\u30A4\u30D9\u30F3\u30C8\u3092\u751F\u6D3B\u306E\u9054\u6210\u306B\u4F7F\u3048\u307E\u305B\u3093");
       if (a.completionObservation) guard(a.completionObservation, c2);
-      record(a.postGoalContract, "postGoalContract");
+      record2(a.postGoalContract, "postGoalContract");
       int(a.postGoalContract.version, "postGoalContract.version", 1);
       strings(a.postGoalContract.serviceIds, "postGoalContract.serviceIds");
       a.postGoalContract.serviceIds.forEach((id) => requireThat(c2.services.includes(id), "\u672A\u5B9A\u7FA9\u306E\u9054\u6210\u5F8C\u30B5\u30FC\u30D3\u30B9"));
@@ -430,7 +637,7 @@
       str(a.rationale, "rationale");
       str(a.presentationId, "presentationId");
       if (a.recovery !== null) {
-        record(a.recovery, "recovery");
+        record2(a.recovery, "recovery");
         int(a.recovery.durationTicks, "recovery.durationTicks", 1);
         strings(a.recovery.retainResources, "retainResources");
         array(a.recovery.onSuccess, "recovery.effects");
@@ -438,7 +645,7 @@
         a.recovery.retainResources.forEach((r) => requireThat(actionResources(a).includes(r), "\u672A\u78BA\u4FDD\u306E\u8CC7\u6E90\u3092\u5FA9\u65E7\u6642\u306B\u4FDD\u6301\u3067\u304D\u307E\u305B\u3093"));
       }
       if (a.movement !== null) {
-        record(a.movement, "movement");
+        record2(a.movement, "movement");
         ref(a.movement.actorId, c2.actors, "movement.actor");
         requireThat(a.actorIds.includes(a.movement.actorId), "\u79FB\u52D5\u8005\u304C\u5B9F\u884C\u8005\u306B\u542B\u307E\u308C\u3066\u3044\u307E\u305B\u3093");
         ref(a.movement.from, c2.places, "movement.from");
@@ -449,7 +656,7 @@
     }
   }
   function validateCommand(x, c2) {
-    record(x, "command");
+    record2(x, "command");
     ref(x.actorId, c2.actors, "command.actor");
     switch (x.kind) {
       case "start":
@@ -482,11 +689,11 @@
     }
   }
   function validateState(input, c2) {
-    record(input, "state");
+    record2(input, "state");
     const s = input;
     sameKeys(input, ["tick", "randomState", "nextEventId", "nextActionId", "nextCommandId", "actors", "objects", "facts", "services", "actions", "reservations", "deliveries", "events", "completions", "knownCompletions", "commandLog", "pending", "loans"], "state");
     for (const k of ["tick", "randomState", "nextEventId", "nextActionId", "nextCommandId"]) int(s[k], k, k.startsWith("next") ? 1 : 0);
-    for (const k of ["actors", "objects", "facts", "services", "reservations", "completions", "knownCompletions", "loans"]) record(s[k], k);
+    for (const k of ["actors", "objects", "facts", "services", "reservations", "completions", "knownCompletions", "loans"]) record2(s[k], k);
     for (const k of ["actions", "deliveries", "events", "commandLog", "pending"]) array(s[k], k);
     sameKeys(s.actors, c2.actors.map((a) => a.id), "actors");
     sameKeys(s.objects, c2.objects.map((o) => o.id), "objects");
@@ -496,7 +703,7 @@
     Object.values(s.services).forEach((v) => bool(v, "service"));
     sameKeys(s.loans, (c2.loans ?? []).map((l) => l.id), "loans");
     for (const [id, l] of Object.entries(s.loans)) {
-      record(l, "loan");
+      record2(l, "loan");
       requireThat(["available", "borrowed", "returned"].includes(l.status), "\u8CB8\u501F\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
       if (l.borrowedAt !== null) {
         int(l.borrowedAt, "borrowedAt");
@@ -514,7 +721,7 @@
     let previousId = 0;
     let previousTick = 0;
     for (const e of s.events) {
-      record(e, "event");
+      record2(e, "event");
       int(e.id, "event.id", previousId + 1);
       int(e.tick, "event.tick", previousTick);
       requireThat(e.tick <= s.tick, "\u672A\u6765\u306E\u30A4\u30D9\u30F3\u30C8");
@@ -525,7 +732,7 @@
       e.actorIds.forEach((id) => ref(id, c2.actors, "event.actor"));
       strings(e.subjectIds, "event.subjects");
       ref(e.locationId, c2.places, "event.place");
-      record(e.payload, "payload");
+      record2(e.payload, "payload");
       Object.values(e.payload).forEach((v) => val(v, "payload"));
       array(e.causalEventIds, "event.causes");
       e.causalEventIds.forEach((id) => requireThat(earlierEvents.has(id), "\u56E0\u679C\u5143\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093"));
@@ -540,12 +747,12 @@
     requireThat(new Set(startIds).size === startIds.length, "\u958B\u59CB\u3057\u305F\u884C\u70BA\u756A\u53F7\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
     requireThat(s.nextActionId === Math.max(0, ...startIds) + 1, "\u6B21\u306E\u884C\u70BA\u756A\u53F7\u304C\u5C65\u6B74\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
     for (const [id, a] of Object.entries(s.actors)) {
-      record(a, "actor");
+      record2(a, "actor");
       ref(a.locationId, c2.places, "actor.place");
       requireThat(["problem", "ordinary"].includes(a.routineMode), "\u751F\u6D3B\u72B6\u614B\u304C\u4E0D\u6B63\u3067\u3059");
-      for (const k of ["beliefs", "accepted", "offered", "retryAt"]) record(a[k], `actor.${k}`);
+      for (const k of ["beliefs", "accepted", "offered", "retryAt"]) record2(a[k], `actor.${k}`);
       for (const [pid, b] of Object.entries(a.beliefs)) {
-        record(b, "belief");
+        record2(b, "belief");
         ref(pid, c2.propositions, "belief.proposition");
         requireThat(b.propositionId === pid, "\u8A8D\u8B58ID\u304C\u4E00\u81F4\u3057\u307E\u305B\u3093");
         stance(b.stance);
@@ -577,7 +784,7 @@
       }
     }
     for (const [id, o] of Object.entries(s.objects)) {
-      record(o, "object");
+      record2(o, "object");
       requireThat(o.ownerId === c2.objects.find((x) => x.id === id).ownerId, "\u6240\u6709\u8005\u304C\u4E0D\u6B63\u3067\u3059");
       custody(o.custody, c2);
       int(o.quantity, "object.quantity");
@@ -597,7 +804,7 @@
     const locked = {};
     const instanceIds = /* @__PURE__ */ new Set();
     for (const a of s.actions) {
-      record(a, "action");
+      record2(a, "action");
       int(a.id, "instance.id", 1);
       requireThat(!instanceIds.has(a.id) && a.id < s.nextActionId, "\u884C\u70BA\u306E\u63A1\u756A\u304C\u4E0D\u6B63\u3067\u3059");
       instanceIds.add(a.id);
@@ -624,7 +831,7 @@
     requireThat(JSON.stringify(Object.entries(locked).sort()) === JSON.stringify(Object.entries(s.reservations).sort()), "\u4E88\u7D04\u53F0\u5E33\u304C\u5B9F\u884C\u4E2D\u884C\u70BA\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
     for (const [id, completion] of Object.entries(s.completions)) {
       ref(id, c2.actors, "completion.actor");
-      record(completion, "completion");
+      record2(completion, "completion");
       const actor2 = c2.actors.find((a) => a.id === id);
       const e = s.events.find((e2) => e2.id === completion.eventId);
       requireThat(e?.type === "engine.goal.completed" && e.actorIds.includes(id) && e.tick === completion.achievedAt, "\u9054\u6210\u306E\u51FA\u6765\u4E8B\u304C\u3042\u308A\u307E\u305B\u3093");
@@ -636,7 +843,7 @@
     }
     for (const [id, eid] of Object.entries(s.knownCompletions)) requireThat(s.completions[id]?.eventId === eid && s.events.some((e) => e.type === "engine.information.received" && e.actorIds.includes("player") && e.payload.sourceEventId === eid), "\u4E3B\u4EBA\u516C\u306E\u9054\u6210\u78BA\u8A8D\u306B\u53D6\u5F97\u7D4C\u8DEF\u304C\u3042\u308A\u307E\u305B\u3093");
     for (const d of s.deliveries) {
-      record(d, "delivery");
+      record2(d, "delivery");
       int(d.dueAt, "delivery.dueAt", s.tick + 1);
       ref(d.recipientId, c2.actors, "delivery.recipient");
       requireThat(s.events.some((e) => e.id === d.eventId), "\u914D\u9001\u5143\u30A4\u30D9\u30F3\u30C8\u304C\u3042\u308A\u307E\u305B\u3093");
@@ -662,7 +869,7 @@
     let lastCommand = 0;
     let lastCommandTick = 0;
     for (const entry of s.commandLog) {
-      record(entry, "commandLog");
+      record2(entry, "commandLog");
       int(entry.id, "command.id", lastCommand + 1);
       int(entry.tick, "command.tick", lastCommandTick);
       requireThat(entry.tick <= s.tick + 1, "\u672A\u6765\u306E\u30B3\u30DE\u30F3\u30C9");
@@ -673,14 +880,14 @@
     requireThat(s.nextCommandId > lastCommand, "\u30B3\u30DE\u30F3\u30C9\u756A\u53F7\u304C\u91CD\u8907\u3057\u307E\u3059");
     const pendingIds = /* @__PURE__ */ new Set();
     for (const entry of s.pending) {
-      record(entry, "pending");
+      record2(entry, "pending");
       requireThat(!pendingIds.has(entry.id), "\u4FDD\u7559\u30B3\u30DE\u30F3\u30C9\u304C\u91CD\u8907\u3057\u3066\u3044\u307E\u3059");
       pendingIds.add(entry.id);
       requireThat(entry.tick === s.tick + 1 && JSON.stringify(s.commandLog.find((x) => x.id === entry.id)) === JSON.stringify(entry), "\u4FDD\u7559\u30B3\u30DE\u30F3\u30C9\u304C\u5C65\u6B74\u3068\u4E00\u81F4\u3057\u307E\u305B\u3093");
     }
   }
   function validateSave(input, c2) {
-    record(input, "save");
+    record2(input, "save");
     sameKeys(input, ["schemaVersion", "contentVersion", "designNamespace", "state"], "save");
     requireThat(input.schemaVersion === 2, "\u672A\u5BFE\u5FDC\u306E\u30BB\u30FC\u30D6\u5F62\u5F0F\u3067\u3059\u3002\u73FE\u5728\u306E\u72B6\u614B\u306F\u5909\u66F4\u3057\u3066\u3044\u307E\u305B\u3093");
     requireThat(input.contentVersion === c2.version && input.designNamespace === c2.namespace, "\u5225\u306E\u30B3\u30F3\u30C6\u30F3\u30C4\u7248\u30FB\u4EBA\u7269\u4F53\u7CFB\u306E\u30BB\u30FC\u30D6\u306F\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093");
@@ -789,6 +996,7 @@
   var Simulation = class {
     content;
     state;
+    initial;
     definitions;
     orderedActors;
     orderedRules;
@@ -836,6 +1044,11 @@
       };
       this.refreshDerived();
       validateState(this.state, this.content);
+      this.initial = clone(this.state);
+    }
+    // Never mutate this snapshot from a renderer. History and beliefs are append-only.
+    frameState() {
+      return checkpoint(this.state);
     }
     snapshot() {
       return clone(this.state);
@@ -845,6 +1058,7 @@
     }
     load(input) {
       const candidate = clone(input);
+      if (this.content.version === "town-0.14.0") upgradeTheatre(candidate, this.initial);
       if (candidate && typeof candidate === "object" && "schemaVersion" in candidate && candidate.schemaVersion === 1 && "contentVersion" in candidate && candidate.contentVersion === "foundation-0.1.0" && "state" in candidate && candidate.state && typeof candidate.state === "object" && !("loans" in candidate.state)) {
         candidate.schemaVersion = 2;
         Object.assign(candidate.state, { loans: {} });
@@ -919,14 +1133,27 @@
       }
     }
     perceive() {
-      for (const clue of this.content.clues.filter((x) => x.automatic)) {
+      const present = /* @__PURE__ */ new Map();
+      for (const [id, actor2] of Object.entries(this.state.actors)) {
+        if (this.moving(id)) continue;
+        let group = present.get(actor2.locationId);
+        if (!group) {
+          group = /* @__PURE__ */ new Set();
+          present.set(actor2.locationId, group);
+        }
+        group.add(id);
+      }
+      for (const clue of this.content.clues) {
+        const group = present.get(clue.locationId);
+        if (!clue.automatic || !group) continue;
         if (!check(clue.visible, this.state)) continue;
         const value = this.state.facts[clue.propositionId];
         if (typeof value !== "boolean") continue;
         const stance2 = value ? "believe" : "deny";
         for (const id of clue.observerIds ?? this.content.actors.map((a) => a.id)) {
+          if (!group.has(id)) continue;
           const actor2 = this.state.actors[id];
-          if (actor2.locationId !== clue.locationId || this.moving(id) || actor2.beliefs[clue.propositionId]?.stance === stance2 || this.state.deliveries.some((d) => d.recipientId === id && d.propositionId === clue.propositionId && d.stance === stance2)) continue;
+          if (actor2.beliefs[clue.propositionId]?.stance === stance2 || this.state.deliveries.some((d) => d.recipientId === id && d.propositionId === clue.propositionId && d.stance === stance2)) continue;
           const e = this.event("engine.observed", [id], actor2.locationId, { clueId: clue.id, propositionId: clue.propositionId, value });
           this.queue(e.id, id, { propositionId: clue.propositionId, stance: stance2, sourceId: clue.id });
         }

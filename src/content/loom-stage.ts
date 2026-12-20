@@ -61,7 +61,7 @@ export function installCurtain(t:Tools){
     step([H,O],key+'.sew','stage','合図を見て、下りた幕に裾を縫いつける',variant==='blue'?'裾に二羽の青い鳥。':'茜色の縁が舞台を横切った。',
       ca(b(pick),b('hem.hold')),all(held(cloth,actor(H)),held('theatreDrop',place('stage'))),[transfer(cloth,actor(H),{kind:'object',id:'theatreDrop'})],40);
   }
-  travel(H,'stage',either(b('hem.blue.pick'),b('hem.rust.pick')));
+  travel(H,'stage',ca(either(b('hem.blue.pick'),b('hem.rust.pick')),cn(b('hem.free'))));
   step(O,'hem.hold','stage','幕を下ろしたまま、片手を見せる','片手を上げたまま、オーレンは待っている。',b('hem.wings'));
   step(H,'hem.free','stage','綱から手を離し、両手を広げる','アルマの両手が見えた。今度こそ、三つ目で引ける。',either(b('hem.blue.sew'),b('hem.rust.sew')));
   local('hem.count','いち、にい、さん！','stage');
