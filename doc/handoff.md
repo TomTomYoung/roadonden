@@ -1,6 +1,14 @@
 # ハンドオフ
 
-2026年12月20日更新　TomTomYoung/roadonden　0.14.2
+2026年12月20日更新　TomTomYoung/roadonden　0.15.0
+
+## 音楽・効果音と歩行操作
+
+`src/game/score.ts` が9曲の譜面、`instruments.ts` が楽器と残響、`effects.ts` が38種類の音、`street-cues.ts` が場所・時間・行動との対応です。`sound.ts` はWeb Audioの時刻で演奏し、`audio-controls.ts` は初回操作、消音、試聴、音量を扱います。設定キーは `roadonden:sound:1` です。セーブ形式と既存の保存先は変更していません。
+
+地図のピンチ・ドラッグ・ホイールは `renderer.ts` の同じ座標変換を使います。`outing.ts` の所要時間は開始待ちの区間を重複計上せず、乗車中は迎えの分も含みます。まだ呼んでいないエレベーターの待ち時間は含みません。
+
+`node --test tests/street-sound.test.mjs` で譜面と場面の合図、音響設定、所要時間を検査します。`node scripts/browser-audio-check.mjs` でブラウザーの音声出力直前に測定器を接続し、再生、消音、試聴、タブ切り替え、タッチ操作を検査します。
 
 ## 歩行・住民の記録・共用設備
 
