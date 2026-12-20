@@ -36,13 +36,52 @@ export class BlockRenderer {
  private center={x:650,y:450};
  private following=false;
  private dragged=false;
- private pointer:{id:number;x:number;y:number;startX:number;startY:number}|null=null;
  constructor(private canvas:HTMLCanvasElement){
   this.ctx=canvas.getContext('2d')!;this.background.width=WORLD_WIDTH;this.background.height=WORLD_HEIGHT;
-  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;this.pointer={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY};this.dragged=false;canvas.setPointerCapture(e.pointerId);});
-  canvas.addEventListener('pointermove',e=>{const p=this.pointer;if(!p||p.id!==e.pointerId)return;if(Math.hypot(e.clientX-p.startX,e.clientY-p.startY)>5)this.dragged=true;if(this.dragged){const scale=canvas.getBoundingClientRect().width/canvas.width;this.following=false;this.center.x-=(e.clientX-p.x)/scale/this.zoom;this.center.y-=(e.clientY-p.y)/scale/this.zoom;this.clampCenter();}p.x=e.clientX;p.y=e.clientY;});
-  canvas.addEventListener('pointerup',()=>{this.pointer=null;});canvas.addEventListener('pointercancel',()=>{this.pointer=null;this.dragged=true;});
-  canvas.addEventListener('wheel',e=>{e.preventDefault();const p=this.screenPoint(e);const wx=(p.x-this.offset.x)/this.zoom,wy=(p.y-this.offset.y)/this.zoom;this.setZoom(this.zoom*(e.deltaY<0?1.25:.8));this.following=false;this.center={x:wx+(650-p.x)/this.zoom,y:wy+(this.canvas.height/2-p.y)/this.zoom};this.clampCenter();},{passive:false});
+  const pointers=new Map<number,{x:number;y:number;sx:number;sy:number}>();
+  const contact=()=>{
+   const [a,b]=[...pointers.values()];
+   if(!a)return;
+   const clientX=b?(a.x+b.x)/2:a.x,clientY=b?(a.y+b.y)/2:a.y;
+   return {clientX,clientY,distance:b?Math.max(8,Math.hypot(a.x-b.x,a.y-b.y)):1};
+  };
+  canvas.addEventListener('pointerdown',e=>{
+   if(e.button!==0||pointers.size===2)return;
+   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
+   this.dragged=pointers.size>1;
+   canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove',e=>{
+   const p=pointers.get(e.pointerId);
+   if(!p)return;
+   const prev=contact()!;
+   p.x=e.clientX;p.y=e.clientY;
+   if(Math.hypot(p.x-p.sx,p.y-p.sy)>5)this.dragged=true;
+   if(!this.dragged)return;
+   const next=contact()!;
+   this.gesture(prev,next,next.distance/prev.distance);
+  });
+  const release=(e:PointerEvent)=>{
+   if(!pointers.delete(e.pointerId))return;
+   if(e.type!=='pointerup'||pointers.size)this.dragged=true;
+  };
+  canvas.addEventListener('pointerup',release);
+  canvas.addEventListener('pointercancel',release);
+  canvas.addEventListener('lostpointercapture',release);
+  canvas.addEventListener('wheel',e=>{
+   e.preventDefault();this.gesture(e,e,e.deltaY<0?1.25:.8);
+  },{passive:false});
+ }
+ // Keep the world point below the fingers attached to their midpoint, even
+ // across a canvas resize or several pointer events between animation frames.
+ private gesture(old:Pick<MouseEvent,'clientX'|'clientY'>,next:Pick<MouseEvent,'clientX'|'clientY'>,ratio:number){
+  const before=this.screenPoint(old);
+  const x=this.center.x+(before.x-650)/this.zoom,y=this.center.y+(before.y-this.canvas.height/2)/this.zoom;
+  this.following=false;
+  if(ratio!==1)this.setZoom(this.zoom*ratio);
+  const after=this.screenPoint(next);
+  this.center={x:x+(650-after.x)/this.zoom,y:y+(this.canvas.height/2-after.y)/this.zoom};
+  this.clampCenter();
  }
  async load(){
   await Promise.all(Object.entries(assets).map(async([id,asset])=>{const image=new Image();image.src=asset.src;await image.decode();this.images.set(id,image);}));
@@ -444,6 +483,6 @@ export class BlockRenderer {
   }
   c.restore();
  }
- private screenPoint(e:MouseEvent){const r=this.canvas.getBoundingClientRect(),scale=Math.min(r.width/1300,r.height/this.canvas.height),ox=(r.width-1300*scale)/2,oy=(r.height-this.canvas.height*scale)/2;return {x:(e.clientX-r.left-ox)/scale,y:(e.clientY-r.top-oy)/scale};}
- hit(e:MouseEvent){if(this.dragged){this.dragged=false;return;}const p=this.screenPoint(e),x=(p.x-this.offset.x)/this.zoom,y=(p.y-this.offset.y)/this.zoom;let nearest:typeof blockPlaces[number]|undefined,distance=Infinity;for(const place of blockPlaces){const d=Math.hypot(place.x-x,place.y-y);if(d<distance){distance=d;nearest=place;}}return distance<75?nearest?.id:undefined;}
+ private screenPoint(e:Pick<MouseEvent,'clientX'|'clientY'>){const r=this.canvas.getBoundingClientRect(),scale=Math.min(r.width/1300,r.height/this.canvas.height),ox=(r.width-1300*scale)/2,oy=(r.height-this.canvas.height*scale)/2;return {x:(e.clientX-r.left-ox)/scale,y:(e.clientY-r.top-oy)/scale};}
+ hit(e:MouseEvent){if(this.dragged)return;const p=this.screenPoint(e),x=(p.x-this.offset.x)/this.zoom,y=(p.y-this.offset.y)/this.zoom;let nearest:typeof blockPlaces[number]|undefined,distance=Infinity;for(const place of blockPlaces){const d=Math.hypot(place.x-x,place.y-y);if(d<distance){distance=d;nearest=place;}}return distance<75?nearest?.id:undefined;}
 }

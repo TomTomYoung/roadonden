@@ -1,3 +1,5 @@
+import {travelTicks} from '../content/block.ts';
+import {isLiftLeg} from '../core/passenger-lift.ts';
 import type {Simulation} from '../core/engine.ts';
 import type {WorldState} from '../core/types.ts';
 import {Saves,type Store} from '../storage/saves.ts';
@@ -77,4 +79,26 @@ export class TownSaves extends Saves {
     sim.load(data);
     this.loaded=outing;
   }
+}
+
+// The first hop belongs to the simulation once queued. Do not count it again
+// as part of the uncommitted path. A moving target may change the estimate.
+export function remainingWalk(s:WorldState,path:readonly string[],brisk:boolean){
+ const running=s.actions.find(a=>a.phase==='running'&&moves.get(a.definitionId)?.actorId===P);
+ const active=running?moves.get(running.definitionId):null;
+ const here=s.actors[P]!.locationId;
+ let from=legEnd(s),ticks=0,hops=path.length,approximate=false;
+ if(active&&running){
+  ticks=Math.max(0,travelTicks(active.from,active.to)+(running.pickupTicks??0)-running.elapsedTicks);
+  hops++;
+ }else if(here!==from){
+  ticks=travelTicks(here,from)+1;hops++;
+  approximate=isLiftLeg({from:here,to:from,actorId:P});
+ }
+ for(const to of path){
+  ticks+=travelTicks(from,to)+1;
+  if(isLiftLeg({from,to,actorId:P}))approximate=true;
+  from=to;
+ }
+ return {hops,seconds:Math.ceil(ticks/(brisk?40:10)),approximate};
 }
