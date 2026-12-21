@@ -96,6 +96,8 @@ Node.js 24以上で `npm ci`、`npm run verify`。TypeScript 5.9.3とesbuild 0.2
 
 `npm run test:town` では、一つの街でプレイヤーの操作だけを使い、章ごとに保存・再開して100人の達成と二つの結末を検査します。数分かかるので通常のテストと分けています。
 
+`npm run test:orders -- --roam --seeds 3` は、進行中の用事を残したまま別の場所へ移る順序で試します。100人に届かなかった場合は再現用セーブを残します。[自由な行動順の検査と再現方法](doc/11-order-checks.md)
+
 Playwright環境では `node scripts/browser-theatre-check.mjs` で小劇場の二つの終幕と保存・再開を確認できます。`node scripts/browser-loom-check.mjs` で工房の五つの案内、布の向きと保存、手帳の見本帖、旧工房裏版へのリンクを確認できます。 `node scripts/browser-yard-check.mjs` で工房裏の七経路と保存・再開、旧市場版へのリンク、幅320・1280の表示を検査します。 `node scripts/browser-dinner-check.mjs` で本編、`node scripts/browser-check.mjs` で検査画面を確認します。`node scripts/browser-market-check.mjs` で市場の案内、半券を持った保存、旧版の起動、再開後の石けりを確認できます。必要なら `PLAYWRIGHT_MODULE` と `CHROMIUM_EXECUTABLE` を指定します。通常プレイには不要です。
 
 現行の [100人シナリオ](doc/adaptation/residents-001-100.md)、[実装状況](doc/dinner-status.md)、[ハンドオフ](doc/handoff.md)、[仕様の入口](doc/README.md)を参照してください。原文は `doc/sources/`、移行前の文書は `doc/history/2026-10-17-dinner/` に保存しています。
